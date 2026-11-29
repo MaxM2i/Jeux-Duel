@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#17152d">
+    <title>Réponse-moi !</title>
+    <style>
+        :root {
+            --bg: #111126;
+            --panel: #1d1c3b;
+            --panel2: #292750;
+            --ink: #f8f6ff;
+            --muted: #b8b4d6;
+            --pink: #ff6fae;
+            --cyan: #65e4df;
+            --yellow: #ffd66b;
+            --purple: #a58bff;
+            --line: #ffffff1b;
+            --good: #70e2a7;
+            --bad: #ff8295
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 15% 0%, #30275b 0, transparent 40%), radial-gradient(ellipse at 100% 40%, #202b54 0, transparent 38%), var(--bg);
+            color: var(--ink);
+            font-family: Inter, ui-rounded, system-ui, -apple-system, Segoe UI, sans-serif;
+            min-height: 100vh
+        }
+
+        button,
+        input,
+        select {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        .app {
+            width: min(100%, 760px);
+            min-height: 100vh;
+            margin: auto;
+            padding: 16px 16px 34px
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 2px 18px
+        }
+
+        .brand {
+            font-weight: 1000;
+            font-size: 22px;
+            letter-spacing: -.7px
+        }
+
+        .brand span {
+            color: var(--pink)
+        }
+
+        .brand i {
+            font-style: normal
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px
+        }
+
+        .iconbtn {
+            border: 1px solid var(--line);
+            background: #ffffff0c;
+            color: white;
+            border-radius: 14px;
+            width: 42px;
+            height: 42px;
+            font-size: 19px
+        }
+
+        .screen {
+            display: none;
+            animation: up .28s ease
+        }
+
+        .screen.active {
+            display: block
+        }
+
+        @keyframes up {
+            from {
+                opacity: 0;
+                transform: translateY(9px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 26px 23px;
+            border: 1px solid #ffffff20;
+            border-radius: 27px;
+            background: linear-gradient(135deg, #40316e, #282650 60%, #1e4260);
+            box-shadow: 0 18px 50px #05051166
+        }
+
+        .kicker {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--cyan);
+            font-weight: 900
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 8vw, 48px);
+            line-height: 1.02;
+            margin: 12px 0 10px;
+            letter-spacing: -1.8px
+        }
+
+        .hero p {
+            color: #e2def8;
+            line-height: 1.5;
+            margin: 0;
+            max-width: 520px
+        }
+
+        .hero .mascot {
+            position: absolute;
+            right: -30px;
+            bottom: -20px;
+            font-size: 104px;
+            filter: drop-shadow(0 8px 12px #0005);
+            transform: rotate(-35deg);
+            animation: updown 1s ease
+        }
+
+        @keyframes updown {
+            from {
+                opacity: 0.2;
+                transform: translateY(99px);
+                transform: translateX(99px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+                transform: rotate(-35deg);
+            }
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 24px 2px 12px;
+            font-weight: 900;
+            font-size: 16px
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .mode {
+            min-height: 155px;
+            text-align: left;
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 17px;
+            background: linear-gradient(145deg, #292750, #1b1a36);
+            box-shadow: 0 10px 25px #08081766;
+            transition: .2s
+        }
+
+        .mode:active,
+        .tile:active {
+            transform: scale(.98)
+        }
+
+        .mode .emoji {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 12px
+        }
+
+        .mode strong {
+            display: block;
+            font-size: 16px
+        }
+
+        .mode small {
+            display: block;
+            color: var(--muted);
+            line-height: 1.4;
+            margin-top: 6px
+        }
+
+        .mode:nth-child(2) {
+            background: linear-gradient(145deg, #49305f, #282044)
+        }
+
+        .quick {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 18px
+        }
+
+        .pill {
+            background: #ffffff10;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 8px 12px;
+            color: #e8e4ff;
+            font-size: 12px;
+            font-weight: 800
+        }
+
+        .panel {
+            margin-top: 14px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: #1d1c3beF;
+            box-shadow: 0 12px 28px #07071455
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin: 0 0 8px
+        }
+
+        .panel p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0 0 14px
+        }
+
+        .field {
+            margin: 13px 0
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 900;
+            color: #d8d4f4;
+            margin-bottom: 7px
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            border: 1px solid #ffffff24;
+            background: #11112a;
+            color: white;
+            border-radius: 13px;
+            padding: 13px;
+            outline: none
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--cyan)
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 15px;
+            padding: 14px 17px;
+            font-weight: 950;
+            color: #17152d;
+            background: linear-gradient(100deg, var(--cyan), #9af1d5);
+            box-shadow: 0 8px 22px #65e4df22
+        }
+
+        .btn.pink {
+            background: linear-gradient(100deg, var(--pink), #ffb0c8)
+        }
+
+        .btn.secondary {
+            background: #ffffff12;
+            color: white;
+            border: 1px solid var(--line);
+            box-shadow: none
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        .full {
+            width: 100%
+        }
+
+        .back {
+            border: 0;
+            background: none;
+            color: var(--muted);
+            font-weight: 850;
+            padding: 10px 2px;
+            margin-bottom: 8px
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px
+        }
+
+        .theme {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 12px;
+            border-radius: 15px;
+            background: #11112a;
+            border: 1px solid var(--line);
+            color: white;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 850
+        }
+
+        .theme input {
+            accent-color: var(--pink);
+            width: 17px;
+            height: 17px
+        }
+
+        .theme .ico {
+            font-size: 20px
+        }
+
+        .theme.active {
+            border-color: var(--pink);
+            background: #4a294b
+        }
+
+        .stepper {
+            display: flex;
+            max-width: 100px;
+            align-items: center;
+            justify-content: space-between;
+            background: #11112a;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 5px;
+        }
+
+        .stepper button {
+            width: 25px;
+            height: 25px;
+            border: 0;
+            border-radius: 7px;
+            align-items: center;
+            background: #ffffff13;
+            color: white;
+            font-size: 12px
+        }
+
+        .stepper button:hover {
+            background-color: #0ec59d;
+        }
+
+        .stepper button:active {
+            background-color: #730ec5;
+        }
+
+        .stepper b {
+            font-size: 21px
+        }
+
+        .choice-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .choice {
+            border: 1px solid var(--line);
+            background: #11112a;
+            color: white;
+            padding: 10px 13px;
+            border-radius: 13px;
+            font-size: 12px;
+            font-weight: 850
+        }
+
+        .choice.selected {
+            border-color: var(--cyan);
+            background: #21454c
+        }
+
+        .player-row {
+            display: grid;
+            grid-template-columns: 1fr 88px;
+            gap: 8px;
+            margin: 8px 0
+        }
+
+        .player-row input {
+            min-width: 0
+        }
+
+        .tiny {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.45
+        }
+
+        .game-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            align-items: center;
+            margin: 6px 0 14px
+        }
+
+        .tag {
+            padding: 8px 11px;
+            border-radius: 99px;
+            background: #ffffff12;
+            color: #e7e3ff;
+            font-size: 11px;
+            font-weight: 900
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 8px;
+            overflow: auto;
+            padding: 2px 0 10px
+        }
+
+        .score {
+            min-width: 100px;
+            background: #ffffff0c;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 9px 11px
+        }
+
+        .score b {
+            display: block;
+            font-size: 18px
+        }
+
+        .score small {
+            color: var(--muted);
+            font-size: 10px
+        }
+
+        .prompt {
+            padding: 22px 18px;
+            border-radius: 23px;
+            background: linear-gradient(145deg, #40316e, #24234b);
+            border: 1px solid #ffffff24;
+            text-align: center
+        }
+
+        .prompt .emoji {
+            font-size: 35px
+        }
+
+        .prompt h2 {
+            font-size: clamp(22px, 6vw, 31px);
+            line-height: 1.15;
+            margin: 10px 0
+        }
+
+        .prompt p {
+            color: #d0cbea;
+            font-size: 12px;
+            margin: 0
+        }
+
+        .rolebar {
+            margin: 12px 0;
+            padding: 13px;
+            border-radius: 16px;
+            background: #65e4df14;
+            border: 1px solid #65e4df55;
+            font-size: 13px;
+            line-height: 1.45
+        }
+
+        .answerline {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px
+        }
+
+        .answerline input {
+            flex: 1;
+            min-width: 0;
+            background: #11112a;
+            border: 1px solid var(--cyan);
+            border-radius: 14px;
+            padding: 13px;
+            color: white
+        }
+
+        .answer-list {
+            display: grid;
+            gap: 7px;
+            margin: 13px 0
+        }
+
+        .answer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #11112a;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            font-size: 13px;
+            color: white;
+        }
+
+        .answer.ok {
+            border-color: var(--good);
+            background: #183d35
+        }
+
+        .answer.no {
+            border-color: var(--bad);
+            opacity: .7
+        }
+
+        .answer button {
+            border: 0;
+            background: #ffffff12;
+            color: white;
+            border-radius: 9px;
+            padding: 7px 9px
+        }
+
+        .answer .pts {
+            color: var(--yellow);
+            font-weight: 950;
+            white-space: nowrap
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 99px;
+            background: #ffffff16;
+            overflow: hidden;
+            margin: 13px 0
+        }
+
+        .progress i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--pink), var(--cyan));
+            width: 0
+        }
+
+        .notice {
+            padding: 12px;
+            border-radius: 13px;
+            background: #ffffff0c;
+            color: #d9d5f1;
+            font-size: 12px;
+            line-height: 1.5;
+            margin: 10px 0
+        }
+
+        .hidden {
+            display: none !important
+        }
+        /* Modale de sortie : reste au-dessus de l'écran de jeu, même en mode plein écran. */
+        .quit-modal { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px; background:#09091bdc; backdrop-filter:blur(8px); }
+        .quit-card { width:min(100%,390px); padding:22px; border-radius:22px; background:linear-gradient(150deg,#302b5c,#1c1b3b); border:1px solid #ffffff30; box-shadow:0 22px 70px #0009; }
+        .quit-card h2 { margin:0 0 8px; font-size:22px; }
+        .quit-card p { color:var(--muted); line-height:1.45; font-size:13px; margin:0 0 18px; }
+        .quit-card .btn { margin-top:9px; min-height:46px; }
+        .game-head { display:flex; align-items:center; justify-content:space-between; gap:7px; flex-wrap:wrap; }
+        #timerTag { font-variant-numeric:tabular-nums; font-weight:950; color:#15152d; background:var(--yellow); border:1px solid #fff5; border-radius:999px; padding:7px 12px; min-width:82px; text-align:center; box-shadow:0 3px 12px #ffd66b35; }
+        #timerTag.urgent { color:white; background:#d94362; animation:timerPulse .75s infinite alternate; }
+        @keyframes timerPulse { to { transform:scale(1.06); filter:brightness(1.2); } }
+        .rolebar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0; margin:4px 0; border:0; background:transparent; }
+        .role-card { display:flex; align-items:center; gap:9px; min-width:0; padding:10px 12px; border-radius:14px; font-size:12px; line-height:1.3; font-weight:750; border:1px solid #ffffff25; background:linear-gradient(135deg,#292750,#20203f); box-shadow:0 4px 12px #0002; }
+        .role-card .role-icon { flex:0 0 30px; width:30px; height:30px; display:grid; place-items:center; border-radius:10px; font-size:16px; }
+        .role-card.judge { border-color:#a58bff88; background:linear-gradient(135deg,#332b60,#242044); }
+        .role-card.judge .role-icon { background:#a58bff25; }
+        .role-card.answerer { border-color:#65e4df99; background:linear-gradient(135deg,#164d58,#202b4b); }
+        .role-card.answerer .role-icon { background:#65e4df25; }
+        .role-card.solo { grid-column:1/-1; border-color:#ffd66b77; }
+        .role-card strong { display:block; color:white; font-size:13px; margin-bottom:2px; }
+        @media(max-width:440px) { .rolebar { grid-template-columns:1fr; gap:6px; } .role-card { padding:8px 10px; } }
+
+        .result {
+            text-align: center;
+            padding: 24px 15px
+        }
+
+        .result .trophy {
+            font-size: 65px
+        }
+
+        .result h1 {
+            font-size: 34px;
+            margin: 8px
+        }
+
+        .rank {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff0d;
+            border: 1px solid var(--line);
+            padding: 13px;
+            border-radius: 15px;
+            margin: 8px 0
+        }
+
+        .rank:first-child {
+            background: #594a2b55;
+            border-color: #ffd66b66
+        }
+
+        .rank b {
+            font-size: 20px;
+            color: var(--yellow)
+        }
+
+
+        .round-intro-hero { text-align:center; overflow:hidden; position:relative; background:linear-gradient(145deg,#48316c,#20264e 65%,#16485a); border:1px solid #ffffff20; }
+        .round-intro-emoji { font-size:76px; margin:12px 0; filter:drop-shadow(0 10px 18px #0007); animation:topicPop .65s cubic-bezier(.2,1.5,.4,1) both; }
+        .round-intro-hero h1 { font-size:clamp(32px,8vw,48px); margin:4px 0 10px; }
+        .round-intro-rule { margin:18px auto 0; padding:10px 14px; max-width:340px; border-radius:999px; background:#ffffff16; font-size:12px; font-weight:850; }
+        @keyframes topicPop { from { transform:scale(.35) rotate(-18deg); opacity:0 } to { transform:scale(1) rotate(0); opacity:1 } }
+        .celebration-screen { position:relative; overflow:hidden; }
+        .confetti-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:20; }
+        .confetti-piece { position:absolute; top:-18px; width:9px; height:14px; border-radius:2px; animation:confettiFall var(--fall,3.4s) linear var(--delay,0s) forwards; transform:rotate(var(--rot,0deg)); }
+        @keyframes confettiFall { 0% { transform:translate3d(0,-5vh,0) rotate(0); opacity:1 } 100% { transform:translate3d(var(--drift,40px),110vh,0) rotate(760deg); opacity:.85 } }
+        .podium { display:flex; align-items:flex-end; justify-content:center; gap:8px; margin:20px 0 22px; min-height:165px; }
+        .podium-place { flex:1; max-width:125px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; font-weight:900; min-width:0; }
+        .podium-place .podium-name { font-size:12px; overflow-wrap:anywhere; }
+        .podium-place .podium-score { font-size:13px; color:var(--yellow); }
+        .podium-block { width:100%; border-radius:13px 13px 5px 5px; display:flex; align-items:center; justify-content:center; font-size:30px; font-weight:1000; box-shadow:inset 0 1px #ffffff55,0 8px 20px #0003; }
+        .podium-place.first .podium-block { height:94px; background:linear-gradient(160deg,#f8d976,#b77a27); color:#35220b; }
+        .podium-place.second .podium-block { height:68px; background:linear-gradient(160deg,#dce4ef,#78869e); color:#20283a; }
+        .podium-place.third .podium-block { height:48px; background:linear-gradient(160deg,#e8a477,#9c5738); color:#3a1c0d; }
+        .podium-place.first { order:2; } .podium-place.second { order:1; } .podium-place.third { order:3; }
+        .podium-panel { position:relative; z-index:1; }
+
+        .switchline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px;
+            font-weight: 800
+        }
+
+        .switchline input {
+            accent-color: var(--pink);
+            width: 19px;
+            height: 19px
+        }
+
+
+        /* Mode application : l'écran de jeu occupe tout le viewport, sans navigation parasite. */
+        body.playing { overflow:hidden; height:100dvh; }
+        body.playing .app { width:100%; max-width:760px; height:100dvh; min-height:0; padding:7px 10px max(7px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; overflow:hidden; }
+        body.playing .top { display:none; }
+        body.playing #game.active { display:flex; flex:1; min-height:0; height:100%; flex-direction:column; gap:5px; overflow:hidden; }
+        body.playing #quitGame { align-self:flex-start; padding:5px 10px; margin:0; font-size:12px; min-height:30px; }
+        body.playing .game-head { margin:0; flex:0 0 auto; }
+        body.playing .scoreboard { flex:0 0 auto; padding:0 0 3px; gap:5px; }
+        body.playing .score { min-width:75px; padding:5px 8px; border-radius:10px; }
+        body.playing .score b { font-size:15px; }
+        body.playing .score small { font-size:9px; }
+        body.playing .progress { flex:0 0 5px; height:5px; margin:0; }
+        body.playing .prompt { flex:0 0 auto; padding:10px 12px; border-radius:16px; }
+        body.playing .prompt .emoji { font-size:26px; }
+        body.playing .prompt h2 { font-size:clamp(19px,5vw,25px); margin:4px 0; }
+        body.playing .prompt p { display:none; }
+        body.playing .rolebar { flex:0 0 auto; margin:0; padding:7px 9px; font-size:11px; line-height:1.25; }
+        body.playing .notice { flex:0 0 auto; margin:0; padding:7px 9px; font-size:11px; }
+        body.playing #auctionPanel, body.playing #targetIntro { flex:0 1 auto; min-height:0; margin:0; padding:9px; overflow:auto; }
+        body.playing #auctionPanel h2, body.playing #targetIntro h2 { font-size:15px; margin:0 0 5px; }
+        body.playing #auctionPanel > p:first-of-type { display:none; }
+        body.playing #auctionPanel .field { margin:5px 0; }
+        body.playing #auctionPanel .answer-list { max-height:10dvh; overflow:auto; }
+        body.playing #judgePanel { flex:1 1 auto; min-height:0; margin:0; padding:8px; overflow:auto; }
+        body.playing #judgePanel h2 { font-size:14px; margin:0 0 5px; }
+        body.playing #judgePanel .answer-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:5px 0 0; }
+        body.playing #judgePanel .answer { padding:7px; font-size:11px; }
+        body.playing #answerList { flex:1 1 auto; min-height:0; overflow:auto; margin:0; gap:4px; }
+        body.playing #answerList .answer { padding:6px 9px; font-size:11px; }
+        body.playing .answerline { flex:0 0 auto; margin:0; }
+        body.playing .answerline input { padding:10px; }
+        body.playing #feedback { flex:0 0 auto; margin:0; padding:6px 9px; font-size:10px; }
+        body.playing #game > .choice-row { flex:0 0 auto; margin:0 !important; }
+        body.playing #game > .choice-row .btn { padding:10px 12px; min-height:39px; }
+        body.playing #roleBar { display:none !important; }
+        .history-entry { width:100%; display:flex; justify-content:space-between; align-items:center; text-align:left; gap:12px; cursor:pointer; margin:6px 0; padding:12px; border-radius:12px; }
+        .history-entry small { display:block; opacity:.72; margin-top:4px; }
+        .history-round { padding:10px 0; border-top:1px solid var(--line, rgba(255,255,255,.12)); }
+        #gameHistoryDetails h3 { margin:10px 0 6px; }
+
+        body.playing #interRoundScores { flex:0 1 auto; max-height:23dvh; overflow:auto; margin:0; padding:8px; }
+        body.playing #interRoundScores h2 { font-size:14px; margin:0 0 5px; }
+        body.playing #interRoundScores p { display:none; }
+        body.playing #interRoundScores .rank { padding:6px 8px; margin:3px 0; font-size:11px; }
+        @media (max-height:650px) {
+            body.playing .prompt { padding:7px 10px; }
+            body.playing .prompt .emoji { display:none; }
+            body.playing .rolebar { padding:5px 8px; }
+            body.playing #answerList { max-height:20dvh; }
+        }
+        @media (max-width:420px) { body.playing .app { padding-left:8px; padding-right:8px; } body.playing .tag { padding:6px 8px; font-size:10px; } }
+
+        @media(max-width:390px) {
+            .app {
+                padding: 12px
+            }
+
+            .hero {
+                padding: 22px 18px
+            }
+
+            .hero .mascot {
+                font-size: 78px;
+                right: 0
+            }
+
+            .mode {
+                padding: 14px;
+                min-height: 148px
+            }
+
+            .theme-grid {
+                gap: 7px
+            }
+
+            .theme {
+                padding: 9px;
+                font-size: 12px
+            }
+        }
+
+        .profile-card { display:flex; align-items:center; gap:14px; cursor:pointer; }
+        .profile-avatar { width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:#ffffff14;font-size:34px;border:1px solid var(--line); }
+        .avatar-grid { display:grid;grid-template-columns:repeat(6,1fr);gap:8px; }
+        .avatar-choice { font-size:26px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#11112a;color:white; }
+        .avatar-choice.selected { border-color:var(--cyan);background:#21454c; }
+        .profile-id { font:12px ui-monospace,monospace;color:var(--cyan);overflow-wrap:anywhere; }
+        .count-bet-panel { border:1px solid #ffd66b88;background:linear-gradient(145deg,#493c28,#292343); }
+        .count-bet-panel .stepper { max-width:150px; }
+
+
+        /* Identité commune avec Drôle de quizz : avatars image et sélecteur repliable. */
+        .profile-preview{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+        .profile-avatar-large{width:82px;height:82px;flex:0 0 82px;border-radius:22px;overflow:hidden;background:#ffffff12;border:1px solid var(--line);display:grid;place-items:center}
+        .profile-avatar-large img,.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+        .profile-identity-panel #avatarChoicesPanel{margin-top:12px}
+        #avatarChoicesPanel[hidden],#avatarChoicesPanel.hidden{display:none!important}
+        .avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:12px 0}
+        .avatar-choice{aspect-ratio:1;min-width:0;padding:4px;border:2px solid var(--line);border-radius:14px;background:#ffffff0b;overflow:hidden}
+        .avatar-choice img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
+        .avatar-choice.selected{border-color:var(--cyan);background:#21454c;box-shadow:0 0 0 2px #25d6c455}
+        .profile-id{font:12px ui-monospace,monospace;color:var(--cyan);overflow-wrap:anywhere}
+        .target-variant-grid{margin-top:10px}
+        .target-variant-card{min-height:150px;cursor:pointer}
+        .target-variant-card.selected{border:2px solid var(--cyan);box-shadow:0 0 0 2px #25d6c455,0 10px 25px #08081766}
+        .history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;margin:7px 0}
+        .history-row .history-entry{margin:0;min-width:0}
+        .history-toggle{border:1px solid var(--line);background:#ffffff10;color:var(--ink);border-radius:12px;padding:8px 11px;font-size:11px;font-weight:850;min-width:88px}
+        .history-toggle[aria-expanded="true"]{border-color:var(--cyan);background:#21454c}
+        @media(max-width:390px){.avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.target-variant-card{padding:12px;min-height:145px}}
+
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <header class="top">
+            <div class="brand">RÉPONSE<span>-MOI</span> <i>⚡</i></div>
+            <div class="top-actions"><button class="iconbtn" id="soundQuick" aria-label="Son">🔊</button><button
+                    class="iconbtn" id="settingsBtn" aria-label="Options">⚙️</button></div>
+        </header>
+
+        <section class="screen active" id="home">
+            <div class="hero">
+                <div class="kicker">Le jeu où ta mémoire fait la différence</div>
+                <h1>Tu penses en<br>trouver combien ?</h1>
+                <p>Choisis un thème, relève le défi et marque des points avec tes connaissances. Seul ou jusqu'à 6
+                    joueurs !</p>
+                <div class="mascot">🦊</div>
+            </div>
+            <div class="section-title">Choisis ton mode <span class="muted">✦ 2 façons de jouer</span></div>
+            <div class="mode-grid">
+                <button class="mode" id="goCount"><span class="emoji">🧠</span><strong>Combien peux-tu en trouver ?</strong><small>En multijoueur, enchérissez : le meilleur contrat commence et doit le réussir.</small></button>
+                <button class="mode" id="goTargets"><span class="emoji">🎯</span><strong>Le défi des
+                        réponses</strong><small>Choisis entre un défi chronométré et des réponses secrètes à retrouver.</small></button>
+            </div>
+            <div class="panel hidden" id="savedCard">
+                <h2>⏯️ Partie en cours</h2>
+                <p id="savedSummary">Une partie est sauvegardée sur cet appareil.</p>
+                <div class="choice-row"><button class="btn pink" id="resumeBtn">Reprendre la partie</button><button
+                        class="btn secondary" id="newGameBtn">Nouvelle partie</button></div>
+            </div>
+            <div class="panel profile-card" id="profileHomeCard" role="button" tabindex="0">
+                <div class="profile-avatar" id="homeAvatar" aria-label="Avatar du joueur"></div><div style="flex:1"><h2 style="margin:0 0 4px">👤 Mon profil</h2><p id="homeProfileSummary" style="margin:0">Choisis ton avatar et ton pseudo, retrouve tes amis.</p></div><b>›</b>
+            </div>
+            <div class="panel">
+                <h2>📊 Tes statistiques</h2>
+                <p id="statsSummary">Découvre tes parties, tes points et tes domaines favoris.</p><button
+                    class="btn secondary full" id="statsBtn">Voir mes statistiques</button>
+            </div>
+            <div class="quick"><span class="pill">👥 2 à 6 joueurs</span><span class="pill">🏆 3 à 10
+                    manches</span><span class="pill">⭐ 1 à 7 points</span></div>
+            <div class="panel">
+                <h2>Comment jouer ?</h2>
+                <p>En mode « À toi d’en trouver X » multijoueur, les joueurs enchérissent sur le nombre de réponses qu’ils pensent pouvoir donner. Le meilleur enchérisseur tente son contrat ; s’il échoue, le contrat passe au suivant. En mode défi, un arbitre valide les réponses secrètes d’un joueur. Choisissez « Au hasard » pour changer de thème à chaque manche ou « Même thème » pour le conserver. Les scores sont rappelés entre les manches et un podium célèbre la fin de partie.</p><button
+                    class="btn secondary full" id="howBtn">📖 Voir les règles détaillées</button>
+            </div>
+        </section>
+
+        <section class="screen" id="setup">
+            <button class="back" data-home>← Accueil</button>
+            <div class="hero">
+                <div class="kicker" id="setupKicker">Préparation du défi</div>
+                <h1 id="setupTitle">À toi d'en trouver X !</h1>
+                <p id="setupDesc">Choisis tes thèmes et prépare la partie.</p>
+            </div>
+            <div class="panel" id="domainPanel">
+                <div class="choice-row" style="align-items:center;justify-content:space-between"><h2 style="margin:0">1. Tes domaines</h2><button class="choice" id="toggleDomains" aria-expanded="true">Masquer les domaines</button></div>
+                <div id="domainChoices">
+                    <p>Active les domaines que tu veux retrouver pendant la partie. Les intitulés précisent le sujet exact pour éviter les thèmes trop larges.</p>
+                    <div class="theme-grid" id="themeGrid"></div>
+                    <div class="choice-row" style="margin-top:12px"><button class="choice" id="allThemes">Tout cocher</button><button class="choice" id="noThemes">Tout décocher</button></div>
+                </div>
+            </div>
+            <div class="panel">
+                <h2>2. Les règles</h2>
+                <div class="field" id="countField"><label>Combien de réponses veux-tu tenter ?</label>
+                    <div class="stepper"><button id="countMinus">−</button><b id="countVal">8</b><button
+                            id="countPlus">+</button></div>
+                </div>
+                <div class="field" id="targetField"><label>Nombre de réponses secrètes à retrouver</label>
+                    <div class="stepper"><button id="targetMinus">−</button><b id="targetVal">8</b><button id="targetPlus">+</button></div>
+                </div>
+                <div class="field hidden" id="targetVariantField"><label>Type de défi</label>
+                    <div class="mode-grid target-variant-grid">
+                        <button class="mode target-variant-card selected" type="button" data-target-variant="timer"><span class="emoji">⏱️</span><strong>Défi chronométré</strong><small>Trouve un maximum de réponses avant la fin du temps.</small></button>
+                        <button class="mode target-variant-card" type="button" data-target-variant="secret"><span class="emoji">🕵️</span><strong>Réponses secrètes</strong><small>Retrouve les réponses choisies à l’avance par le jeu.</small></button>
+                    </div>
+                </div>
+                <div class="field" id="timerField"><label>Durée de la manche</label>
+                    <select id="timeLimitSelect" class="full" aria-label="Durée de la manche"></select>
+                    <p class="tiny">De 30 secondes à 3 minutes, ou sans limite de temps.</p>
+                </div>
+                <div class="field"><label>Nombre de manches</label>
+                    <div class="stepper"><button id="roundMinus">−</button><b id="roundVal">5</b><button
+                            id="roundPlus">+</button></div>
+                </div>
+                <div class="field"><label>Thème des prochaines manches</label>
+                    <p class="tiny">Choisis de conserver le thème de départ ou de découvrir un nouveau thème à chaque manche. En défi multijoueur, tous les joueurs d’une même manche partagent le même thème.</p>
+                    <div class="choice-row theme-mode-row"><button class="choice selected" data-theme-mode="random">🎲 Au hasard</button><button class="choice" data-theme-mode="same">🔁 Même thème</button></div>
+                </div>
+                <div class="field"><label>Type de partie</label>
+                    <div class="choice-row"><button class="choice selected" data-play="solo">Solo</button><button
+                            class="choice" data-play="multi">Multijoueur</button></div>
+                </div>
+            </div>
+            <div class="panel hidden" id="playersPanel">
+                <h2>3. Les joueurs</h2>
+                <p>Entre 2 et 6 joueurs. Les rôles tourneront automatiquement.</p>
+                <div class="field"><label>Nombre de joueurs</label>
+                    <div class="stepper"><button id="playersMinus">−</button><b id="playersVal">2</b><button
+                            id="playersPlus">+</button></div>
+                </div>
+                <div id="playerInputs"></div>
+            </div>
+            <button class="btn pink full" id="startBtn" style="margin-top:14px">Lancer la partie ✨</button>
+            <p class="tiny" style="text-align:center;margin-top:10px">Les réponses acceptées et leur difficulté sont
+                définies dans la banque du jeu. Les points vont de 1 à 7.</p>
+        </section>
+
+        <section class="screen" id="game">
+            <button class="back" id="quitGame">✕ Quitter la partie</button>
+            <div class="game-head"><span class="tag" id="roundTag">Manche 1 / 5</span><span class="tag" id="modeTag">À
+                    toi d'en trouver X !</span><span class="tag" id="timerTag" aria-live="off">⏱️ 90 s</span></div>
+            <div class="scoreboard" id="scoreboard"></div>
+            <div class="panel hidden" id="interRoundScores"><h2>📊 Rappel des scores</h2><p>Voici le classement après cette manche.</p><div id="interRoundScoreList"></div></div>
+            <div class="progress"><i id="progressFill"></i></div>
+            <div class="prompt">
+                <div class="emoji" id="topicEmoji">🌍</div>
+                <h2 id="questionTitle">Cite des pays d'Europe</h2>
+                <p id="questionSub">Réponses possibles : plus de 20</p>
+            </div>
+            <div class="panel count-bet-panel hidden" id="soloBetPanel">
+                <h2>🎯 Quel est ton pari ?</h2><p>Tu connais le thème : combien de réponses penses-tu pouvoir trouver avant la fin du chrono ? Si tu atteins ton pari, tu remportes un bonus de points en plus des points de tes réponses.</p>
+                <div class="field"><label>Mon pari (nombre de réponses)</label><div class="stepper"><button id="soloBetMinus" type="button">−</button><b id="soloBetValue">5</b><button id="soloBetPlus" type="button">+</button></div></div>
+                <button class="btn pink full" id="startSoloBet">Valider mon pari et démarrer !</button>
+            </div>
+            <div class="rolebar" id="roleBar"></div>
+            <div class="panel hidden" id="targetIntro">
+                <h2>🎯 Prêts pour le défi ?</h2>
+                <p id="targetIntroText"></p><button class="btn pink full" id="targetStartBtn">Commencer le défi</button>
+            </div>
+            <div class="panel hidden" id="auctionPanel">
+                <h2>🔨 Enchères des joueurs</h2>
+                <p>À tour de rôle, chaque joueur annonce le nombre de réponses qu’il pense pouvoir trouver sur ce thème, ou passe. Vous pouvez surenchérir en annonçant un nombre supérieur. Quand tous les autres ont passé, le meilleur enchérisseur commence : s’il trouve le nombre annoncé, il remporte la manche. S’il échoue, le contrat passe au deuxième meilleur enchérisseur, puis au suivant.</p>
+                <p id="auctionText"></p>
+                <div id="auctionHistory" class="answer-list"></div>
+                <div class="field"><label>Ton enchère (nombre de réponses)</label>
+                    <div class="stepper"><button id="bidMinus">−</button><b id="bidValue">1</b><button
+                            id="bidPlus">+</button></div>
+                </div>
+                <div class="choice-row"><button class="btn" id="bidSubmit">Enchérir</button><button
+                        class="btn secondary" id="bidPass">Passer</button></div>
+            </div>
+            <div class="notice" id="targetNotice"></div>
+            <div class="panel hidden" id="judgePanel">
+                <h2>🕵️ Liste secrète de l’arbitre</h2>
+                <p>Appuie sur une réponse lorsque le joueur la trouve.</p>
+                <div id="judgeChoices" class="answer-list"></div>
+            </div>
+            <div id="answerList" class="answer-list"></div>
+            <div class="answerline" id="answerline"><input id="answerInput" placeholder="Écris une réponse…"
+                    autocomplete="off"><button class="btn" id="submitAnswer">Valider</button></div>
+            <div class="notice" id="feedback" aria-live="polite">Entre une réponse pour commencer.</div>
+            <div class="choice-row" style="margin-top:12px"><button class="btn secondary" id="endTurn">Terminer la
+                    manche</button><button class="btn secondary hidden" id="failedContractBtn">Contrat échoué · joueur
+                    suivant</button><button class="btn pink hidden" id="nextRound">Manche suivante →</button></div>
+        </section>
+
+        <section class="screen" id="roundIntro">
+            <div class="hero round-intro-hero">
+                <div class="kicker" id="roundIntroKicker">Nouvelle manche</div>
+                <div class="round-intro-emoji" id="roundIntroEmoji">✨</div>
+                <h1 id="roundIntroTitle">Manche 2</h1>
+                <p id="roundIntroTopic">Nouveau thème : Géographie</p>
+                <div class="round-intro-rule">⚡ Nouveau thème · nouveaux défis · les scores continuent</div>
+            </div>
+            <div class="panel"><h2>🏆 Classement provisoire</h2><div id="roundIntroRanks"></div></div>
+            <button class="btn pink full" id="roundIntroStart">C’est parti ! 🚀</button>
+            <button class="btn secondary full" id="saveBetweenRounds">💾 Enregistrer et quitter</button>
+        </section>
+
+        <section class="screen celebration-screen" id="result">
+            <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+            <div class="hero result">
+                <div class="trophy">🏆</div>
+                <div class="kicker">Partie terminée</div>
+                <h1 id="winnerTitle">Bravo !</h1>
+                <p id="winnerSub">Voici le classement final.</p>
+            </div>
+            <div class="panel podium-panel">
+                <h2>🏆 Le podium final</h2>
+                <div id="finalPodium" class="podium"></div>
+                <div id="finalRanks"></div>
+            </div>
+            <button class="btn pink full" id="replayBtn" style="margin-top:14px">Rejouer 🔥</button><button
+                class="btn secondary full" data-home style="margin-top:9px">Retour à l'accueil</button>
+        </section>
+
+        <section class="screen" id="how">
+            <button class="back" data-home>← Accueil</button>
+            <div class="hero">
+                <div class="kicker">Les règles</div>
+                <h1>Simple à comprendre,<br>dur à maîtriser !</h1>
+                <p>Deux modes, des thèmes variés et des manches où les rôles tournent.</p>
+            </div>
+            <div class="panel">
+                <h2>🧠 À toi d'en trouver X !</h2>
+                <p>Le thème apparaît et le joueur tente de trouver un maximum de réponses dans le temps choisi. En multijoueur, les joueurs enchérissent sur le nombre de réponses qu’ils pensent pouvoir donner ; le meilleur contrat tente de le réussir avant la fin du chronomètre.</p>
+            </div>
+            <div class="panel">
+                <h2>🎯 Le défi des réponses</h2>
+                <p>En multijoueur sur le même appareil, l'arbitre voit une liste secrète de 5 à 15 réponses et valide
+                    celles qui sont données. En solo, la recherche reste libre dans toute la catégorie. Chaque réponse
+                    trouvée rapporte entre 1 et 7 points selon sa difficulté. Les réponses secrètes restantes sont
+                    révélées à la fin de la manche.</p>
+            </div>
+            <div class="panel">
+                <h2>👥 À plusieurs</h2>
+                <p>De 2 à 6 joueurs et de 3 à 10 manches. À chaque manche, l'écran indique qui lit le thème et valide
+                    les propositions, et qui répond. Les rôles tournent automatiquement. Vous pouvez conserver le même thème ou en tirer un nouveau à chaque manche.</p>
+            </div>
+            <div class="panel">
+                <h2>⭐ Les points</h2>
+                <p>Une réponse très connue vaut généralement 1 ou 2 points. Une réponse plus spécifique peut valoir 4 ou
+                    5 points. Les réponses rares ou difficiles peuvent atteindre 6 ou 7 points. Le score est affiché
+                    après chaque validation.</p>
+            </div>
+        </section>
+
+        <section class="screen" id="stats"><button class="back" data-home>← Accueil</button>
+            <div class="hero">
+                <div class="kicker">Ton parcours</div>
+                <h1>Les chiffres<br>ne mentent pas !</h1>
+                <p>Retrouve tes performances et tes domaines de prédilection.</p>
+            </div>
+            <div class="panel">
+                <div id="statsGrid" class="mode-grid"></div>
+            </div>
+            <div class="panel">
+                <h2>🏅 Tes domaines</h2>
+                <div id="topicStats"></div>
+            </div>
+            <div class="panel">
+                <h2>📚 Historique des parties</h2>
+                <p class="muted">Utilise « Afficher » pour dérouler les réponses d’une partie, puis « Masquer » pour refermer son historique.</p>
+                <div id="gameHistory"></div>
+                <div id="gameHistoryDetails" class="hidden"></div>
+            </div><button class="btn secondary full" id="resetStatsBtn">Réinitialiser les statistiques</button>
+        </section>
+
+        <section class="screen" id="profile">
+            <button class="back" data-home>← Accueil</button>
+            <div class="hero"><div class="kicker">Espace joueur</div><h1>Mon profil</h1><p>Personnalise ton identité de joueur et retrouve tes amis sur cet appareil.</p></div>
+            <div class="panel profile-identity-panel">
+                <div class="profile-preview"><div class="profile-avatar-large" id="profileAvatarPreview"></div><div><h2 id="profileDisplayName">Joueur</h2><p class="tiny">Ton identité commune aux jeux du projet.</p></div></div>
+                <button class="btn secondary full" id="toggleAvatarChoices" type="button" aria-controls="avatarChoicesPanel" aria-expanded="false">Afficher le choix de l’avatar</button>
+                <div id="avatarChoicesPanel" class="hidden">
+                    <div class="avatar-grid" id="avatarChoices"></div>
+                    <p class="tiny">Choisis un avatar parmi ceux du dossier assets/avatar.</p>
+                </div>
+                <div class="field"><label for="profilePseudo">Pseudo</label><input id="profilePseudo" maxlength="18" placeholder="Ton pseudo"></div>
+                <h2>🪪 Identifiant joueur</h2><p class="profile-id" id="profileIdentifier"></p><p class="tiny">Identifiant local partagé avec Drôle de quizz et les jeux utilisant le profil commun sur le même navigateur.</p>
+                <button class="btn pink full" id="saveProfile">Enregistrer mon profil</button>
+            </div>
+            <div class="panel"><h2>👥 Mes amis</h2><p>Ajoute les pseudos ou identifiants de tes amis pour préparer une liste de joueurs.</p><div class="field"><label for="friendInput">Pseudo ou identifiant</label><input id="friendInput" placeholder="Nom de ton ami"></div><button class="btn secondary full" id="addFriend">Ajouter un ami</button><div id="friendList" style="margin-top:12px"></div></div>
+        </section>
+
+        <section class="screen" id="settings">
+            <button class="back" data-home>← Accueil</button>
+            <div class="hero">
+                <div class="kicker">Personnalisation</div>
+                <h1>À ton goût !</h1>
+                <p>Configure l'ambiance et les petits effets du jeu.</p>
+            </div>
+            <div class="panel">
+                <h2>🔊 Ambiance</h2><label class="switchline">Sons des boutons et paramètres <input type="checkbox"
+                        id="soundToggle" checked></label><label class="switchline">Sons de réussite <input
+                        type="checkbox" id="winSound" checked></label><label class="switchline">Animations et effets
+                    <input type="checkbox" id="animToggle" checked></label>
+            </div>
+            <div class="panel">
+                <h2>🎮 Préférences</h2><label class="switchline">Confirmer avant de quitter <input type="checkbox"
+                        id="confirmToggle" checked></label>
+                <p class="tiny">Les réglages sont conservés sur cet appareil.</p>
+            </div>
+            <button class="btn full" data-home>Enregistrer</button>
+        </section>
+    </main>
+    <div class="quit-modal hidden" id="quitModal" role="dialog" aria-modal="true" aria-labelledby="quitTitle">
+        <div class="quit-card"><h2 id="quitTitle">Quitter la partie ?</h2><p>Tu peux conserver ta progression pour reprendre plus tard, ou quitter sans enregistrer cette partie.</p>
+            <button class="btn pink full" id="quitSaveBtn">Enregistrer et quitter</button>
+            <button class="btn secondary full" id="quitDiscardBtn">Quitter sans enregistrer</button>
+            <button class="btn full" id="quitCancelBtn">Continuer la partie</button>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/config.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+        const topics = [
+            { id: 'sport', name: 'Disciplines sportives', emoji: '🏅', q: 'Cite des disciplines sportives reconnues (sports individuels ou collectifs)', a: [['Football', 1], ['Basket-ball', 1], ['Tennis', 1], ['Natation', 1], ['Athlétisme', 2], ['Handball', 2], ['Rugby', 2], ['Cyclisme', 2], ['Volley-ball', 2], ['Boxe', 2], ['Judo', 2], ['Escrime', 3], ['Badminton', 2], ['Escalade', 3], ['Hockey sur glace', 3], ['Surf', 3], ['Golf', 2], ['Ski alpin', 2], ['Patinage artistique', 3], ['Water-polo', 4], ['Curling', 5], ['Biathlon', 4], ['Pentathlon moderne', 6], ['Skeleton', 6], ['Bobsleigh', 5], ['Taekwondo', 3]] },
+            { id: 'cuisine', name: 'Cuisine', emoji: '🍳', q: 'Cite des techniques de cuisine', a: [['Griller', 1], ['Bouillir', 1], ['Frire', 1], ['Rôtir', 1], ['Cuire à la vapeur', 2], ['Poêler', 2], ['Braiser', 3], ['Mijoter', 2], [' gratiner', 2], ['Blanchir', 3], ['Pocher', 3], ['Flamber', 3], [' confire', 3], ['Saisir', 2], ['Mariner', 2], ['Émulsionner', 4], ['Monter au beurre', 5], ['Déglacer', 4], ['Chemiser', 5], ['Clarifier', 5], ['Singer', 6], ['Luter', 7], ['Tourner un légume', 6], ['Fumer à froid', 5], ['Réaliser un sabayon', 6]] },
+            { id: 'travail', name: 'Travail', emoji: '💼', q: 'Cite des métiers', a: [['Boulanger', 1], ['Médecin', 1], ['Professeur', 1], ['Infirmier', 1], ['Pompier', 1], ['Policier', 1], ['Électricien', 2], ['Plombier', 2], ['Cuisinier', 1], ['Architecte', 2], ['Développeur web', 2], ['Graphiste', 2], ['Vétérinaire', 2], ['Ébéniste', 3], ['Géomètre', 4], ['Ergonome', 4], ['Œnologue', 5], ['Thanatopracteur', 6], ['Luthier', 5], ['Hydrobiologiste', 6], ['Zythologue', 7], ['Météorologue', 3], ['Cordonnier', 3], ['Orthophoniste', 3], ['Apiculteur', 3]] },
+            { id: 'nature', name: 'Mammifères sauvages terrestres', emoji: '🦊', q: 'Cite des mammifères sauvages vivant principalement sur la terre ferme', a: [['Renard', 1], ['Cerf', 1], ['Loup', 1], ['Ours brun', 1], ['Sanglier', 1], ['Hérisson', 1], ['Écureuil', 1], ['Loutre', 2], ['Blaireau', 2], ['Lynx', 2], ['Chamois', 2], ['Bouquetin', 3], ['Glouton', 4], ['Caracal', 4], ['Okapi', 5], ['Pangolin', 5], ['Saïga', 6], ['Aye-aye', 7], ['Fossa', 6], ['Takin', 6], ['Binturong', 7], ['Serval', 4], ['Mouflon', 3], ['Vison', 3], ['Genette', 5]] },
+            { id: 'astro', name: 'Corps célestes & objets astronomiques', emoji: '🪐', q: 'Cite des planètes, étoiles, satellites naturels ou objets astronomiques', a: [['Soleil', 1], ['Lune', 1], ['Mars', 1], ['Jupiter', 1], ['Saturne', 1], ['Vénus', 1], ['Mercure', 2], ['Neptune', 2], ['Uranus', 2], ['Pluton', 2], ['Comète de Halley', 3], ['Sirius', 3], ['Bételgeuse', 4], ['Andromède', 3], ['Orion', 2], ['Cérès', 4], ['Titan', 3], ['Europe (lune)', 4], ['Encelade', 5], ['Proxima du Centaure', 4], ['Pulsar', 5], ['Quasar', 5], ['Nébuleuse du Crabe', 5], ['Éris', 5], ['Hauméa', 6]] },
+            { id: 'histoire', name: 'Histoire', emoji: '🏛️', q: 'Cite des personnages historiques', a: [['Napoléon Bonaparte', 1], ['Jules César', 1], ['Jeanne d’Arc', 1], ['Cléopâtre', 1], ['Louis XIV', 1], ['Charlemagne', 2], ['Alexandre le Grand', 2], ['Vercingétorix', 3], ['Ramsès II', 3], ['Hannibal', 3], ['Marie Curie', 1], ['Léonard de Vinci', 1], ['Galilée', 2], ['Rosa Parks', 2], ['Olympe de Gouges', 3], ['Hypatie', 5], ['Sappho', 5], ['Ibn Battûta', 4], ['Saladin', 3], ['Harriet Tubman', 3], ['Tamerlan', 5], ['Zénobie', 5], ['Averroès', 5], ['Toussaint Louverture', 4], ['Boadicée', 6]] },
+            { id: 'geo', name: 'Pays du monde', emoji: '🌍', q: 'Cite des États souverains reconnus dans le monde', a: [['France', 1], ['Espagne', 1], ['Italie', 1], ['Allemagne', 1], ['Portugal', 1], ['Canada', 1], ['Brésil', 1], ['Japon', 1], ['Australie', 1], ['Maroc', 1], ['Islande', 2], ['Népal', 2], ['Laos', 3], ['Bhoutan', 4], ['Suriname', 4], ['Kirghizistan', 4], ['Eswatini', 5], ['Lesotho', 4], ['Timor oriental', 5], ['Vanuatu', 5], ['Kiribati', 6], ['Tuvalu', 6], ['Nauru', 6], ['Comores', 4], ['São Tomé-et-Príncipe', 7]] },
+            { id: 'politique', name: 'Institutions & organisations internationales', emoji: '🗳️', q: 'Cite des institutions publiques ou organisations intergouvernementales', a: [['Assemblée nationale', 1], ['Sénat', 1], ['Élysée', 1], ['Gouvernement', 1], ['Conseil constitutionnel', 2], ['Conseil d’État', 3], ['ONU', 1], ['Union européenne', 1], ['Parlement européen', 2], ['OTAN', 2], ['Cour européenne des droits de l’homme', 3], ['Commission européenne', 2], ['Conseil européen', 3], ['OCDE', 3], ['G7', 2], ['G20', 2], ['UNESCO', 2], ['OIT', 4], ['OMC', 3], ['CPI', 3], ['OSCE', 4], ['Union africaine', 3], ['Mercosur', 4], ['ASEAN', 4], ['Banque mondiale', 2]] },
+            { id: 'foot', name: 'Football', emoji: '⚽', q: 'Cite des clubs de football', a: [['Paris Saint-Germain', 1], ['Olympique de Marseille', 1], ['Real Madrid', 1], ['FC Barcelone', 1], ['Manchester United', 1], ['Liverpool', 1], ['Bayern Munich', 1], ['Juventus', 1], ['AC Milan', 1], ['Arsenal', 1], ['Chelsea', 1], ['Inter Milan', 2], ['Atlético de Madrid', 2], ['Borussia Dortmund', 2], ['Ajax Amsterdam', 2], ['Benfica', 2], ['Napoli', 2], ['Celtic Glasgow', 3], ['Feyenoord', 3], ['Galatasaray', 3], ['Sporting CP', 3], ['River Plate', 3], ['Boca Juniors', 3], ['Flamengo', 3], ['Al-Ahly', 4]] },
+            { id: 'meca', name: 'Mécanique', emoji: '🔧', q: 'Cite des pièces d’une voiture', a: [['Moteur', 1], ['Pneu', 1], ['Batterie', 1], ['Frein', 1], ['Volant', 1], ['Embrayage', 2], ['Alternateur', 2], ['Radiateur', 2], ['Amortisseur', 2], ['Bougie', 2], ['Cardan', 3], ['Turbo', 2], ['Injecteur', 3], ['Vilebrequin', 4], ['Arbre à cames', 4], ['Biellette', 4], ['Silentbloc', 5], ['Étrier de frein', 3], ['Débitmètre', 5], ['FAP', 3], ['Durite', 3], ['Pignon', 3], ['Rotule de direction', 4], ['Culasse', 3], ['Volant moteur', 4]] },
+            { id: 'web', name: 'Web', emoji: '💻', q: 'Cite des langages ou technologies du web', a: [['HTML', 1], ['CSS', 1], ['JavaScript', 1], ['Python', 1], ['PHP', 2], ['SQL', 2], ['TypeScript', 2], ['React', 2], ['Node.js', 2], ['Java', 1], ['Ruby', 3], ['Go', 3], ['Rust', 3], ['Svelte', 4], ['Vue.js', 2], ['Angular', 2], ['GraphQL', 4], ['WebAssembly', 5], ['Django', 3], ['Laravel', 3], ['Tailwind CSS', 3], ['Next.js', 3], ['Astro', 4], ['jQuery', 2], ['Elixir', 5]] },
+            { id: 'plantes', name: 'Plantes & fleurs', emoji: '🌸', q: 'Cite des fleurs', a: [['Rose', 1], ['Tulipe', 1], ['Marguerite', 1], ['Tournesol', 1], ['Pivoine', 2], ['Orchidée', 1], ['Lys', 1], ['Coquelicot', 1], ['Lavande', 1], ['Iris', 2], ['Dahlia', 2], ['Hortensia', 2], ['Anémone', 3], ['Renoncule', 3], ['Hellébore', 4], ['Delphinium', 5], ['Nigelle de Damas', 5], ['Edelweiss', 3], ['Freesia', 4], ['Amarante', 4], ['Clématite', 3], ['Scabieuse', 5], ['Euphorbe', 4], ['Arum', 3], ['Lisianthus', 5]] },
+            { id: 'food', name: 'Fromages (tous pays)', emoji: '🧀', q: 'Cite des fromages, quelle que soit leur origine', a: [['Camembert', 1], ['Comté', 1], ['Brie', 1], ['Roquefort', 1], ['Emmental', 1], ['Chèvre frais', 1], ['Reblochon', 2], ['Morbier', 2], ['Cantal', 2], ['Munster', 2], ['Ossau-Iraty', 3], ['Tomme de Savoie', 2], ['Époisses', 3], ['Maroilles', 2], ['Salers', 3], ['Livarot', 3], ['Langres', 4], ['Fourme d’Ambert', 3], ['Picodon', 4], ['Pélardon', 4], ['Mont d’Or', 2], ['Bleu de Gex', 4], ['Abondance', 3], ['Banon', 5], ['Charolais', 4]] },
+            { id: 'stars', name: 'Personnalités contemporaines', emoji: '🌟', q: 'Cite des personnalités connues du cinéma, de la musique, du sport ou des médias', a: [['Omar Sy', 1], ['Taylor Swift', 1], ['Kylian Mbappé', 1], ['Beyoncé', 1], ['Leonardo DiCaprio', 1], ['Aya Nakamura', 1], ['Zinédine Zidane', 1], ['Rihanna', 1], ['Dwayne Johnson', 1], ['Céline Dion', 1], ['Timothée Chalamet', 2], ['Zendaya', 2], ['Angèle', 2], ['Orelsan', 2], ['Squeezie', 2], ['Jenna Ortega', 2], ['Pedro Pascal', 2], ['Dua Lipa', 2], ['Keanu Reeves', 1], ['Lupita Nyong’o', 3], ['Dev Patel', 3], ['Anya Taylor-Joy', 3], ['Rosalía', 3], ['Bad Bunny', 2], ['Florence Pugh', 3]] }
+        ];
+
+
+        // Nouveaux domaines : banque éditoriale extensible, chaque entrée suit le format [réponse, points, synonymes].
+        const scoreByRank = (i, total) => { const r = total ? i / total : 0; return r < .12 ? 1 : r < .28 ? 2 : r < .45 ? 3 : r < .62 ? 4 : r < .78 ? 5 : r < .91 ? 6 : 7 };
+        const newTopics = [
+            { id: 'musique', name: 'Musique', emoji: '🎵', q: 'Cite des instruments de musique', a: 'piano|guitare|batterie|violon|violoncelle|alto|contrebasse|flûte traversière|flûte à bec|clarinette|hautbois|basson|saxophone|trompette|trombone|tuba|cor d’harmonie|harpe|accordéon|ukulélé|mandoline|banjo|guitare basse|guitare électrique|guitare acoustique| clavecin|orgue|synthétiseur|xylophone|vibraphone|marimba|triangle|tambourin|djembé|congas|bongos|cajón|darbouka|oud|sitar|kora|balalaïka|cornemuse|harmonica|mélodica|didgeridoo|theremin|hang|steel drum|lyre'.split('|').map((x, i, a) => [x.trim(), scoreByRank(i, a.length), []]) },
+            { id: 'cinema', name: 'Cinéma & séries', emoji: '🎬', q: 'Cite des genres de films', a: 'comédie|drame|action|aventure|science-fiction|fantastique|horreur|thriller|policier|western|documentaire|animation|romance|comédie romantique|film musical|biopic|film historique|péplum|film catastrophe|film de guerre|film noir|road movie|film expérimental|satire|parodie|faux documentaire|court métrage|long métrage|film muet|film d’animation|stop motion|cyberpunk|dystopie|utopie|survival|film de super-héros|film de zombies|film de vampires|arts martiaux|coming of age|chronique sociale|film judiciaire|film sportif|film de casse|film d’espionnage|huis clos|comédie noire|slasher|giallo|space opera|docufiction'.split('|').map((x, i, a) => [x, scoreByRank(i, a.length), []]) },
+            { id: 'sciences', name: 'Sciences', emoji: '🔬', q: 'Cite des disciplines scientifiques', a: 'physique|chimie|biologie|mathématiques|astronomie|géologie|géographie|écologie|botanique|zoologie|génétique|microbiologie|virologie|immunologie|neurologie|médecine|pharmacologie|paléontologie|archéologie|anthropologie|sociologie|psychologie|économie|météorologie|océanographie|sismologie|vulcanologie|minéralogie|cristallographie|biochimie|biophysique|astrophysique|cosmologie|entomologie|ornithologie|mycologie|hydrologie|glaciologie|climatologie|toxicologie|épidémiologie|éthologie|linguistique|cryptographie|robotique|informatique|algorithmique|statistiques|nanotechnologie|science des matériaux'.split('|').map((x, i, a) => [x, scoreByRank(i, a.length), []]) },
+            { id: 'litterature', name: 'Littérature', emoji: '📚', q: 'Cite des genres littéraires', a: 'roman|nouvelle|conte|poésie|théâtre|essai|biographie|autobiographie|mémoires|fable|légende|épopée|fantasy|science-fiction|polar|roman policier|thriller|romance|roman historique|roman d’apprentissage|roman épistolaire|roman graphique|bande dessinée|manga|littérature jeunesse|littérature fantastique|horreur|anticipation|dystopie|utopie|satire|pamphlet|chronique|reportage|journal intime|haïku|sonnet|ode|élégie|tragédie|comédie|farce|opéra|livret|mythe|parabole|aphorisme|maxime|fresque|récit de voyage'.split('|').map((x, i, a) => [x, scoreByRank(i, a.length), []]) },
+            { id: 'transports', name: 'Transports', emoji: '🚆', q: 'Cite des moyens de transport', a: 'voiture|bus|autocar|métro|tramway|train|TGV|TER|RER|vélo|trottinette|moto|scooter|scooter électrique|avion|hélicoptère|ULM|planeur|montgolfière|dirigeable|bateau|voilier|ferry|paquebot|cargo|péniche|canoë|kayak|paddle|sous-marin|taxi|VTC|ambulance|camion| camionnette|tracteur|quad|kart|motoneige|télésiège|télécabine|funiculaire|monorail|train à crémaillère|navette spatiale|fusée|rickshaw|tuk-tuk|charrette|diligence'.split('|').map((x, i) => [x.trim(), i < 15 ? 1 : i < 32 ? 2 : i < 43 ? 3 : 4, []]) },
+            { id: 'jeux', name: 'Jeux & loisirs', emoji: '🎲', q: 'Cite des jeux de société', a: 'échecs|dames|backgammon|go|mah-jong|scrabble|monopoly|cluedo|risk|trivial pursuit|puissance 4|mastermind|bataille navale|uno|dobble|katamino|carcassonne|catane|7 wonders|azul|dixit|time’s up|loup-garou|code names|skyjo|6 qui prend|les aventuriers du rail| pandémie|citadelles|mysterium|unlock!|exit|jungle speed|twin it|blanc-manger coco|perudo|mille bornes|mot malin|concept|takenoko|patchwork|splendor|kingdomino|draftosaurus|tokyo highway|hive|quarto|qwirkle|rummikub|tarot|belote'.split('|').map((x, i) => [x.trim(), i < 15 ? 1 : i < 32 ? 2 : i < 43 ? 3 : 4, []]) },
+            { id: 'habitat', name: 'Maison & habitat', emoji: '🏠', q: 'Cite des pièces ou espaces d’une habitation', a: 'salon|séjour|cuisine|chambre|salle de bains|salle d’eau|toilettes|entrée|couloir|dressing|bureau|buanderie|cellier|cave|grenier|garage|atelier|véranda|terrasse|balcon|jardin|cour|patio|mezzanine|sous-sol|combles|arrière-cuisine|suite parentale|chambre d’amis|chambre d’enfant|salle à manger|bibliothèque|salle de jeux|local technique|chaufferie|remise|dépendance|abri de jardin|pool house|serre|pergola|porche|vestibule|palier|escalier|rooftop|loggia|alcôve|buanderie'.split('|').map((x, i, a) => [x, scoreByRank(i, a.length), []]) },
+            { id: 'economie', name: 'Économie & argent', emoji: '💶', q: 'Cite des notions économiques', a: 'inflation|déflation|récession|croissance|PIB|chômage|taux d’intérêt|dette publique|déficit budgétaire|excédent|impôt|TVA|cotisation|salaire|SMIC|pouvoir d’achat|consommation|épargne|investissement|capital|action|obligation|dividende|bourse|indice boursier|CAC 40|NASDAQ|monnaie|devise|taux de change|banque centrale|crédit|prêt immobilier|hypothèque|assurance|prime|franchise|budget|trésorerie|chiffre d’affaires|bénéfice|marge|rentabilité|amortissement|capital-risque|start-up|monopole|oligopole|concurrence|offre|demande|marché|externalité|productivité|mondialisation|commerce extérieur|balance commerciale|délocalisation|subvention|marché du travail|SMIC horaire|revenu disponible'.split('|').map((x, i) => [x.trim(), i < 18 ? 1 : i < 38 ? 2 : i < 52 ? 3 : 4, []]) }
+        ];
+        topics.push(...newTopics);
+
+        const broadExpansion = {
+            sport: 'course à pied|marche athlétique|marathon|semi-marathon|saut en hauteur|saut en longueur|triple saut|lancer du javelot|lancer du disque|lancer du marteau|lancer du poids|perche|décathlon|heptathlon|football américain|football gaélique|futsal|beach soccer|rugby à 7|rugby à 13|baseball|softball|cricket|lacrosse|floorball|hockey sur gazon|hockey en salle|patinage de vitesse|short-track|ski de fond|saut à ski|combiné nordique|ski freestyle|ski alpinisme|luge|skeleton|rafting| canyoning|spéléologie|parachutisme|plongée sous-marine|apnée|pêche sportive|bowling| pétanque|pelote basque|sumo|lutte gréco-romaine|lutte libre|jiu-jitsu|aïkido|kendo|kick-boxing|muay-thaï|parkour|breakdance|danse sportive|équitation|dressage|concours complet|polo|course hippique|rallye|formule 1|moto GP|NASCAR|drift|esport',
+            cuisine: 'faire revenir|cuire à l’étouffée|cuire au court-bouillon|cuire au bain-marie|cuire au four|cuire au gril|cuire au wok|cuire en croûte|cuire en cocotte|cuire à l’unilatéral|cuire à l’anglaise|cuire à la nage|cuire à la plancha|cuire au barbecue|cuire au fumoir|cuire au sautoir|cuire en papillote|étuver|glacer|napper|lisser|fouetter|battre|fouler|passer au chinois|filtrer|écumer|dépouiller|détendre|monter une mayonnaise|monter une vinaigrette|réaliser une béchamel|réaliser un roux|faire un beurre blanc|faire un beurre clarifié|faire une pâte brisée|faire une pâte feuilletée|faire une pâte sablée|faire une pâte à choux|faire lever|dégorger|saler|saumurer|paner|enrober|sabler|fraiser|foncer|chiqueter|dorer|lustrer|suer|dénerver|parer|émincer|hacher|ciseler|tailler en julienne|tailler en brunoise|tailler en mirepoix|tourner|zester|lever des filets|parer un poisson|désarêter|désosser|ficeler|brider|bard er|larder|piquer|clarifier un consommé|réaliser une meringue|réaliser une crème anglaise|réaliser une crème pâtissière|réaliser un praliné|réaliser une pâte fermentée',
+            travail: 'agent immobilier|agent d’accueil|agent de sécurité|aide-soignant|ambulancier|analyste financier|animateur|architecte paysagiste|assistant de direction|assistant RH|avocat|barbier|bibliothécaire|bijoutier|boucher|brasseur|carreleur|chauffagiste|chef de projet|chef de produit|chirurgien|coiffeur|conducteur de bus|conducteur de train|conseiller bancaire|conseiller clientèle|courtier|couvreur|déménageur|dentiste|développeur logiciel|diététicien|documentaliste|éducateur spécialisé|électricien bâtiment|électromécanicien|éleveur|expert-comptable|facteur|formateur|géologue|géomètre-topographe|gestionnaire de paie|infirmier anesthésiste|ingénieur civil|ingénieur agronome|ingénieur mécanique|inspecteur du travail|journaliste|maçon|magasinier|manutentionnaire|maréchal-ferrant|marin-pêcheur|masseur-kinésithérapeute|menuisier|moniteur d’auto-école|notaire|opticien|paysagiste|peintre en bâtiment|pharmacien|photographe|pilote de ligne|plâtrier|podo-orthésiste|préparateur en pharmacie|psychologue|réceptionniste|sage-femme|serveur|technicien de laboratoire|technicien de maintenance|traducteur|urbaniste|webmaster|data engineer|développeur mobile|responsable cybersécurité|ergothérapeute|orthoptiste|podologue|sage-femme|régisseur|rédacteur web|community manager|ingénieur du son|monteur vidéo',
+            nature: 'aigle royal|albatros|autruche|bécasse|buse|canard colvert|chouette hulotte|colibri|corbeau|cygne|faisan|flamant rose|geai|goéland|hirondelle|héron|hibou grand-duc|moineau|perroquet|pie|pic vert|pigeon|rouge-gorge|rossignol|toucan|vautour|zèbre|girafe|éléphant d’Afrique|rhinocéros|hippopotame|guépard|léopard|jaguar|tigre|lion|hyène|chacal|panda géant|panda roux|koala|kangourou|wombat|ornithorynque|wallaby|dromadaire|chameau|lama|alpaga|yack|bison|buff le|renne|élan|caribou|impala|gazelle|gnou|suricate|mangouste|lémurien|gorille|chimpanzé|orang-outan|gibbon|paresseux|tatou|fourmilier|tapir|lamantin|dugong|dauphin|cachalot|baleine bleue|requin blanc|requin marteau|raie manta|poisson-clown|hippocampe|murène|méduse|pieuvre|calmar|seiche|crabe|homard|langouste|étoile de mer|oursin|papillon|libellule|mante religieuse|scarabée|luciole|bourdon|abeille|frelon|coccinelle|phasme|tarentule|scorpion',
+            astro: 'Mercure|Vénus|Terre|Mars|Jupiter|Saturne|Uranus|Neptune|Pluton|Cérès|Éris|Makémaké|Hauméa|Charon|Phobos|Déimos|Io|Europe|Ganymède|Callisto|Titan|Encelade|Triton|Miranda|Ariel|Umbriel|Oberon|Mimas|Rhéa|Japet|Soleil|Proxima du Centaure|Sirius|Véga|Rigel|Bételgeuse|Antarès|Altair|Deneb|Pollux|Castor|Arcturus|Capella|Aldébaran|Canopus|Achernar|Fomalhaut|Étoile polaire|Cassiopée|Orion|Grande Ourse|Petite Ourse|Cygne|Lyre|Aigle|Scorpion|Sagittaire|Andromède|Pégase|Persée|Céphée|Dragon|Gémeaux|Taureau|Lion|Vierge|Balance|Bélier|Cancer|Capricorne|Verseau|Poissons|nébuleuse d’Orion|nébuleuse du Crabe|nébuleuse de la Carène|nébuleuse de la Lyre|amas des Pléiades|amas des Hyades|amas d’Hercule|galaxie du Triangle|Nuages de Magellan|galaxie du Sombrero|galaxie du Moulinet|pulsar|magnétar|quasar|blazar|naine blanche|naine brune|naine rouge|géante rouge|supergéante bleue|supernova|hypernova|étoile à neutrons|trou noir|trou noir supermassif|exoplanète|planète naine|comète|astéroïde|météoroïde|météorite|ceinture de Kuiper|nuage d’Oort|héliosphère|rayon cosmique',
+            histoire: 'Périclès|Socrate|Platon|Aristote|Pythagore|Hérodote|Thucydide|Alexandre le Grand|Philippe II de Macédoine|Hannibal|Scipion l’Africain|Auguste|Néron|Trajan|Hadrien|Marc Aurèle|Constantin|Attila|Clovis|Charlemagne|Hugues Capet|Guillaume le Conquérant|Aliénor d’Aquitaine|Richard Cœur de Lion|Philippe le Bel|Jeanne d’Arc|Louis XI|François Ier|Henri IV|Louis XIII|Louis XIV|Louis XVI|Robespierre|Danton|Marat|Napoléon Ier|Talleyrand|Victor Hugo|George Sand|Jules Ferry|Jaurès|De Gaulle|Jean Moulin|Simone Veil|Churchill|Roosevelt|Eisenhower|Gandhi|Nehru|Indira Gandhi|Mao Zedong|Deng Xiaoping|Sun Yat-sen|Nelson Mandela|Desmond Tutu|Martin Luther King|Rosa Parks|Malcolm X|Harriet Tubman|Abraham Lincoln|Frederick Douglass|Catherine II|Pierre le Grand|Lénine|Trotski|Staline|Gorbatchev|Atatürk|Mustafa Kemal|Saladin|Ibn Khaldoun|Averroès|Avicenne|Mansa Moussa|Sundiata Keïta|Shaka Zulu|Haïlé Sélassié|Toussaint Louverture|Simon Bolivar|José de San Martín|Emiliano Zapata|Pancho Villa|Eva Perón|Frida Kahlo|Marie Curie|Lise Meitner|Ada Lovelace|Alan Turing|Katherine Johnson|Nikola Tesla|Thomas Edison|Galilée|Copernic|Kepler|Newton|Darwin|Pasteur|Lavoisier|Faraday|Einstein|Hedy Lamarr',
+            geo: 'Afghanistan|Afrique du Sud|Albanie|Algérie|Allemagne|Andorre|Angola|Antigua-et-Barbuda|Arabie saoudite|Argentine|Arménie|Australie|Autriche|Azerbaïdjan|Bahamas|Bahreïn|Bangladesh|Barbade|Belgique|Belize|Bénin|Bhoutan|Biélorussie|Birmanie|Bolivie|Bosnie-Herzégovine|Botswana|Brésil|Brunei|Bulgarie|Burkina Faso|Burundi|Cambodge|Cameroun|Canada|Cap-Vert|Chili|Chine|Chypre|Colombie|Comores|Congo|Corée du Nord|Corée du Sud|Costa Rica|Côte d’Ivoire|Croatie|Cuba|Danemark|Djibouti|Dominique|Égypte|Émirats arabes unis|Équateur|Érythrée|Espagne|Estonie|Eswatini|Éthiopie|Fidji|Finlande|France|Gabon|Gambie|Géorgie|Ghana|Grèce|Grenade|Guatemala|Guinée|Guinée-Bissau|Guinée équatoriale|Guyana|Haïti|Honduras|Hongrie|Inde|Indonésie|Irak|Iran|Irlande|Islande|Israël|Italie|Jamaïque|Japon|Jordanie|Kazakhstan|Kenya|Kirghizistan|Kiribati|Kosovo|Koweït|Laos|Lesotho|Lettonie|Liban|Liberia|Libye|Liechtenstein|Lituanie|Luxembourg|Madagascar|Malaisie|Malawi|Maldives|Mali|Malte|Maroc|Maurice|Mauritanie|Mexique|Micronésie|Moldavie|Monaco|Mongolie|Monténégro|Mozambique|Namibie|Nauru|Népal|Nicaragua|Niger|Nigeria|Norvège|Nouvelle-Zélande|Oman|Ouganda|Ouzbékistan|Pakistan|Palaos|Panama|Papouasie-Nouvelle-Guinée|Paraguay|Pays-Bas|Pérou|Philippines|Pologne|Portugal|Qatar|République centrafricaine|République dominicaine|Roumanie|Royaume-Uni|Russie|Rwanda|Saint-Marin|Salomon|Salvador|Samoa|Sénégal|Serbie|Seychelles|Sierra Leone|Singapour|Slovaquie|Slovénie|Somalie|Soudan|Sri Lanka|Suède|Suisse|Suriname|Syrie|Tadjikistan|Tanzanie|Tchad|Tchéquie|Thaïlande|Timor oriental|Togo|Tonga|Tunisie|Turkménistan|Turquie|Tuvalu|Ukraine|Uruguay|Vanuatu|Vatican|Venezuela|Viêt Nam|Yémen|Zambie|Zimbabwe',
+            politique: 'Assemblée nationale|Sénat|Présidence de la République|Matignon|Conseil constitutionnel|Conseil d’État|Cour des comptes|Conseil économique social et environnemental|Haute Autorité pour la transparence de la vie publique|Défenseur des droits|Commission nationale de l’informatique et des libertés|Conseil supérieur de l’audiovisuel|Autorité de la concurrence|Autorité des marchés financiers|Parlement européen|Commission européenne|Conseil européen|Conseil de l’Union européenne|Cour de justice de l’Union européenne|Cour européenne des droits de l’homme|Banque centrale européenne|ONU|Assemblée générale des Nations unies|Conseil de sécurité|UNESCO|UNICEF|OMS|OIT|FAO|OMC|FMI|Banque mondiale|OCDE|OTAN|OSCE|Union africaine|Ligue arabe|ASEAN|Mercosur|G7|G20|Interpol|Cour pénale internationale|Cour internationale de Justice|Comité international olympique|Conseil de l’Europe|Commonwealth|CICR|PNUD|HCR|OPEP|Organisation internationale de la francophonie|Parlement|gouvernement|mairie|préfecture|conseil régional|conseil départemental|conseil municipal|commission parlementaire|autorité administrative indépendante|médiateur de la République',
+            foot: 'Real Madrid|FC Barcelone|Atlético de Madrid|Séville FC|Valence CF|Villarreal|Athletic Bilbao|Real Sociedad|Manchester City|Manchester United|Liverpool|Arsenal|Chelsea|Tottenham|Newcastle United|Aston Villa|Everton|West Ham|Bayern Munich|Borussia Dortmund|Bayer Leverkusen|RB Leipzig|Schalke 04|Eintracht Francfort|Juventus|Inter Milan|AC Milan|Napoli|AS Roma|Lazio|Atalanta|Fiorentina|Paris Saint-Germain|Olympique de Marseille|Olympique lyonnais|LOSC Lille|RC Lens|AS Monaco|Stade rennais|OGC Nice|FC Nantes|RC Strasbourg|Montpellier HSC|Toulouse FC|Girondins de Bordeaux|Ajax Amsterdam|PSV Eindhoven|Feyenoord|AZ Alkmaar|FC Porto|Benfica|Sporting CP|Celtic|Rangers|Galatasaray|Fenerbahçe|Besiktas|Olympiakos|Panathinaïkos|Shakhtar Donetsk|Dynamo Kiev|Club Bruges|Anderlecht|River Plate|Boca Juniors|Flamengo|Palmeiras|Santos|Corinthians|São Paulo FC|Grêmio|Inter Miami|LA Galaxy|Al-Hilal|Al-Nassr|Al-Ittihad|Wydad Casablanca|Al Ahly|TP Mazembe|Kaizer Chiefs|Mamelodi Sundowns',
+            meca: 'alternateur|démarreur|batterie|bougie d’allumage|injecteur|pompe à injection|pompe à carburant|filtre à huile|filtre à air|filtre à carburant|filtre habitacle|filtre à particules|vanne EGR|turbo|intercooler|radiateur|ventilateur|thermostat|pompe à eau|courroie accessoire|courroie de distribution|chaîne de distribution|galet tendeur|embrayage|volant moteur|boîte manuelle|boîte automatique|différentiel|cardan|arbre de transmission|joint de cardan|roulement|moyeu|triangle de suspension|rotule|biellette|amortisseur|ressort|coupelle|barre stabilisatrice|crémaillère|pompe de direction assistée|disque de frein|plaquette de frein|étrier|maître-cylindre|servofrein|flexible de frein|ABS|ESP|capteur PMH|sonde lambda|débitmètre|calculateur moteur|bobine d’allumage|piston|bielle|vilebrequin|arbre à cames|culasse|joint de culasse|carter d’huile|soupape|segment de piston|catalyseur|silencieux|ligne d’échappement|réservoir|durite|radiateur de chauffage|compresseur de climatisation|condenseur|évaporateur|pare-brise|essuie-glace|rétroviseur|phare|feu arrière|alternateur|fusible|relais|faisceau électrique',
+            web: 'HTML|CSS|JavaScript|TypeScript|Python|PHP|Java|C|C++|C#|Ruby|Go|Rust|Swift|Kotlin|Dart|Perl|Scala|Haskell|Lua|Bash|PowerShell|SQL|NoSQL|HTML5|CSS3|Sass|Less|React|Vue.js|Angular|Svelte|SolidJS|Next.js|Nuxt|Astro|Gatsby|jQuery|Node.js|Deno|Bun|Express.js|NestJS|Fastify|Django|Flask|FastAPI|Laravel|Symfony|Ruby on Rails|Spring Boot|ASP.NET|WordPress|Drupal|Joomla|Shopify|Webflow|Tailwind CSS|Bootstrap|Bulma|Material UI|Chakra UI|GraphQL|REST|WebSocket|HTTP|HTTPS|JSON|XML|YAML|SVG|Canvas|WebGL|WebAssembly|Docker|Kubernetes|Git|GitHub|GitLab|Bitbucket|Vite|Webpack|Rollup|Parcel|Babel|ESLint|Prettier|Jest|Vitest|Playwright|Cypress|PostgreSQL|MySQL|MariaDB|SQLite|MongoDB|Redis|Firebase|Supabase|AWS|Azure|Google Cloud|Cloudflare|Netlify|Vercel',
+            plantes: 'acacia|agapanthe|amaryllis|anémone|anthurium|aster|azalée|bégonia|bleuet|bougainvillée|camélia|capucine|chrysanthème|clématite|cœur-de-Marie|coquelicot|cosmos|cyclamen|dahlia|edelweiss|échinacée|edelweiss|freesia|fuchsia|géranium|glaïeul|glycine|gypsophile|hibiscus|hellébore|hortensia|iris|jacinthe|jasmin|jonquille|lavande|lilas|lisianthus|lotus|magnolia|marguerite|mimosa|muguet|narcisse|nigelle|œillet|orchidée|pâquerette|passiflore|pensée|pétunia|pivoine|primevère|renoncule|rhododendron|rose trémière|rudbeckia|sauge|scabieuse|souci|tulipe|verveine|violette|zinnia|achillée|armoise|bambou|basilic|bouleau|chêne|érable|eucalyptus|fougère|ginkgo|hêtre|laurier|menthe|olivier|pin|romarin|saule|thym|tilleul|vigne|yucca|agave|aloès|cactus|monstera|palmier|philodendron|pothos|sansevière|succulente|yucca',
+            food: 'abondance|abondance fermière|bleu d’Auvergne|bleu de Bresse|bleu de Gex|bleu des Causses|bleu du Vercors|brie de Meaux|brie de Melun|brocciu|brousse|cancoillotte|cantal|cervelle de canut|chaource|chèvre|chèvre frais|comté|coulommiers|crottin de Chavignol|délice de Bourgogne|emmental|époisses|féta|fourme d’Ambert|fourme de Montbrison|gaperon|gouda|gruyère|langres|livarot|mâconnais|mimolette|mont d’Or|montasio|morbier|munster|neufchâtel|ossau-iraty|parmesan|pélardon|persillé|picodon|pont-l’évêque|reblochon|recuite|rigotte de Condrieu|rocamadour|roquefort|saint-félicien|saint-marcellin|saint-nectaire|salers|selles-sur-cher|taleggio|tête de moine|tomme de Savoie|tomme des Pyrénées|vacherin|valençay|burrata|mozzarella|ricotta|mascarpone|gorgonzola|pecorino|provolone|scamorza|stracciatella|halloumi|paneer|feta|kasseri|manchego|idiazabal|mahón|stilton|cheshire|red leicester|wensleydale|cheddar|double gloucester|caerphilly|cashel blue|danish blue|havarti|danbo|jarlsberg|brunost|leipäjuusto',
+            stars: 'Jean Reno|Audrey Tautou|Omar Sy|Gérard Depardieu|Isabelle Huppert|Catherine Deneuve|Léa Seydoux|Adèle Exarchopoulos|Pierre Niney|François Civil|Pio Marmaï|Camélia Jordana|Louane|Vianney|Clara Luciani|Juliette Armanet|Christine and the Queens|Bigflo et Oli|MC Solaar|Booba|Ninho|SCH|Damso|PLK|Nekfeu|Lomepal|Zaz|Indochine|Michel Polnareff|Johnny Hallyday|Jacques Brel|Édith Piaf|Serge Gainsbourg|Charles Aznavour|Mylène Farmer|Florent Pagny|Patrick Bruel|Vanessa Paradis|Alain Souchon|Renaud|Francis Cabrel|Angèle|Stromae|Rosalía|Shakira|Bad Bunny|Drake|Kendrick Lamar|Eminem|Jay-Z|Adele|Dua Lipa|Sabrina Carpenter|Olivia Rodrigo|Lady Gaga|Madonna|Björk|Lana Del Rey|Harry Styles|Ed Sheeran|Bruno Mars|The Weeknd|Post Malone|SZA|Doja Cat|Travis Scott|J Balvin|Karol G|Rauw Alejandro|Pedro Almodóvar|Christopher Nolan|Greta Gerwig|Denis Villeneuve|Steven Spielberg|Martin Scorsese|James Cameron|Sofia Coppola|Tim Burton|Wes Anderson|Bong Joon-ho|Park Chan-wook|Hayao Miyazaki|Makoto Shinkai|Agnès Varda|Céline Sciamma|Justine Triet|Jacques Audiard|Leïla Bekhti|Tah ar Rahim|Virginie Efira|Marina Foïs|Kad Merad|Dany Boon|Franck Dubosc|Jamel Debbouze'
+        };
+        Object.entries(broadExpansion).forEach(([id, list]) => { const t = topics.find(x => x.id === id); if (!t) return; const values = list.split('|').map(x => x.trim()).filter(Boolean); values.forEach((n, i) => { if (!t.a.some(a => normalize(a[0]) === normalize(n))) t.a.push([n, scoreByRank(i, values.length), []]); }); });
+
+
+        // Banque enrichie : les points sont des niveaux de familiarité éditoriaux, non des statistiques de sondage.
+        const extraAnswers = {
+            sport: ['Trail|2', 'Triathlon|2', 'Aviron|3', 'Canoë-kayak|3', 'Voile|2', 'Tir à l’arc|2', 'Karaté|2', 'MMA|2', 'Skateboard|2', 'Snowboard|2', 'Haltérophilie|3', 'Squash|3', 'Padel|2', 'Pétanque|1', 'Billard|1', 'Fléchettes|2', 'Course d’orientation|4', 'Parapente|3', 'Plongeon|3', 'Gymnastique artistique|2'],
+            cuisine: ['Cuisson en papillote|2', 'Cuisson basse température|3', 'Cuire à blanc|3', 'Rissoler|3', 'Réduire une sauce|2', 'Pétrir|1', 'Monter des blancs en neige|1', 'Tamiser|2', 'Ciseler|3', 'Concasser|3', 'Dénerver|4', 'Désosser|4', 'Singer|6', 'Déglacer|4', 'Cuisson sous vide|3', 'Fermenter|3', 'Tempérer le chocolat|4', 'Réaliser une ganache|3', 'Réaliser un caramel|2', 'Pocher|3'],
+            travail: ['Menuisier|1', 'Charpentier|2', 'Couvreur|2', 'Carreleur|2', 'Mécanicien automobile|1', 'Carrossier|2', 'Maraîcher|2', 'Fleuriste|1', 'Comptable|1', 'Juriste|2', 'Acheteur|2', 'Logisticien|2', 'Technicien réseau|2', 'Administrateur système|3', 'Data analyst|3', 'UX designer|3', 'Soudeur|2', 'Grutier|2', 'Contrôleur aérien|3', 'Restaurateur d’œuvres d’art|5'],
+            nature: ['Chevreuil|1', 'Lièvre|1', 'Marmotte|1', 'Castor|2', 'Lézard|1', 'Vipère|2', 'Couleuvre|2', 'Salamandre|3', 'Triton|3', 'Hermine|3', 'Martre|3', 'Faucon pèlerin|3', 'Balbuzard pêcheur|4', 'Martin-pêcheur|2', 'Cigogne|1', 'Phoque|1', 'Orque|1', 'Narval|3', 'Béluga|2', 'Fossa|6'],
+            astro: ['Terre|1', 'Voie lactée|1', 'Astéroïde|2', 'Météorite|2', 'Satellite artificiel|1', 'Trou noir|1', 'Naine blanche|3', 'Naine rouge|3', 'Supernova|2', 'Exoplanète|2', 'Amas globulaire|5', 'Pléiades|3', 'Cassiopée|2', 'Véga|3', 'Rigel|3', 'Canopus|5', 'Io|3', 'Ganymède|3', 'Phobos|4', 'Makémaké|6'],
+            histoire: ['Napoléon III|2', 'Henri IV|1', 'François Ier|2', 'Marie-Antoinette|1', 'Élisabeth Ire|2', 'Winston Churchill|1', 'Nelson Mandela|1', 'Martin Luther King|1', 'Abraham Lincoln|1', 'Louise Michel|3', 'Clovis|2', 'Aliénor d’Aquitaine|3', 'Gengis Khan|2', 'Mansa Moussa|4', 'Shaka Zulu|4', 'Rosa Luxemburg|3', 'Alan Turing|2', 'Ada Lovelace|3', 'Sitting Bull|2', 'Ibn Sina|5'],
+            geo: ['Argentine|1', 'Chili|1', 'Pérou|1', 'Mexique|1', 'États-Unis|1', 'Chine|1', 'Inde|1', 'Corée du Sud|1', 'Thaïlande|1', 'Vietnam|1', 'Norvège|1', 'Suède|1', 'Finlande|1', 'Pologne|1', 'Croatie|2', 'Serbie|2', 'Albanie|2', 'Arménie|3', 'Mongolie|2', 'Ouzbékistan|3', 'Malawi|3', 'Namibie|2', 'Botswana|2', 'Gabon|2', 'Djibouti|3'],
+            politique: ['Mairie|1', 'Conseil municipal|1', 'Conseil régional|2', 'Conseil départemental|2', 'Préfecture|2', 'Cour des comptes|2', 'Défenseur des droits|3', 'Cour de justice de l’Union européenne|3', 'Banque centrale européenne|2', 'FMI|2', 'Interpol|2', 'Cour internationale de Justice|3', 'PNUD|3', 'FAO|3', 'CICR|2', 'Ligue arabe|3', 'Commonwealth|3', 'APEC|4', 'CEDEAO|4', 'Parlement|1'],
+            foot: ['LOSC Lille|1', 'AS Monaco|1', 'Stade Rennais|1', 'OGC Nice|1', 'RC Lens|1', 'FC Nantes|1', 'AS Saint-Étienne|1', 'Tottenham|1', 'Manchester City|1', 'Newcastle United|2', 'Aston Villa|2', 'Bayer Leverkusen|2', 'RB Leipzig|2', 'AS Roma|1', 'Lazio Rome|2', 'Fiorentina|2', 'FC Porto|1', 'PSV Eindhoven|2', 'Club Bruges|2', 'Al-Hilal|2'],
+            meca: ['Boîte de vitesses|1', 'Courroie de distribution|2', 'Filtre à huile|1', 'Filtre à air|1', 'Pompe à eau|2', 'Thermostat|2', 'Disque de frein|1', 'Plaquette de frein|1', 'Maître-cylindre|3', 'Moyeu de roue|3', 'Roulement|2', 'Crémaillère de direction|4', 'Triangle de suspension|3', 'Sonde lambda|3', 'Capteur PMH|5', 'Bobine d’allumage|3', 'Catalyseur|2', 'Différentiel|3', 'Joint de culasse|2', 'Piston|2'],
+            web: ['C|1', 'C++|2', 'C#|2', 'Swift|2', 'Kotlin|2', 'Dart|3', 'Perl|3', 'Scala|4', 'Haskell|5', 'Lua|3', 'Bash|2', 'JSON|1', 'XML|2', 'SVG|2', 'HTTP|1', 'HTTPS|1', 'REST|2', 'API|1', 'Docker|2', 'Git|1', 'GitHub|1', 'Vite|2', 'Nuxt|3', 'Express.js|2', 'FastAPI|3'],
+            plantes: ['Pâquerette|1', 'Pensée|1', 'Jonquille|1', 'Narcisse|1', 'Muguet|1', 'Géranium|1', 'Glycine|2', 'Jasmin|1', 'Magnolia|1', 'Camélia|2', 'Primevère|1', 'Cyclamen|2', 'Aster|2', 'Zinnia|2', 'Cosmos|2', 'Œillet|1', 'Chrysanthème|1', 'Bleuet|1', 'Bégonia|2', 'Passiflore|3'],
+            food: ['Saint-Nectaire|2', 'Beaufort|2', 'Raclette|1', 'Mozzarella|1', 'Parmesan|1', 'Gorgonzola|2', 'Gouda|1', 'Cheddar|1', 'Feta|1', 'Ricotta|2', 'Mascarpone|2', 'Burrata|2', 'Taleggio|4', 'Pecorino|3', 'Manchego|3', 'Appenzeller|4', 'Tête de Moine|4', 'Halloumi|2', 'Paneer|3', 'Kasseri|5'],
+            stars: ['Jean Dujardin|1', 'Marion Cotillard|1', 'Gad Elmaleh|1', 'Mylène Farmer|1', 'Stromae|1', 'David Guetta|1', 'Gims|1', 'Soprano|1', 'Cristiano Ronaldo|1', 'Lionel Messi|1', 'LeBron James|1', 'Serena Williams|1', 'Lewis Hamilton|1', 'Tom Holland|1', 'Scarlett Johansson|1', 'Margot Robbie|1', 'Ryan Gosling|1', 'Ariana Grande|1', 'Billie Eilish|1', 'The Weeknd|1']
+        };
+        topics.forEach(t => { (extraAnswers[t.id] || []).forEach(v => { const [n, pt] = v.split('|'); if (!t.a.some(a => normalize(a[0]) === normalize(n))) t.a.push([n, Number(pt), []]); }); });
+        const aliasOverrides = { sport: { 'Football': ['foot', 'soccer'], 'Basket-ball': ['basket', 'basketball'], 'Fléchettes': ['darts'] }, geo: { 'États-Unis': ['USA', 'Etats Unis', 'United States'], 'Corée du Sud': ['South Korea'], 'Eswatini': ['Swaziland'] }, web: { 'JavaScript': ['JS'], 'TypeScript': ['TS'], 'C++': ['CPP'], 'C#': ['C sharp'], 'Node.js': ['NodeJS'], 'Vue.js': ['Vue'] }, meca: { 'FAP': ['filtre à particules'], 'Boîte de vitesses': ['boite de vitesse', 'boite de vitesses'] }, stars: { 'Gims': ['Maître Gims', 'Maitre Gims'] } };
+
+        const knowledgeExpansion = {
+            sport: 'Athlétisme|2;Aviron|3;Badminton|2;Baseball|2;Basket 3x3|2;Beach-volley|2;Canoë-kayak|3;Course d’orientation|3;Cricket|3;Cross-country|2;Danse sportive|3;Équitation|2;Futsal|2;Gymnastique artistique|2;Gymnastique rythmique|3;Haltérophilie|3;Karaté|2;Kick-boxing|3;Lutte gréco-romaine|4;Marathon|1;Motocross|3;Parachutisme|3;Pétanque|1;Rallye automobile|2;Rugby à sept|3;Skateboard|2;Snowboard|2;Squash|3;Tir à l’arc|2;Triathlon|2;Voile|2;VTT|2;Water-polo|4;Windsurf|3;Paddle|2;Trail|2;Course de haies|3;Saut à la perche|3;Lancer du javelot|3;Patinage de vitesse|3;Hockey sur gazon|3',
+            cuisine: 'Abaisser une pâte|3;Assaisonner|1;Battre|1;Caraméliser|2;Centrifuger|5;Chinoiser|4;Ciseler|3;Compoter|2;Confire|3;Dénerver|4;Désaler|2;Détailler en brunoise|4;Dorer|1;Écumer|2;Émincer|1;Enrober|2;Étuver|3;Farcir|1;Flamber|3;Glacer|2;Gratiner|1;Infuser|2;Laisser réduire|2;Macérer|3;Monder|4;Nacrer le riz|4;Paner|1;Parer|3;Peler à vif|3;Râper|1;Réaliser une julienne|3;Rectifier l’assaisonnement|3;Réserver|1;Sabler|3;Torréfier|2;Trancher|1;Vanner|5;Zester|2;Cuire à l’étouffée|3;Poêler|1',
+            travail: 'Agent immobilier|1;Aide-soignant|1;Ambulancier|2;Analyste financier|3;Architecte paysagiste|3;Assistant de direction|1;Audioprothésiste|3;Avocat|1;Bibliothécaire|1;Carreleur|2;Chargé de communication|2;Chef de projet|2;Chirurgien|1;Conducteur de travaux|2;Conseiller bancaire|1;Couvreur|2;Décorateur d’intérieur|2;Dentiste|1;Développeur logiciel|2;Diagnostiqueur immobilier|3;Documentaliste|2;Éducateur spécialisé|2;Expert-comptable|2;Géologue|3;Ingénieur agronome|3;Ingénieur qualité|2;Inspecteur du travail|3;Maître-nageur|2;Médiateur|2;Moniteur-éducateur|2;Opticien|1;Paysagiste|1;Psychomotricien|3;Régisseur son|3;Responsable RH|2;Sage-femme|1;Technicien de laboratoire|2;Urbaniste|3;Viticulteur|2;Webmaster|2',
+            nature: 'Aigle royal|2;Albatros|2;Anaconda|2;Bison|1;Caribou|2;Chouette hulotte|2;Cigale|1;Coccinelle|1;Colibri|1;Cormoran|2;Daim|1;Dauphin|1;Dromadaire|1;Élan|2;Fennec|2;Flamant rose|1;Fourmilier|3;Gecko|2;Girafe|1;Hippocampe|2;Iguane|1;Jaguar|1;Koala|1;Lémurien|2;Manchot empereur|1;Méduse|1;Mouflon|2;Orang-outan|1;Paon|1;Pélican|1;Perruche|1;Puma|1;Raton laveur|1;Rhinocéros|1;Scarabée|1;Tapir|3;Tatou|2;Toucan|1;Vautour|2;Wapiti|3',
+            astro: 'Aldébaran|3;Andromède|1;Année-lumière|1;Aphélie|5;Astre|1;Bételgeuse|2;Comète de Halley|1;Constellation du Cygne|2;Éclipse lunaire|1;Éclipse solaire|1;Étoile à neutrons|3;Étoile filante|1;Europe (lune)|2;Galaxie spirale|2;Héliosphère|4;Jupiter|1;Kepler-452b|4;Lune|1;Mars|1;Mercure|1;Nébuleuse d’Orion|2;Neptune|1;Orbite|1;Orion|1;Parallaxe|5;Pulsar|4;Saturne|1;Soleil|1;Titan|2;Uranus|1;Vénus|1;Vesta|3;Zénith|2;Céphée|3;Proxima du Centaure|2;Équinoxe|2;Solstice|2;Tache solaire|2;Ceinture de Kuiper|4;Nuage d’Oort|5',
+            histoire: 'Âge du bronze|2;Bataille de Marignan|3;Bataille de Waterloo|1;Bataille d’Austerlitz|2;Chute de Constantinople|2;Chute du mur de Berlin|1;Commune de Paris|2;Débarquement de Normandie|1;Déclaration des droits de l’homme|1;Empire byzantin|2;Empire carolingien|2;Guerre de Cent Ans|1;Guerre de Sécession|2;Guerre froide|1;Guerres puniques|3;Indépendance américaine|1;Mai 1968|1;Mésopotamie|2;Mouvement des Lumières|2;Révolution française|1;Révolution industrielle|1;Renaissance|1;Traité de Versailles|1;Traité de Maastricht|2;Préhistoire|1;Civilisation maya|2;Civilisation aztèque|2;Civilisation inca|2;Dynastie Ming|3;Route de la soie|2;Croisades|2;Édit de Nantes|3;Grande peste|1;Gutenberg|1;Jeanne d’Arc|1;Louis XIV|1;Robespierre|1;Simone Veil|1;Olympe de Gouges|2;Charlemagne|1',
+            geo: 'Afghanistan|2;Afrique du Sud|1;Arabie saoudite|1;Australie|1;Autriche|1;Bangladesh|2;Belgique|1;Bénin|2;Bolivie|2;Brésil|1;Cambodge|2;Cameroun|1;Canada|1;Colombie|1;Costa Rica|2;Côte d’Ivoire|1;Danemark|1;Égypte|1;Équateur|2;Éthiopie|2;Grèce|1;Hongrie|1;Indonésie|1;Iran|1;Irlande|1;Islande|1;Japon|1;Kenya|1;Liban|1;Madagascar|1;Malaisie|1;Maroc|1;Népal|1;Nouvelle-Zélande|1;Pakistan|1;Philippines|1;Qatar|1;Roumanie|1;Sénégal|1;Singapour|1;Suisse|1;Tunisie|1;Turquie|1;Ukraine|1;Uruguay|2;Zambie|2;Zimbabwe|2;Laos|2;Bhoutan|3;Kirghizistan|3',
+            politique: 'Assemblée nationale|1;Assemblée générale de l’ONU|2;Conseil constitutionnel|2;Conseil de l’Europe|2;Conseil de sécurité de l’ONU|2;Conseil européen|2;Député|1;Démocratie|1;Élection présidentielle|1;État de droit|2;Gouvernement|1;Haute Cour|2;Maire|1;Ministère|1;Motion de censure|3;ONU|1;OTAN|1;Parlement européen|1;Parti politique|1;Premier ministre|1;Président de la République|1;Référendum|1;Sénat|1;Suffrage universel|1;Traité international|2;UNESCO|1;UNICEF|1;Union africaine|2;Union européenne|1;Veto|2;Constitution|1;Diplomatie|1;Fédéralisme|3;République|1;Monarchie constitutionnelle|2;Scrutin proportionnel|3;Scrutin majoritaire|2;Lobbying|3;Coalition gouvernementale|2;Immunité parlementaire|3',
+            foot: 'Ajax Amsterdam|1;Arsenal|1;Atlético de Madrid|1;Barcelone|1;Bayern Munich|1;Benfica|1;Borussia Dortmund|1;Chelsea|1;Club América|2;Celtic Glasgow|1;Feyenoord|2;Inter Milan|1;Juventus|1;Liverpool|1;Manchester United|1;Milan AC|1;Naples|1;Paris Saint-Germain|1;Real Madrid|1;Sporting Portugal|2;Galatasaray|2;Fenerbahçe|2;Olympique de Marseille|1;Olympique Lyonnais|1;Girona|2;Brighton|2;West Ham|1;Everton|1;Leeds United|2;Sunderland|2;Boca Juniors|1;River Plate|1;Flamengo|1;Santos FC|1;Al-Nassr|2;Wydad Casablanca|2;Espérance de Tunis|2;Cruz Azul|2;LA Galaxy|2;Seattle Sounders|2',
+            meca: 'Alternateur|1;Amortisseur|1;Arbre à cames|3;Batterie|1;Bougie d’allumage|1;Cardan|2;Carburateur|2;Circuit de refroidissement|2;Compresseur|2;Courroie accessoire|2;Crabot|5;Embrayage|1;Étrier de frein|2;Injecteur|2;Joint spi|3;Poulie|2;Radiateur|1; démarreur|1;Turbo|1;Vilebrequin|3;Volant moteur|2;ABS|1;ESP|1;AdBlue|1;Boîtier papillon|3;Capteur ABS|2;Fusible|1;Silentbloc|3;Amortisseur piloté|4;Pompe à injection|3;Filtre habitacle|1;FAP|2;Disque d’embrayage|2;Échappement|1;Sonde de température|2;Transmission intégrale|2;Train arrière|2;Rotule de direction|2;Biellette|3;Calorstat|4',
+            web: 'Angular|1;Apache|2;Apache Kafka|3;ASP.NET|2;Bootstrap|1;Cascading Style Sheets|1;Cloudflare|2;CSS Grid|2;CSS Flexbox|2;Deno|3;Drupal|2;Elasticsearch|3;Flask|2;GraphQL|2;HTML|1;Java|1;Jenkins|2; jQuery|2;Kubernetes|3;Laravel|2;Linux|1;Markdown|1;MongoDB|2;MySQL|1;Next.js|2;Nginx|2;PHP|1;PostgreSQL|2;Python|1;React|1;Redis|2;Ruby|2;Rust|3;Sass|2;Svelte|2;Tailwind CSS|2;TensorFlow|3;Webpack|2;WordPress|1;YAML|1;Spring Boot|2',
+            plantes: 'Acacia|1;Achillée|2;Agapanthe|2;Alstroemeria|3;Amaryllis|2;Anémone|1;Arum|2;Azalée|1;Bougainvillier|2;Bruyère|1;Capucine|1;Crocus|1;Dahlia|1;Delphinium|4;Digitale|2;Échinacée|2;Edelweiss|2;Freesia|2;Gardenia|2;Gerbera|2;Hibiscus|1;Hortensia|1;Iris|1;Lavande|1;Lilas|1;Lobélia|3;Lotus|1;Marguerite|1;Mimosa|1;Orchidée|1;Pivoine|1;Renoncule|2;Rose trémière|2;Sauge|1;Souci|1;Tulipe|1;Verveine|1;Violette|1;Wisteria|3;Yucca|1;Zantedeschia|4',
+            food: 'Abondance|3;Ami du Chambertin|5;Bleu d’Auvergne|2;Brie|1;Cantal|1;Camembert|1;Comté|1;Crottin de Chavignol|2;Époisses|3;Fourme d’Ambert|2;Livarot|2;Maroilles|1;Mimolette|1;Munster|1;Ossau-Iraty|2;Pont-l’Évêque|2;Reblochon|1;Roquefort|1;Tomme de Savoie|1;Valençay|3;Banon|3;Brocciu|3;Chabichou|3;Chaource|2;Laguiole|2;Morbier|2;Pélardon|3;Salers|2;Selles-sur-Cher|3;Vacherin|2;Burrata|1;Cottage cheese|2;Edam|1;Emmental|1;Gouda vieux|2;Kefalotyri|4;Provolone|3;Raclette fumée|2;Tilsit|4;Wensleydale|5',
+            stars: 'Adèle Exarchopoulos|2;Alain Chabat|1;Angèle|1;Aya Nakamura|1;Beyoncé|1;Brad Pitt|1;Céline Dion|1;Dany Boon|1;Florence Foresti|1;Jean Reno|1;Jean-Paul Belmondo|1;Kad Merad|1;Kylian Mbappé|1;Omar Sy|1;Orelsan|1;Pierre Niney|1;Rihanna|1;Robert Downey Jr.|1;Squeezie|1;Zinedine Zidane|1;Zendaya|1;Timothée Chalamet|1;Dua Lipa|1;Ed Sheeran|1;Shakira|1;Taylor Swift|1;Will Smith|1;Keanu Reeves|1;Emma Watson|1;Daniel Radcliffe|1;Jamel Debbouze|1;Florent Pagny|1;Clara Luciani|1;Vianney|1;Louane|1;Gérard Jugnot|1;Virginie Efira|2;Camille Cottin|2;Romain Duris|2;Mélanie Laurent|2',
+            musique: 'Accordéon|1;Alto|2;Basse électrique|1;Batterie|1;Clarinette|1;Clavecin|3;Contrebasse|2;Cor anglais|4;Cornemuse|2;Flûte traversière|1;Guitare acoustique|1;Guitare électrique|1;Harpe|1;Hautbois|2;Marimba|3;Orgue|1;Oud|3;Piano|1;Saxophone|1;Synthétiseur|1;Trombone|1;Trompette|1;Ukulélé|1;Violoncelle|1;Violon|1;Xylophone|1;Banjo|2;Basson|3;Didgeridoo|3;Mandoline|2;Melodica|3;Sitar|3;Theremin|4;Vibraphone|3;Tuba|2;Cithare|3;Djembe|2;Cajón|2;Flûte de Pan|2;Luth|3;Ocarina|2',
+            cinema: 'Avatar|1;Blade Runner|1;Casablanca|1;Citizen Kane|2;Dune|1;E.T.|1;Forrest Gump|1;Gladiator|1;Inception|1;Interstellar|1;Jurassic Park|1;Le Parrain|1;Le Seigneur des anneaux|1;Matrix|1;Pulp Fiction|1;Shining|1;Star Wars|1;Titanic|1;Toy Story|1;The Dark Knight|1;Amélie Poulain|1;Intouchables|1;La Haine|1;Le Fabuleux Destin d’Amélie Poulain|2;Les Visiteurs|1;OSS 117|1;Bienvenue chez les Ch’tis|1;Le Dîner de cons|1;La Grande Vadrouille|1;Astérix et Obélix|1;Les Bronzés|1;Mad Max|1;Rocky|1;Terminator|1;Top Gun|1;Whiplash|2;Parasite|1;Le Voyage de Chihiro|1;Coco|1;Ratatouille|1',
+            sciences: 'ADN|1;Atome|1;Bactérie|1;Cellule|1;Électron|1;Énergie cinétique|2;Enzyme|2;Évolution|1;Fission nucléaire|2;Fusion nucléaire|2;Gravité|1;Ion|1;Isotope|2;Loi de Newton|1;Magnétisme|1;Masse volumique|2;Molécule|1;Neutron|1;Photon|2;Photosynthèse|1;Proton|1;Radioactivité|1;Relativité générale|2;Tectonique des plaques|2;Thermodynamique|2;Trou noir|1;Vaccin|1;Virus|1;ARN|1;Antimatière|3;Boson de Higgs|3;Chromosome|1;Écosystème|1;Électrolyse|2;Énergie potentielle|2;Entropie|3;Évaporation|1;Génome|2;Gravitation|1;Mécanique quantique|2',
+            litterature: 'Candide|1;Germinal|1;Les Misérables|1;Madame Bovary|1;Le Petit Prince|1;L’Étranger|1;Notre-Dame de Paris|1;Vingt mille lieues sous les mers|1;Le Comte de Monte-Cristo|1;Les Fleurs du mal|1;Le Rouge et le Noir|1;La Peste|1;Voyage au bout de la nuit|2;À la recherche du temps perdu|2;Bel-Ami|1;Cyrano de Bergerac|1;L’Avare|1;Le Cid|1;Phèdre|1;Les Fourberies de Scapin|2;1984|1;Fahrenheit 451|1;Le Meilleur des mondes|1;Orgueil et Préjugés|1;Jane Eyre|1;Dracula|1;Frankenstein|1;Don Quichotte|1;L’Odyssée|1;L’Iliade|1;Hamlet|1;Macbeth|1;Roméo et Juliette|1;Le Seigneur des anneaux|1;Harry Potter|1;Dune|1;Fondation|2;Le Nom de la rose|2;La Métamorphose|1;Le Procès|2',
+            transports: 'Autobus|1;Autocar|1;Bateau à moteur|1;Bateau-mouche|1;Bicyclette|1;Camion|1;Camping-car|1;Canoë|1;Catamaran|2;Ferry|1;Funiculaire|2;Hélicoptère|1;Hydravion|2;Métro|1;Monorail|2;Moto|1;Navire cargo|2;Péniche|1;Planeur|2;RER|1;Remorqueur|3;Scooter|1;Sous-marin|1;Tramway|1;Train à grande vitesse|1;Train de marchandises|1;Trolleybus|2;Tuk-tuk|1;Voilier|1;Vélo cargo|2;Dirigeable|2;Montgolfière|1;Téléphérique|1;Train à crémaillère|3;Hovercraft|3;Pousse-pousse|2;Segway|2;Quad|1;Tracteur|1;Trottinette électrique|1',
+            jeux: 'Échecs|1;Dames|1;Dominos|1;Scrabble|1;Monopoly|1;Cluedo|1;Uno|1;Puissance 4|1;Mikado|1;Jenga|1;Risk|1;Trivial Pursuit|1;Backgammon|2;Mahjong|2;Go|2;Bridge|2;Belote|1;Tarot|1;Poker|1;Écarlate|4;Carcassonne|2;Catan|2;Dixit|2;Azul|2;7 Wonders|2;Pandemic|2;Code Names|2;Dobble|1;Time’s Up|1;Les Loups-garous de Thiercelieux|2;Minecraft|1;Tetris|1;Pac-Man|1;Super Mario|1;Zelda|1;Pokémon|1;Fortnite|1;League of Legends|1;Rocket League|1;Animal Crossing|1',
+            habitat: 'Armoire|1;Baignoire|1;Balcon|1;Bureau|1;Canapé|1;Carrelage|1;Chaise|1;Chambre|1;Cheminée|1;Climatisation|1;Commode|1;Cuisine|1;Douche|1;Escalier|1;Fenêtre|1;Garage|1;Grange|1;Grenier|1;Jardin|1;Lampe|1;Lit|1;Mezzanine|2;Parquet|1;Placard|1;Poêle à bois|1;Porte-fenêtre|1;Réfrigérateur|1;Salle de bains|1;Salon|1;Terrasse|1;Véranda|1;Volet roulant|1;Buanderie|1;Cellier|1;Dressing|1;Entrée|1;Pergola|1;Radiateur|1;Robinet|1;VMC|2',
+            economie: 'Action|1;Assurance|1;Banque|1;Bénéfice|1;Bourse|1;Capital|1;Chômage|1;Commerce|1;Consommation|1;Crédit|1;Croissance|1;Dette publique|1;Dividende|2;Épargne|1;Entreprise|1;Exportation|1;Importation|1;Inflation|1;Investissement|1;Marché|1;Monnaie|1;PIB|1;Prêt|1;Prix|1;Production|1;Salaire|1;Taux d’intérêt|1;TVA|1;Valeur ajoutée|2;Actionnaire|1;Amortissement|2;Balance commerciale|2;Déficit budgétaire|2;Déflation|2;Fonds propres|2;Liquidité|2;Marge brute|2;Obligation|2;Rentabilité|2;Risque systémique|3'
+,
+            sport: 'Aviron|2;Badminton|2;Baseball|2;Beach-volley|2; canoë-kayak|2;Cricket|2;Futsal|2; gymnastique rythmique|3;Karaté|2;Lutte gréco-romaine|3;Marche athlétique|3;Pétanque|1;Rugby à sept|2;Skateboard|1;Triathlon|2;Trail|2;Ultimate|3;Voile|1',
+            astro: 'Amas globulaire|4;Étoile à neutrons|4;Exoplanète|2;Éclipse solaire|1;Éclipse lunaire|1;Lentille gravitationnelle|5;Météorite|1;Naine blanche|3;Naine rouge|2;Supernova|2;Trous de ver|3;Vent solaire|2',
+            geo: 'Afrique du Sud|1;Arabie saoudite|1;Argentine|1;Chili|1;Colombie|1;Corée du Sud|1;Costa Rica|2;Croatie|1;Égypte|1;Émirats arabes unis|2;Finlande|1;Grèce|1;Inde|1;Indonésie|1;Irlande|1;Kenya|1;Madagascar|1;Mexique|1;Pérou|1;Philippines|1;Sénégal|1;Serbie|2;Singapour|1;Sri Lanka|2;Tanzanie|2;Ukraine|1;Vietnam|1'        };
+        Object.entries(knowledgeExpansion).forEach(([id, raw]) => { const t = topics.find(x => x.id === id); if (!t) return; raw.split(';').forEach(v => { const z = v.split('|'), name = z[0].trim(), pts = Number(z[1]) || 2; if (!t.a.some(a => normalize(a[0]) === normalize(name))) t.a.push([name, pts, []]) }) });
+
+        const furtherTopics = [
+            { id:'mythologie', name:'Mythologie', emoji:'🏺', q:'Cite des personnages ou créatures mythologiques', a:'Zeus|1;Héra|2;Poséidon|1;Athéna|1;Apollon|1;Artémis|2;Arès|2;Aphrodite|1;Hermès|1;Hadès|1;Déméter|2;Héphaïstos|3;Dionysos|2;Persée|2;Héraclès|1;Achille|1;Ulysse|1;Médée|3;Orphée|2;Minotaure|1;Méduse|1;Pégase|1;Cerbère|2;Hydre de Lerne|2;Chimère|2;Sphinx|1;Cyclope|1;Centaures|2;Muses|2;Moires|3;Anubis|2;Rê|2;Isis|1;Osiris|2;Horus|2;Loki|1;Thor|1;Odin|1;Freya|2;Fenrir|3;Jörmungand|4;Yggdrasil|3;Amaterasu|3;Susanoo|4;Izanagi|4;Kitsune|2;Quetzalcoatl|3;Maui|3;Gilgamesh|2;Enkidu|4'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'villes', name:'Villes françaises', emoji:'🏙️', q:'Cite des villes françaises', a:'Paris|1;Marseille|1;Lyon|1;Toulouse|1;Nice|1;Nantes|1;Strasbourg|1;Montpellier|1;Bordeaux|1;Lille|1;Rennes|1;Reims|1;Le Havre|1;Saint-Étienne|1;Toulon|1;Grenoble|1;Dijon|1;Angers|1;Nîmes|1;Villeurbanne|2;Clermont-Ferrand|1;Aix-en-Provence|1;Brest|1;Limoges|1;Tours|1;Amiens|1;Perpignan|1;Metz|1;Besançon|1;Orléans|1;Rouen|1;Caen|1;Nancy|1;Mulhouse|1;Calais|2;Dunkerque|1;Arras|1;Lens|1;Valenciennes|2;Douai|2;Boulogne-sur-Mer|2;Colmar|1;Annecy|1;Chambéry|2;Bayonne|1;La Rochelle|1;Poitiers|1;Pau|1;Albi|2;Carcassonne|1;Saint-Malo|1;Vannes|1;Quimper|1;Épinal|2;Auxerre|2;Rodez|3;Montauban|2;Auch|3;Gap|2;Digne-les-Bains|3'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'arts', name:'Arts visuels & mouvements', emoji:'🎨', q:'Cite des formes d’art ou des mouvements artistiques', a:'Peinture|1;Sculpture|1;Photographie|1;Architecture|1;Dessin|1;Gravure|2;Céramique|2;Mosaïque|2;Fresque|2;Street art|1;Art numérique|2;Performance|2;Installation|2;Collage|1;Origami|2;Calligraphie|2;Aquarelle|1;Pastel|1;Gouache|1;Art abstrait|1;Impressionnisme|1;Cubisme|2;Surréalisme|1;Baroque|2;Renaissance|1;Art nouveau|2;Art déco|2;Dadaïsme|3;Fauvisme|3;Expressionnisme|2;Minimalisme|2;Pop art|1;Land art|3;Réalisme|1;Romantisme|1;Symbolisme|2;Pointillisme|2;Futurisme|3;Constructivisme|4;Bauhaus|3;Rococo|3;Néo-classicisme|3;Arts premiers|2;Art brut|3;Design|1;Mode|1;Danse contemporaine|2;Opéra|1;Cirque|1;Théâtre|1'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'objets', name:'Objets et équipements de la maison', emoji:'🧰', q:'Cite des objets que l’on trouve dans une maison', a:'Fourchette|1;Cuillère|1;Couteau|1;Assiette|1;Verre|1;Tasse|1;Bol|1;Casserole|1;Poêle|1;Passoire|1;Spatule|1;Éponge|1;Balai|1;Aspirateur|1;Serpillière|1;Seau|1;Poubelle|1;Lampe|1;Réveil|1;Télécommande|1;Chargeur|1;Multiprise|1;Ciseaux|1;Ruban adhésif|1;Agrafeuse|1;Marteau|1;Tournevis|1;Pince|1;Mètre ruban|1;Niveau à bulle|2;Perceuse|1;Vis|1;Clou|1;Ampoule|1;Parapluie|1;Cintre|1;Valise|1;Sac à dos|1;Brosse à dents|1;Peigne|1;Sèche-cheveux|1;Rasoir|1;Thermomètre|1;Bouillotte|1;Ventilateur|1;Radiateur|1;Oreiller|1;Couette|1;Rideau|1;Paillasson|1'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'securite', name:'Secours & équipements de sécurité', emoji:'🚒', q:'Cite des équipements ou acteurs de secours', a:'Pompier|1;Ambulancier|1;SAMU|1;SMUR|2;Croix-Rouge|1;Protection civile|2;Gendarmerie|1;Police nationale|1;Police municipale|1;Sapeur-pompier|1;Défibrillateur|2;Extincteur|1;Détecteur de fumée|1;Brancard|1;Trousse de secours|1;Garrot|2;Pansement compressif|2;Couverture de survie|1;Casque|1;Gilet haute visibilité|1;Lance à incendie|2;Échelle|1;Véhicule de secours|1;Bateau de sauvetage|2;Hélicoptère de secours|2;Numéro 112|1;Numéro 15|1;Numéro 17|1;Numéro 18|1;Numéro 114|3;Plan ORSEC|3;Poste de commandement|2;Balise de détresse|2;Bouée de sauvetage|1;Extincteur CO2|2;Masque respiratoire|2;Détecteur de monoxyde de carbone|2;Kit anti-déversement|4;Lampe torche|1;Radio de secours|2'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'espace', name:'Missions & technologies spatiales', emoji:'🚀', q:'Cite des éléments liés à l’exploration spatiale', a:'Fusée|1;Satellite|1;Astronaute|1;Station spatiale internationale|1;Navette spatiale|1;Capsule spatiale|2;Combinaison spatiale|1;Lanceur|2;Rover|2;Sonde spatiale|1;Télescope spatial|1;Module lunaire|2;Apollo 11|1;Soyouz|2;Ariane 5|2;Ariane 6|2;Falcon 9|1;Starship|2;Hubble|1;James-Webb|2;Curiosity|1;Perseverance|1;Voyager 1|1;Voyager 2|1;New Horizons|2;Spoutnik|1;Youri Gagarine|1;Valentina Terechkova|2;Neil Armstrong|1;Buzz Aldrin|1;Thomas Pesquet|1;Centre spatial de Kourou|2;Cape Canaveral|2;Rentrée atmosphérique|2;Amarrage orbital|3;Sortie extravéhiculaire|3;Gravité zéro|1;Panneau solaire|1;Bouclier thermique|2;Moteur ionique|4'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'technologie', name:'Inventions & technologies numériques', emoji:'🧠', q:'Cite des inventions ou innovations technologiques', a:'Imprimerie|1;Téléphone|1;Ampoule électrique|1;Radio|1;Télévision|1;Ordinateur|1;Internet|1;Appareil photo|1;Microprocesseur|2;Transistor|2;GPS|1;Écran tactile|1;Wi-Fi|1;Bluetooth|1;Intelligence artificielle|1;Robot industriel|2;Imprimante 3D|1;Réalité virtuelle|1;Réalité augmentée|2;Blockchain|2;Voiture électrique|1;Batterie lithium-ion|2;Fibre optique|2;Laser|1;Scanner médical|1;IRM|1;Radar|1;Sonar|2;Drone|1;Smartphone|1;Montre connectée|1;Clé USB|1;Disque SSD|1;Cloud computing|2;Cryptographie|2;Reconnaissance faciale|2;Assistant vocal|1;Moteur à réaction|2;Machine à vapeur|1;Métier à tisser|2;Boussole|1;Horloge mécanique|2;Paratonnerre|1'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'architecture', name:'Monuments & styles architecturaux', emoji:'🏗️', q:'Cite des monuments ou styles architecturaux', a:'Tour Eiffel|1;Pyramides de Gizeh|1;Colisée|1;Taj Mahal|1;Big Ben|1;Arc de Triomphe|1;Notre-Dame de Paris|1;Château de Versailles|1;Sagrada Família|1;Acropole d’Athènes|1;Machu Picchu|1;Muraille de Chine|1;Statue de la Liberté|1;Burj Khalifa|1;Opéra de Sydney|1;Mont-Saint-Michel|1;Pont du Gard|1;Stonehenge|1;Petra|2;Angkor Vat|1;Basilique|1;Cathédrale|1;Abbaye|1;Château fort|1;Gratte-ciel|1;Art roman|2;Art gothique|1;Renaissance|1;Baroque|2;Art nouveau|2;Art déco|2;Bauhaus|3;Brutalisme|3;Néoclassicisme|2;Architecture contemporaine|1;Maison à colombages|2;Hôtel particulier|2;Pagode|1;Mosquée|1;Temple|1;Amphithéâtre|2;Aqueduc|2;Phare|1;Viaduc|1'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'langues', name:'Langues du monde', emoji:'🗣️', q:'Cite des langues parlées dans le monde', a:'Français|1;Anglais|1;Espagnol|1;Allemand|1;Italien|1;Portugais|1;Néerlandais|2;Arabe|1;Chinois mandarin|1;Japonais|1;Coréen|1;Hindi|1;Ourdou|2;Bengali|2;Russe|1;Ukrainien|2;Polonais|2;Suédois|2;Norvégien|2;Danois|2;Finnois|2;Grec|1;Turc|1;Hébreu|2;Persan|2;Swahili|2;Amharique|3;Wolof|3;Bambara|3;Tamoul|2;Vietnamien|1;Thaï|1;Indonésien|1;Malais|2;Tagalog|2;Quechua|3;Guarani|3;Basque|2;Breton|2;Occitan|2;Catalan|2;Gallois|3;Irlandais|2;Espéranto|2;Latin|1;Langue des signes française|2'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) }
+        ];
+
+        // Sous-thèmes ciblés : ils complètent les grandes familles sans mélanger des réponses hétérogènes.
+        const focusedTopics = [
+            { id:'capitales-europe', name:'Capitales européennes', emoji:'🏙️', q:'Cite les capitales des pays d’Europe', a:'Paris|1;Berlin|1;Madrid|1;Rome|1;Lisbonne|1;Bruxelles|1;Amsterdam|1;Luxembourg|2;Londres|1;Dublin|1;Copenhague|2;Stockholm|2;Oslo|2;Helsinki|2;Reykjavik|3;Varsovie|2;Prague|2;Bratislava|3;Budapest|2;Vienne|1;Ljubljana|3;Zagreb|2;Sarajevo|3;Belgrade|2;Podgorica|4;Tirana|3;Skopje|3;Athènes|1;Sofia|2;Bucarest|2;Chisinau|4;Kyiv|2;Minsk|3;Vilnius|3;Riga|3;Tallinn|3;Ankara|2;Nicosie|3;La Valette|4;Andorre-la-Vieille|4;Monaco|3;Saint-Marin|4;Vaduz|4'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'animaux-marins', name:'Animaux marins', emoji:'🐬', q:'Cite des animaux qui vivent principalement en milieu marin', a:'Dauphin|1;Orque|1;Baleine bleue|1;Cachalot|2;Requin blanc|1;Requin-marteau|2;Raie manta|2;Pieuvre|1;Calmar géant|3;Méduse|1;Hippocampe|1;Tortue luth|2;Phoque|1;Éléphant de mer|2;Morse|2;Lamantin|2;Dugong|3;Loutre de mer|2;Narval|3;Béluga|2;Rorqual commun|3;Poisson-clown|1;Poisson-lune|2;Murène|2;Mérou|1;Poisson-scie|3;Crabe royal|2;Homard|1;Langouste|2;Étoile de mer|1;Oursin|1;Concombre de mer|3;Corail|1;Anémone de mer|2;Nautile|3'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'fromages-france', name:'Fromages français', emoji:'🧀', q:'Cite des fromages originaires de France', a:'Camembert de Normandie|1;Brie de Meaux|1;Roquefort|1;Comté|1;Maroilles|1;Munster|1;Reblochon|1;Morbier|2;Cantal|1;Salers|2;Bleu d’Auvergne|1;Fourme d’Ambert|2;Époisses|2;Livarot|2;Pont-l’Évêque|2;Neufchâtel|2;Chaource|2;Langres|3;Soumaintrain|3;Époisses de Bourgogne|2;Ossau-Iraty|2;Brocciu|3;Banon|3;Picodon|2;Pélardon|3;Sainte-Maure-de-Touraine|2;Valençay|3;Crottin de Chavignol|2;Chabichou du Poitou|3;Tomme des Pyrénées|2;Tomme de Savoie|1;Abondance|2;Beaufort|1;Laguiole|2;Mimolette|1'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'sports-collectifs', name:'Sports collectifs', emoji:'🤾', q:'Cite des sports collectifs pratiqués en équipe', a:'Football|1;Basket-ball|1;Handball|1;Rugby à XV|1;Rugby à XIII|2;Volley-ball|1;Water-polo|2;Hockey sur glace|1;Hockey sur gazon|2;Baseball|1;Softball|2;Cricket|2;Futsal|2;Football américain|1;Football australien|3;Lacrosse|3;Ultimate|2;Netball|3;Floorball|3;Bandy|4; korfbal|4;Tchoukball|4;Kin-ball|4;Polo|2;Beach-volley|1;Rugby à sept|2'.split(';').map(v=>{const [n,p]=v.split('|');return [n.trim(),+p,[]]}) },
+            { id:'instruments-cordes', name:'Instruments à cordes', emoji:'🎻', q:'Cite des instruments dont le son est produit par des cordes', a:'Violon|1;Alto|2;Violoncelle|1;Contrebasse|2;Guitare classique|1;Guitare électrique|1;Guitare basse|1;Harpe|1;Piano|1;Clavecin|3;Épinette|4;Mandoline|2;Banjo|2;Ukulélé|1;Balalaïka|3;Cithare|3;Kora|3;Sitar|3;Oud|3;Luth|2;Théorbe|5;Viole de gambe|4;Dulcimer|4;Lyre|2;H guitare|7'.split(';').map(v=>{const [n,p]=v.split('|');return [n.trim(),+p,[]]}) },
+            { id:'metiers-numerique', name:'Métiers du numérique', emoji:'👩‍💻', q:'Cite des métiers spécialisés dans le numérique et l’informatique', a:'Développeur web|1;Développeur mobile|2;Administrateur systèmes|2;Administrateur réseau|2;Data analyst|2;Data scientist|2;Ingénieur IA|2;UX designer|2;UI designer|2;Chef de projet digital|2;Product owner|3;Scrum master|3;DevOps|3;Ingénieur cybersécurité|2;Pentester|3;Architecte cloud|3;Développeur logiciel|1;Intégrateur web|2;Technicien support informatique|1;Testeur logiciel|2;Ingénieur QA|3;Game designer|2;Développeur de jeux vidéo|2;Motion designer|3;SEO manager|2;Traffic manager|3;Consultant ERP|3;Spécialiste blockchain|4;Ingénieur systèmes embarqués|3'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) },
+            { id:'monuments-france', name:'Monuments et sites français', emoji:'🇫🇷', q:'Cite des monuments ou sites patrimoniaux situés en France', a:'Tour Eiffel|1;Arc de Triomphe|1;Château de Versailles|1;Mont-Saint-Michel|1;Pont du Gard|1;Carcassonne|1;Château de Chambord|1;Château de Chenonceau|1;Cathédrale de Reims|1;Cathédrale de Chartres|2;Palais des Papes|2;Hospices de Beaune|2;Arènes de Nîmes|1;Théâtre antique d’Orange|2;Alignements de Carnac|2;Dune du Pilat|1;Cité de Rocamadour|2;Puy de Dôme|1;Viaduc de Millau|1;Basilique du Sacré-Cœur|1;Panthéon|1;Invalides|1;Château de Fontainebleau|2;Château du Haut-Koenigsbourg|2;Villa Savoye|3;Cité radieuse|3;Lascaux|1;Grotte Chauvet|2;Fort Boyard|1;Hospice de Beaune|2'.split(';').map(v=>{const [n,p]=v.split('|');return [n,+p,[]]}) }
+        ];
+        focusedTopics.forEach(t => { if (!topics.some(x => x.id === t.id)) topics.push(t); });
+
+        furtherTopics.forEach(t => { if (!topics.some(x => x.id === t.id)) topics.push(t); });
+
+        topics.forEach(t => t.a.forEach(a => { a[0] = String(a[0]).trim(); a[2] = [...(a[2] || []), ...(aliasOverrides[t.id]?.[a[0]] || [])]; }));
+
+        // CONFIGURATION DU JEU : modifier ici les plages de réglages sans toucher à la logique.
+        const GAME_CONFIG = Object.freeze({
+            rounds: { min: 3, max: 10, default: 5 },
+            players: { min: 2, max: 6, default: 2 },
+            countGoal: { min: 1, max: 25, default: 8 },
+            secretAnswers: { min: 5, max: 15, default: 8 },
+            timer: { min: 30, max: 180, step: 15, default: 90, allowUnlimited: true },
+            scoring: { min: 1, max: 7 },
+            soloBetBonus: 5
+        });
+        let mode = 'count', play = 'solo', themeMode = 'random', targetVariant = 'timer', timeLimit = GAME_CONFIG.timer.default, timeRemaining = 0, timerInterval = null, count = GAME_CONFIG.countGoal.default, targetCount = GAME_CONFIG.secretAnswers.default, rounds = GAME_CONFIG.rounds.default, playerCount = GAME_CONFIG.players.default, players = [], round = 1, answerBank = [], targetSelection = [], found = [], activeTopic = null, answerer = 0, judge = 1, locked = false, used = [], targetReady = false, auctionBids = [], auctionTurn = 0, auctionPassed = [], auctionPhase = false, contractQueue = [], contractIndex = 0, contractTarget = 0, contractPlayer = 0, roundSummaryPending = false, soloBet = 5, soloBetBonusAwarded = false;
+        const sound = { buttons: true, win: true, anim: true, confirm: true };
+        function beep(freq = 540, dur = .055) { if (!sound.buttons) return; try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = freq; o.type = 'sine'; g.gain.value = .035; o.connect(g); g.connect(c.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + dur); o.stop(c.currentTime + dur) } catch (e) { } }
+        function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); document.body.classList.toggle('playing', id === 'game'); window.scrollTo(0, 0) }
+        const SAVE_KEY = 'reponseMoiSaveV6', STATS_KEY = 'reponseMoiStatsV1'; try { if (!localStorage.getItem(SAVE_KEY)) { const previous = localStorage.getItem('reponseMoiSaveV5') || localStorage.getItem('reponseMoiSaveV3'); if (previous) localStorage.setItem(SAVE_KEY, previous); } } catch (e) { }
+        let stats = (() => { try { return JSON.parse(localStorage.getItem(STATS_KEY)) || { games: 0, rounds: 0, answers: 0, points: 0, wins: 0, topics: {}, history: [] } } catch (e) { return { games: 0, rounds: 0, answers: 0, points: 0, wins: 0, topics: {}, history: [] } } })();
+        function saveStats() { try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)) } catch (e) { } }
+        if (!Array.isArray(stats.history)) stats.history = [];
+        let gameHistoryRounds = [];
+        function refreshHome() { const saved = !!localStorage.getItem(SAVE_KEY); $('savedCard').classList.toggle('hidden', !saved); if (saved) { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); $('savedSummary').textContent = `${d.players?.map(p => p.name).join(', ') || 'Partie'} · Manche ${d.round || 1}/${d.rounds || 5} · ${d.activeTopic?.name || 'Thème en cours'}` } catch (e) { } } $('statsSummary').textContent = `${stats.games} partie(s) terminée(s) · ${stats.points} points marqués · ${stats.answers} réponses validées.` }
+        function saveGame() { try { const data = { mode, play, themeMode, targetVariant, timeLimit, timeRemaining, count, targetCount, rounds, players, round, answerBank, targetSelection, found, activeTopic, answerer, judge, locked, selectedThemeIds: selectedTopics().map(t => t.id), targetReady, auctionBids, auctionTurn, auctionPassed, auctionPhase, contractQueue, contractIndex, contractTarget, contractPlayer, roundSummaryPending, gameHistoryRounds, used, soloBet, soloBetBonusAwarded }; localStorage.setItem(SAVE_KEY, JSON.stringify(data)); refreshHome() } catch (e) { } }
+        function loadGame() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (!d || !d.players || !d.activeTopic) return false; renderThemes(); $('themeGrid').querySelectorAll('input').forEach(x => x.checked = (d.selectedThemeIds || []).includes(x.value)); document.querySelectorAll('.theme').forEach(x => x.classList.toggle('active', x.querySelector('input').checked)); mode = d.mode || 'count'; play = d.play || 'solo'; themeMode = d.themeMode || 'random'; targetVariant = d.targetVariant || 'secret'; timeLimit = Number.isFinite(d.timeLimit) ? d.timeLimit : GAME_CONFIG.timer.default; timeRemaining = Number.isFinite(d.timeRemaining) ? d.timeRemaining : timeLimit; if ($('timeLimitSelect')) $('timeLimitSelect').value = String(timeLimit); document.querySelectorAll('[data-theme-mode]').forEach(x => x.classList.toggle('selected', x.dataset.themeMode === themeMode)); document.querySelectorAll('[data-target-variant]').forEach(x => x.classList.toggle('selected', x.dataset.targetVariant === targetVariant)); $('targetField').classList.toggle('hidden', targetVariant !== 'secret'); count = d.count || GAME_CONFIG.countGoal.default; targetCount = d.targetCount || GAME_CONFIG.secretAnswers.default; rounds = d.rounds || GAME_CONFIG.rounds.default; players = d.players || []; round = d.round || 1; answerBank = d.answerBank || []; targetSelection = d.targetSelection || []; found = d.found || []; activeTopic = d.activeTopic; answerer = d.answerer || 0; judge = d.judge || 0; locked = !!d.locked; targetReady = d.targetReady !== false; auctionBids = d.auctionBids || []; auctionTurn = d.auctionTurn || 0; auctionPassed = d.auctionPassed || []; auctionPhase = !!d.auctionPhase; contractQueue = d.contractQueue || []; contractIndex = d.contractIndex || 0; contractTarget = d.contractTarget || 0; contractPlayer = d.contractPlayer || 0; roundSummaryPending = !!d.roundSummaryPending; gameHistoryRounds = d.gameHistoryRounds || []; used = d.used || []; soloBet = d.soloBet || 5; soloBetBonusAwarded = !!d.soloBetBonusAwarded; renderGame(); show('game'); if (!locked && !auctionPhase && targetReady) startTimer(false); return true } catch (e) { return false } }
+        function clearSave() { stopTimer(); localStorage.removeItem(SAVE_KEY); refreshHome() }
+        function stopTimer() { if (timerInterval) clearInterval(timerInterval); timerInterval = null; }
+        function updateTimerDisplay() { const tag = $('timerTag'); if (!tag) return; tag.classList.toggle('hidden', !timeLimit); tag.textContent = timeLimit ? `⏱️ ${Math.max(0,timeRemaining)} s` : '⏱️ Sans limite'; tag.classList.toggle('urgent', !!timeLimit && timeRemaining <= 10); }
+        function startTimer(reset = true) {
+            stopTimer(); if (!timeLimit || locked || auctionPhase || (mode === 'targets' && play === 'multi' && targetVariant === 'secret' && !targetReady)) { updateTimerDisplay(); return; }
+            if (reset || !timeRemaining) timeRemaining = timeLimit;
+            updateTimerDisplay(); saveGame();
+            timerInterval = setInterval(() => { if (locked) { stopTimer(); return; } timeRemaining = Math.max(0, timeRemaining - 1); updateTimerDisplay(); if (timeRemaining % 5 === 0) saveGame(); if (timeRemaining <= 0) { stopTimer(); $('feedback').textContent = '⏰ Temps écoulé !'; if (mode === 'count' && players.length > 1 && contractQueue.length && found.length < contractTarget) failedContract(); else endRound(); } }, 1000);
+        }
+        function populateTimeOptions() { const el = $('timeLimitSelect'); if (!el) return; const values = GAME_CONFIG.timer.allowUnlimited ? [0] : []; for (let n=GAME_CONFIG.timer.min;n<=GAME_CONFIG.timer.max;n+=GAME_CONFIG.timer.step) values.push(n); el.innerHTML = values.map(v => `<option value="${v}">${v ? `${v} secondes${v===90?' (1 min 30)':''}` : 'Sans limite'}</option>`).join(''); el.value = String(timeLimit); }
+        function updateSetupLabels() { const sec = timeLimit ? `${timeLimit} secondes` : 'sans limite de temps'; if (mode === 'count' && play === 'solo') $('setupDesc').textContent = `Découvre le thème, puis parie sur le nombre de réponses que tu peux trouver en ${sec}. Pari réussi : bonus de ${GAME_CONFIG.soloBetBonus} points !`; if (mode === 'targets' && targetVariant === 'timer') $('setupDesc').textContent = `Trouve un maximum de réponses en ${sec}, dans le domaine choisi.`; if (mode === 'targets' && targetVariant === 'secret') $('setupDesc').textContent = `Retrouve les réponses secrètes choisies par le jeu${timeLimit ? ` en ${sec}` : ''}.`; if (mode === 'count' && play === 'multi') $('setupDesc').textContent = `Enchérissez sur le nombre de réponses que vous pensez trouver en ${sec} ; le meilleur contrat commence.`; }
+        function toggleDomainChoices(force) { const panel = $('domainChoices'), hidden = typeof force === 'boolean' ? force : !panel.classList.contains('hidden'); panel.classList.toggle('hidden', hidden); $('toggleDomains').textContent = hidden ? 'Afficher les domaines' : 'Masquer les domaines'; $('toggleDomains').setAttribute('aria-expanded', String(!hidden)); }
+        let openedHistoryIndex = null;
+        function renderStats() {
+            const tiles = [['🎮', stats.games, 'Parties'], ['🏁', stats.rounds, 'Manches'], ['💡', stats.answers, 'Réponses'], ['⭐', stats.points, 'Points'], ['🏆', stats.wins, 'Victoires']];
+            $('statsGrid').innerHTML = tiles.map(x => `<div class="score"><small>${x[0]} ${x[2]}</small><b>${x[1]}</b></div>`).join('');
+            const rows = Object.entries(stats.topics || {}).sort((a, b) => b[1] - a[1]);
+            $('topicStats').innerHTML = rows.length ? rows.map(([n, v]) => `<div class="rank"><span>${esc(n)}</span><b>${v} réponse(s)</b></div>`).join('') : '<p class="muted">Pas encore de données. À toi de jouer !</p>';
+            const history = [...(stats.history || [])].reverse();
+            $('gameHistory').innerHTML = history.length ? history.map((g,i) => `<div class="history-row"><button class="answer history-entry" type="button"><span><strong>${esc(g.title || 'Partie')}</strong><small>${esc(g.date || '')} · ${g.rounds?.length || 0} manche(s)</small></span><b>${g.totalPoints || 0} pts</b></button><button class="history-toggle" type="button" data-history-index="${i}" aria-expanded="${openedHistoryIndex===i}">${openedHistoryIndex===i?'Masquer':'Afficher'}</button></div>`).join('') : '<p class="muted">Aucune partie terminée enregistrée pour le moment.</p>';
+            $('gameHistory').querySelectorAll('[data-history-index]').forEach(b => b.onclick = () => {
+                const index=Number(b.dataset.historyIndex);
+                if(openedHistoryIndex===index){openedHistoryIndex=null;$('gameHistoryDetails').classList.add('hidden');$('gameHistoryDetails').innerHTML='';}
+                else {openedHistoryIndex=index;showGameHistory(history[index]);}
+                $('gameHistory').querySelectorAll('[data-history-index]').forEach(x=>{const open=Number(x.dataset.historyIndex)===openedHistoryIndex;x.textContent=open?'Masquer':'Afficher';x.setAttribute('aria-expanded',String(open));});
+            });
+            $('gameHistoryDetails').classList.add('hidden'); $('gameHistoryDetails').innerHTML = '';
+            if(openedHistoryIndex!==null&&history[openedHistoryIndex]){showGameHistory(history[openedHistoryIndex]);}
+        }
+        function showGameHistory(game) {
+            const panel = $('gameHistoryDetails');
+            panel.classList.remove('hidden');
+            panel.innerHTML = `<hr><h3>${esc(game.title || 'Détail de la partie')}</h3><p class="muted">${esc(game.date || '')} · ${game.totalPoints || 0} points</p>` +
+                (game.rounds || []).map((r,i) => `<div class="history-round"><h3>Manche ${i+1} · ${esc(r.topic || 'Thème')}</h3><p class="muted">${esc(r.player || '')}${r.judge ? ` · Arbitre : ${esc(r.judge)}` : ''}</p>` +
+                (r.bet ? `<p class="tiny">Pari : ${r.bet} réponse(s) · Bonus : +${r.betBonus || 0} pts</p>` : '') + (r.answers?.length ? r.answers.map(a => `<div class="answer ok"><span>✓ ${esc(a.name)}</span><span class="pts">+${a.points} pts</span></div>`).join('') : '<p class="muted">Aucune réponse validée.</p>') + '</div>').join('');
+            panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+        }
+        function esc(s) { return String(s).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[c])) }
+        function chooseMode(m) { mode = m; show('setup'); $('setupTitle').textContent = m === 'count' ? 'Combien peux-tu en trouver ?' : 'Le défi des réponses'; $('setupKicker').textContent = m === 'count' ? 'Défi personnel ou enchères' : 'Défi chronométré ou réponses secrètes'; $('countField').classList.add('hidden'); $('targetField').classList.toggle('hidden', m !== 'targets' || targetVariant !== 'secret'); $('targetVariantField').classList.toggle('hidden', m !== 'targets'); $('timerField').classList.toggle('hidden', false); renderThemes(); toggleDomainChoices(true); updatePlay(); updateSetupLabels(); populateTimeOptions(); document.querySelectorAll('[data-target-variant]').forEach(x => x.classList.toggle('selected', x.dataset.targetVariant === targetVariant)); }
+
+        function renderThemes() { $('themeGrid').innerHTML = topics.map(t => `<label class="theme active"><input type="checkbox" value="${t.id}" checked><span class="ico">${t.emoji}</span>${t.name}</label>`).join('') }
+        function selectedTopics() { return [...$('themeGrid').querySelectorAll('input:checked')].map(x => topics.find(t => t.id === x.value)) }
+        function step(id, delta, min, max, fn) { $(id).textContent = Math.max(min, Math.min(max, Number($(id).textContent) + delta)); fn?.() }
+        function setupPlayers() { $('playerInputs').innerHTML = Array.from({ length: playerCount }, (_, i) => `<div class="player-row"><input class="playerName" maxlength="18" value="${i === 0 ? (profile?.pseudo || 'Joueur 1') : `Joueur ${i + 1}`}" aria-label="Nom joueur ${i + 1}"><input disabled value="${['🦊', '🐼', '🐸', '🐯', '🐙', '🐲'][i]}" style="text-align:center"></div>`).join('') }
+        function updatePlay() { $('playersPanel').classList.toggle('hidden', play !== 'multi'); $('countField').classList.add('hidden'); if (play === 'multi') setupPlayers(); updateSetupLabels(); }
+        function begin() { stopTimer(); clearSave(); const ts = selectedTopics(); if (!ts.length) { alert('Sélectionne au moins un domaine pour commencer.'); return } if (themeMode === 'random' && ts.length < 2) { alert('Sélectionne au moins deux domaines pour le mode « Au hasard ».'); return } if (play === 'solo') players = [{ name: profile?.pseudo || 'Toi', score: 0 }]; else players = [...document.querySelectorAll('.playerName')].map((x, i) => ({ name: x.value.trim() || `Joueur ${i + 1}`, score: 0 })); round = 1; gameHistoryRounds = []; used = []; activeTopic = null; roundSummaryPending = false; answerer = 0; judge = players.length > 1 ? 1 : 0; timeRemaining = timeLimit; soloBet = Math.min(5, activeTopic?.a?.length || 5); soloBetBonusAwarded = false; nextChallenge(); show('game'); if (mode === 'count' && play === 'solo') { soloBet = Math.min(5, answerBank.length); $('soloBetValue').textContent = soloBet; $('soloBetPanel').classList.remove('hidden'); $('answerline').classList.add('hidden'); $('endTurn').classList.add('hidden'); } else if (!auctionPhase && !(mode === 'targets' && play === 'multi' && targetVariant === 'secret')) startTimer(true) }
+        function nextChallenge(forceNewTopic = true) {
+            const ts = selectedTopics();
+            if (!activeTopic) {
+                activeTopic = ts[Math.floor(Math.random() * ts.length)];
+            } else if (forceNewTopic && themeMode === 'random') {
+                let choices = ts.filter(t => t.id !== activeTopic.id);
+                if (!choices.length) choices = ts;
+                activeTopic = choices[Math.floor(Math.random() * choices.length)];
+            } else if (forceNewTopic && themeMode === 'same') {
+                // Le thème initial reste actif pour toutes les manches.
+            } else if (!ts.some(t => t.id === activeTopic.id)) {
+                activeTopic = ts[Math.floor(Math.random() * ts.length)];
+            }
+            answerBank = [...activeTopic.a].sort(() => Math.random() - .5);
+            targetSelection = [];
+            if (mode === 'targets' && targetVariant === 'secret') {
+                const topicKey = normalize(activeTopic.name);
+                const alreadyUsed = new Set(used.filter(k => k.startsWith(`${topicKey}::`)));
+                let available = answerBank.filter(x => !alreadyUsed.has(`${topicKey}::${normalize(x[0])}`));
+                // If the topic's unused pool is too small, take the remaining unused entries first,
+                // then only reuse entries if there is no alternative at all.
+                if (available.length < targetCount) {
+                    const unused = [...available];
+                    const usedInThisChallenge = new Set(unused.map(x => normalize(x[0])));
+                    const fallback = answerBank.filter(x => !usedInThisChallenge.has(normalize(x[0])));
+                    available = [...unused, ...fallback];
+                }
+                targetSelection = available.slice(0, Math.min(targetCount, answerBank.length));
+                targetSelection.forEach(x => { const key = `${topicKey}::${normalize(x[0])}`; if (!used.includes(key)) used.push(key); });
+            }
+            found = []; locked = false; roundSummaryPending = false;
+            targetReady = !(mode === 'targets' && players.length > 1 && targetVariant === 'secret');
+            auctionBids = []; auctionTurn = 0; auctionPassed = []; auctionPhase = mode === 'count' && players.length > 1;
+            contractQueue = []; contractIndex = 0; contractTarget = 0; contractPlayer = 0;
+            if (auctionPhase) { answerer = 0; judge = 1; }
+            renderGame(); saveGame();
+        }
+        function startTargetChallenge() { targetReady = true; renderGame(); timeRemaining = timeLimit; startTimer(true); saveGame() }
+        function showRoundIntro() {
+            $('roundIntroKicker').textContent = `Manche ${round} sur ${rounds}`;
+            $('roundIntroEmoji').textContent = activeTopic.emoji;
+            $('roundIntroTitle').textContent = `Manche ${round}`;
+            $('roundIntroTopic').textContent = themeMode === 'same' && round > 1 ? `Thème conservé : ${activeTopic.name}` : `Nouveau thème : ${activeTopic.name}`;
+            const sorted = [...players].sort((a,b) => b.score-a.score);
+            $('roundIntroRanks').innerHTML = sorted.map((p,i) => `<div class="rank"><span>${['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'][i]} ${esc(p.name)}</span><b>${p.score} pts</b></div>`).join('');
+            show('roundIntro');
+        }
+        function renderInterRoundScores() { const panel = $('interRoundScores'); if (!panel) return; const visible = mode === 'targets' && players.length > 1 && locked && roundSummaryPending; panel.classList.toggle('hidden', !visible); if (visible) { const sorted = players.map(p => ({ ...p })).sort((a, b) => b.score - a.score); $('interRoundScoreList').innerHTML = sorted.map((p, i) => `<div class="rank"><span>${['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'][i]} ${esc(p.name)}</span><b>${p.score} pts</b></div>`).join(''); } }
+        function renderGame() {
+            $('roundTag').textContent = mode === 'targets' && players.length > 1 ? `Round ${round} / ${rounds} · Joueur ${answerer + 1} / ${players.length}` : `Manche ${round} / ${rounds}`; $('modeTag').textContent = mode === 'count' ? 'Combien peux-tu en trouver ?' : (targetVariant === 'timer' ? 'Défi chronométré' : 'Réponses secrètes'); updateTimerDisplay(); $('soloBetPanel').classList.add('hidden'); $('answerline').classList.remove('hidden'); $('topicEmoji').textContent = activeTopic.emoji; $('questionTitle').textContent = activeTopic.q; $('questionSub').textContent = `${activeTopic.a.length} réponses dans ce thème précis`; $('scoreboard').innerHTML = players.map((p, i) => `<div class="score"><small>${esc(p.name)}${i === answerer ? ' · répond' : ''}${players.length > 1 && i === judge ? ' · arbitre' : ''}</small><b>${p.score} pts</b></div>`).join(''); $('progressFill').style.width = `${(round - 1) / rounds * 100}%`;
+            const isMulti = players.length > 1;
+            if (isMulti && !(mode === 'targets' && targetVariant === 'timer')) {
+                $('roleBar').innerHTML = `<div class="role-card judge"><span class="role-icon">🎤</span><span><strong>${esc(players[judge]?.name || 'Joueur')}</strong>Arbitre · valide les réponses</span></div><div class="role-card answerer"><span class="role-icon">⚡</span><span><strong>${esc(players[answerer]?.name || 'Joueur')}</strong>À lui de répondre</span></div>`;
+            } else if (isMulti) {
+                $('roleBar').innerHTML = `<div class="role-card answerer solo"><span class="role-icon">⚡</span><span><strong>${esc(players[answerer]?.name || 'Joueur')}</strong>Joue cette manche · trouve un maximum de réponses</span></div>`;
+            } else {
+                $('roleBar').innerHTML = `<div class="role-card solo"><span class="role-icon">🧠</span><span><strong>À toi de jouer !</strong>Les réponses correctes de la banque enrichie sont acceptées.</span></div>`;
+            }
+            const intro = mode === 'targets' && targetVariant === 'secret' && isMulti && !targetReady; $('targetIntro').classList.toggle('hidden', !intro); $('targetIntroText').textContent = `Thème : ${activeTopic.name}. ${esc(players[judge]?.name || 'L’arbitre')} garde la liste secrète. ${esc(players[answerer]?.name || 'Le joueur')} doit retrouver ${targetSelection.length} réponses. Appuyez sur Commencer lorsque tout le monde est prêt.`;
+            $('auctionPanel').classList.toggle('hidden', !auctionPhase); $('targetNotice').classList.toggle('hidden', auctionPhase || intro); const activeGoal = mode === 'count' && isMulti && contractQueue.length ? contractTarget : count; $('targetNotice').textContent = mode === 'count' ? (isMulti && contractQueue.length ? `Contrat de ${players[answerer]?.name || 'joueur'} : ${activeGoal} réponses. Réponses trouvées : ${found.length} / ${activeGoal}.` : `Réponses trouvées : ${found.length}. Objectif : faire le meilleur score avant la fin du temps.`) : (targetVariant === 'secret' ? (isMulti ? `L’arbitre valide les réponses secrètes.` : `Retrouve les ${targetSelection.length} réponses secrètes choisies par le jeu.`) : `Trouve un maximum de réponses avant la fin du chronomètre.`); renderInterRoundScores();
+            if (auctionPhase) { const current = players[auctionTurn]; const topBid = auctionBids.filter(b => !b.pass).reduce((m, b) => Math.max(m, b.value), 0); $('bidValue').textContent = String(Math.min(Math.max(1, answerBank.length), topBid + 1)); $('auctionText').textContent = `${current?.name || 'Joueur'} : annonce combien de réponses tu peux donner sur « ${activeTopic.name} ». Enchère actuelle : ${auctionBids.length ? Math.max(...auctionBids.filter(b => !b.pass).map(b => b.value)) : 0}.`; $('auctionHistory').innerHTML = auctionBids.map(b => `<div class="answer"><span>${esc(players[b.player].name)}</span><b>${b.pass ? 'Passe' : b.value + ' réponses'}</b></div>`).join(''); }
+            const judgeMode = mode === 'targets' && targetVariant === 'secret' && isMulti && !locked && targetReady; $('judgePanel').classList.toggle('hidden', !judgeMode); $('judgeChoices').innerHTML = judgeMode ? targetSelection.map((x, i) => { const done = found.some(f => f.key === normalize(x[0])); return `<button class="answer ${done ? 'ok' : ''}" data-target-index="${i}" aria-pressed="${done}"><span>${done ? '✓' : '○'} ${esc(x[0])}</span><span class="pts">${x[1]} pts</span></button>` }).join('') : ''; $('judgeChoices').querySelectorAll('[data-target-index]').forEach(b => b.onclick = () => validateTarget(Number(b.dataset.targetIndex)));
+            $('answerList').innerHTML = found.map(x => `<div class="answer ok"><span>✓ ${esc(x.name)}</span><span class="pts">+${x.points} pts</span></div>`).join(''); $('answerInput').value = ''; const manualJudge = mode === 'targets' && targetVariant === 'secret' && isMulti; const hideAnswer = auctionPhase || intro || manualJudge; $('answerline').classList.toggle('hidden', hideAnswer); $('answerInput').disabled = hideAnswer || locked; $('submitAnswer').disabled = hideAnswer || locked; $('answerInput').placeholder = manualJudge ? 'L’arbitre valide dans la liste ci-dessus…' : 'Écris une réponse…'; $('endTurn').classList.toggle('hidden', locked || auctionPhase || intro); $('endTurn').textContent = (mode === 'count' && isMulti && contractQueue.length) ? `Contrat non rempli (${contractTarget}) · joueur suivant` : 'Terminer la manche'; $('failedContractBtn').classList.toggle('hidden', !locked || mode !== 'count' || players.length < 2 || !contractQueue.length || contractIndex >= contractQueue.length); $('nextRound').classList.toggle('hidden', !locked); if (!locked) $('nextRound').textContent = 'Manche suivante →'; $('feedback').textContent = locked ? 'Manche terminée.' : auctionPhase ? 'Les joueurs enchérissent.' : intro ? 'En attente du lancement du défi.' : 'Entre une réponse pour commencer.';
+        }
+        function submitBid(pass) { if (!auctionPhase) return; const current = auctionTurn; const highest = auctionBids.filter(b => !b.pass).reduce((m, b) => Math.max(m, b.value), 0); const value = Number($('bidValue').textContent); if (!pass && (value <= highest || value > Math.max(1, answerBank.length))) { $('auctionText').textContent = `L’enchère doit être supérieure à ${highest} et ne pas dépasser le nombre de réponses du thème.`; return } auctionBids = auctionBids.filter(b => b.player !== current); auctionBids.push({ player: current, value: pass ? 0 : value, pass }); if (pass && !auctionPassed.includes(current)) auctionPassed.push(current); if (!pass) auctionPassed = auctionPassed.filter(i => i !== current); if (auctionPassed.length === players.length) { auctionPhase = false; endRound(); return } const active = auctionBids.filter(b => !b.pass); const best = active.sort((a, b) => b.value - a.value)[0]; const remaining = players.map((_, i) => i).filter(i => i !== best?.player && !auctionPassed.includes(i)); if (best && remaining.length === 0) { contractQueue = active.sort((a, b) => b.value - a.value).map(b => ({ player: b.player, value: b.value })); contractIndex = 0; startContract(); return } auctionTurn = (auctionTurn + 1) % players.length; let guard = 0; while (auctionPassed.includes(auctionTurn) && guard++ < players.length) auctionTurn = (auctionTurn + 1) % players.length; renderGame(); saveGame() }
+        function startContract() { if (contractIndex >= contractQueue.length) { auctionPhase = false; endRound(); return } const b = contractQueue[contractIndex]; contractPlayer = b.player; contractTarget = b.value; answerer = contractPlayer; judge = (contractPlayer + 1) % players.length; auctionPhase = false; found = []; locked = false; renderGame(); $('roleBar').innerHTML = `🏆 Contrat de <b>${esc(players[answerer].name)}</b> : trouver <b>${contractTarget} réponses</b> sur ${esc(activeTopic.name)}.<br>🎤 <b>${esc(players[judge].name)}</b> arbitre et valide les propositions.`; $('targetNotice').textContent = `Contrat de ${players[answerer].name} : ${contractTarget} réponses à trouver. Progression : 0 / ${contractTarget}.`; timeRemaining = timeLimit; startTimer(true); saveGame() }
+        function failedContract() { contractIndex++; if (contractIndex < contractQueue.length) { startContract() } else { endRound() } }
+        function normalize(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '') }
+        function editDistance(a, b) { const row = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let prev = row[0]; row[0] = i; for (let j = 1; j <= b.length; j++) { const old = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = old } } return row[b.length] }
+        function findAnswer(val) { const n = normalize(val); const exact = answerBank.find(x => normalize(x[0]) === n || (x[2] || []).some(a => normalize(a) === n)); if (exact) return exact; if (n.length < 5) return null; const ranked = answerBank.map(x => ({ x, d: Math.min(editDistance(n, normalize(x[0])), ...(x[2] || []).map(a => editDistance(n, normalize(a)))) })).filter(v => v.d <= (n.length >= 12 ? 2 : 1)).sort((a, b) => a.d - b.d); if (!ranked.length || ranked.length > 1 && ranked[0].d === ranked[1].d) return null; return ranked[0].x }
+        function awardAnswer(item, name, correction = '') { const pts = item[1]; found.push({ name, key: normalize(item[0]), points: pts, playerIndex: answerer }); players[answerer].score += pts; stats.answers++; stats.points += pts; stats.topics[activeTopic.name] = (stats.topics[activeTopic.name] || 0) + 1; saveStats(); beep(760, .09); renderGame(); $('feedback').textContent = correction ? `Correction automatique : « ${correction.from} » → « ${correction.to} » · +${pts} points` : `Bien joué ! ${name} · +${pts} points`; saveGame(); if (mode === 'count' && players.length > 1 && contractQueue.length && found.length >= contractTarget) { gameHistoryRounds.push({ topic: activeTopic?.name || '', player: players[answerer]?.name || '', judge: players.length > 1 ? players[judge]?.name || '' : '', answers: found.map(a => ({name:a.name, points:a.points})) }); locked = true; stats.rounds++; saveStats(); $('feedback').textContent = `Contrat rempli ! ${players[answerer].name} remporte la manche.`; renderInterRoundScores(); $('failedContractBtn').classList.add('hidden'); $('endTurn').classList.add('hidden'); $('nextRound').classList.remove('hidden'); saveGame() } }
+        function validateTarget(index) {
+            if (locked || players.length < 2 || mode !== 'targets') return;
+            const item = targetSelection[index]; if (!item) return;
+            const key = normalize(item[0]), existing = found.find(f => f.key === key);
+            if (existing) {
+                found = found.filter(f => f.key !== key);
+                const owner = Number.isInteger(existing.playerIndex) ? existing.playerIndex : answerer;
+                players[owner].score = Math.max(0, players[owner].score - existing.points);
+                stats.answers = Math.max(0, stats.answers - 1); stats.points = Math.max(0, stats.points - existing.points);
+                stats.topics[activeTopic.name] = Math.max(0, (stats.topics[activeTopic.name] || 0) - 1);
+                saveStats(); renderGame(); $('feedback').textContent = `Réponse « ${item[0]} » désélectionnée · score corrigé.`; saveGame(); return;
+            }
+            awardAnswer(item, item[0]);
+        }
+        function submit() { if (locked) return; const val = $('answerInput').value.trim(); if (!val) return; const match = findAnswer(val); if (found.some(x => normalize(x.name) === normalize(val) || normalize(x.name) === normalize(match?.[0] || ''))) { $('feedback').textContent = 'Cette réponse a déjà été donnée !'; beep(190); return } if (!match && mode === 'targets' && targetVariant === 'secret') { $('feedback').textContent = 'Cette réponse ne figure pas dans la sélection secrète de cette manche.'; beep(190); return; } if (!match) { const who = players.length > 1 && !(mode === 'targets' && targetVariant === 'timer') ? 'L’arbitre' : (players.length > 1 ? 'Le groupe' : 'Toi'); const ok = confirm(`« ${val} » n’est pas encore dans la banque. ${who}, confirme que cette réponse est bien valable pour le thème ?`); if (!ok) { $('feedback').textContent = 'Réponse non validée. Essaie une autre proposition.'; beep(190); return } const raw = prompt(`${who} : attribue une difficulté de 1 à 7 points (1 = très connue, 7 = très spécialisée).`, '3'); if (raw === null) return; const pts = Math.max(GAME_CONFIG.scoring.min, Math.min(GAME_CONFIG.scoring.max, Number.parseInt(raw, 10) || GAME_CONFIG.scoring.min)); awardAnswer([val, pts], val); return } if (mode === 'targets' && targetVariant === 'secret') { if (players.length > 1) { $('feedback').textContent = 'Arbitre : valide la réponse dans la liste secrète.'; return; } const secret = targetSelection.find(x => normalize(x[0]) === normalize(match[0])); if (!secret) { $('feedback').textContent = 'Cette réponse ne fait pas partie de la sélection secrète de cette manche.'; beep(190); return; } } const correction = normalize(val) !== normalize(match[0]) ? { from: val, to: match[0] } : ''; awardAnswer(match, match[0], correction); }
+
+        function endRound() {
+            if (locked) return;
+            const unanswered = mode === 'targets' && targetVariant === 'secret' ? Math.max(0, targetSelection.length - found.length) : Math.max(0, answerBank.length - found.length);
+            if (timeLimit && timeRemaining > 0 && unanswered > 0) {
+                const remainingText = mode === 'targets' && targetVariant === 'secret' ? `${unanswered} réponse(s) secrète(s) restent à trouver` : `il reste encore des réponses possibles`;
+                if (!confirm(`Il reste ${timeRemaining} seconde(s) et ${remainingText}.\nVeux-tu vraiment terminer cette manche ?`)) return;
+            }
+            stopTimer();
+            let betBonus = 0;
+            if (mode === 'count' && play === 'solo' && !soloBetBonusAwarded && found.length >= soloBet) { betBonus = GAME_CONFIG.soloBetBonus; players[0].score += betBonus; soloBetBonusAwarded = true; }
+            gameHistoryRounds.push({ topic: activeTopic?.name || '', player: players[answerer]?.name || '', judge: players.length > 1 ? players[judge]?.name || '' : '', bet: mode === 'count' && play === 'solo' ? soloBet : null, betBonus, answers: found.map(a => ({name:a.name, points:a.points})) });
+            locked = true; roundSummaryPending = mode === 'targets' && players.length > 1 && answerer === players.length - 1; if (!(mode === 'targets' && players.length > 1) || roundSummaryPending) stats.rounds++; saveStats(); $('answerInput').disabled = true; $('submitAnswer').disabled = true; $('endTurn').classList.add('hidden'); $('nextRound').classList.remove('hidden'); $('nextRound').textContent = roundSummaryPending ? (round >= rounds ? 'Voir le classement final →' : 'Voir le rappel des scores →') : (mode === 'targets' && players.length > 1 ? 'Joueur suivant →' : 'Manche suivante →'); $('feedback').textContent = mode === 'targets' && targetVariant === 'secret' ? `Manche terminée ! ${targetSelection.length - found.length} réponse(s) secrète(s) non trouvée(s).` : mode === 'targets' && players.length > 1 ? `Manche de ${players[answerer].name} terminée !` : `Manche terminée : ${found.length} réponse(s) validée(s).${betBonus ? ` Pari réussi : +${betBonus} points bonus !` : (mode === 'count' && play === 'solo' ? ` Pari non atteint (${found.length}/${soloBet}) : pas de bonus.` : '')}`; if (mode === 'targets' && sound.win) beep(900, .15); $('answerList').innerHTML = found.map(x => `<div class="answer ok"><span>✓ ${x.name}</span><span class="pts">+${x.points} pts</span></div>`).join('') + (mode === 'targets' && targetVariant === 'secret' ? targetSelection.filter(x => !found.some(f => f.key === normalize(x[0]))).map(x => `<div class="answer no"><span>○ ${x[0]}</span><span class="pts">${x[1]} pts</span></div>`).join('') : ''); renderInterRoundScores(); saveGame() }
+        function advance() {
+            if (mode === 'targets' && players.length > 1) {
+                if (!roundSummaryPending) {
+                    // Same round: next player keeps the round's theme, but receives a fresh secret list.
+                    answerer++; judge = (answerer + 1) % players.length;
+                    nextChallenge(false); show('game'); if (targetVariant === 'timer') startTimer(true); return;
+                }
+                roundSummaryPending = false;
+                if (round >= rounds) { finish(); return; }
+                round++; answerer = 0; judge = 1;
+                nextChallenge(true); showRoundIntro(); saveGame(); return;
+            }
+            if (round >= rounds) { finish(); return; }
+            round++;
+            if (players.length > 1) { answerer = (answerer + 1) % players.length; judge = (answerer + 1) % players.length; }
+            nextChallenge(true); showRoundIntro(); saveGame();
+        }
+
+        function saveInterruptedGame() {
+            const active = document.querySelector('.screen.active');
+            if (active && ['game','roundIntro'].includes(active.id) && players.length && activeTopic && !locked) {
+                try { saveGame(); } catch (e) {}
+            }
+        }
+        window.addEventListener('pagehide', saveInterruptedGame);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveInterruptedGame(); });
+
+        function launchConfetti() {
+            const layer = $('confettiLayer'); if (!layer || !sound.anim) return;
+            layer.innerHTML = '';
+            const colors = ['#ffd166','#ff5d9e','#58e6d2','#9b8cff','#ffffff','#ff9f43'];
+            for (let i=0;i<90;i++) {
+                const piece = document.createElement('i'); piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random()*100}%`;
+                piece.style.background = colors[i % colors.length];
+                piece.style.setProperty('--delay', `${Math.random()*1.5}s`);
+                piece.style.setProperty('--fall', `${2.7+Math.random()*2.2}s`);
+                piece.style.setProperty('--drift', `${Math.round(Math.random()*180-90)}px`);
+                piece.style.setProperty('--rot', `${Math.round(Math.random()*180)}deg`);
+                layer.appendChild(piece);
+            }
+            setTimeout(() => { if (layer) layer.innerHTML = ''; }, 6500);
+        }
+        function finish() {
+            stats.games++; const sorted = [...players].sort((a, b) => b.score - a.score);
+            if (sorted.length === 1 || sorted[0].score > sorted[1].score) stats.wins++;
+            saveStats();
+            stats.history = stats.history || [];
+            stats.history.push({ date: new Date().toLocaleString('fr-FR'), title: `${players.map(p=>p.name).join(' · ')} · ${mode === 'count' ? 'Combien peux-tu en trouver ?' : 'Défi des réponses'}`, totalPoints: sorted.reduce((sum,p)=>sum+p.score,0), rounds: gameHistoryRounds });
+            if (stats.history.length > 50) stats.history = stats.history.slice(-50);
+            saveStats(); clearSave();
+            $('winnerTitle').textContent = sorted.length === 1 ? 'Défi terminé !' : (sorted[0].score === sorted[1]?.score ? 'Égalité au sommet !' : sorted[0].name + ' remporte la partie !');
+            $('winnerSub').textContent = `${rounds} manches jouées · ${sorted[0].score} points`;
+            const topThree = sorted.slice(0,3);
+            $('finalPodium').innerHTML = topThree.map((p,i) => `<div class="podium-place ${['first','second','third'][i]}"><div class="podium-name">${esc(p.name)}</div><div class="podium-score">${p.score} pts</div><div class="podium-block">${['1','2','3'][i]}</div></div>`).join('');
+            $('finalRanks').innerHTML = sorted.map((p, i) => `<div class="rank"><span>${['🥇', '🥈', '🥉', '4️⃣', '5️⃣', '6️⃣'][i]} ${esc(p.name)}</span><b>${p.score} pts</b></div>`).join('');
+            show('result'); launchConfetti(); if (sound.win) beep(980,.22);
+        }
+
+        // Profil commun : même clé et mêmes champs de base que Drôle de quizz / MathRush.
+        const PROFILE_KEY='player_profile_v1';
+        const LEGACY_PROFILE_KEYS=['reponseMoiProfileV1','mathrush_player_profile_v1'];
+        const AVATARS=["08d694a0343943d7d0b58c1a9c17b525.jpg", "3d-rendering-cartoon-man-beach.jpg", "3e41eb054e1de1da0adf117bcd0ef515.jpg", "8c7fbf419e03b81cab48b949cc5fb8b3.jpg", "Capture d’écran 2026-11-07 124510.jpg", "Capture d’écran 2026-11-07 124609.jpg", "Capture d’écran 2026-11-07 124656.jpg", "Capture d’écran 2026-11-07 124723.jpg", "Capture d’écran 2026-11-07 124812.jpg", "Capture d’écran 2026-11-07 124852.jpg", "Capture d’écran 2026-11-07 124928.jpg", "Capture d’écran 2026-11-07 124956.jpg", "Capture d’écran 2026-11-07 125020.jpg", "Capture d’écran 2026-11-07 125053.jpg", "Capture d’écran 2026-11-07 125128.jpg"];
+        function randomAvatar(){
+            if(window.crypto?.getRandomValues){const n=new Uint32Array(1);window.crypto.getRandomValues(n);return AVATARS[n[0]%AVATARS.length];}
+            return AVATARS[Math.floor(Math.random()*AVATARS.length)];
+        }
+        function readStoredProfile(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+        function getProfile(){
+            let p=readStoredProfile(PROFILE_KEY);
+            if(!p) p=LEGACY_PROFILE_KEYS.map(readStoredProfile).find(Boolean)||{};
+            const rawAvatar=typeof p.avatar==='string'?p.avatar.replace('assets/avatar/',''):'';
+            const customAvatar=p.customAvatar||(rawAvatar.startsWith('data:image/')?rawAvatar:null);
+            const avatar=rawAvatar==='custom'&&customAvatar?'custom':(AVATARS.includes(rawAvatar)?rawAvatar:(customAvatar&&rawAvatar.startsWith('data:image/')?'custom':randomAvatar()));
+            const name=String(p.name||p.pseudo||p.display_name||'Joueur').trim().slice(0,18)||'Joueur';
+            const id=String(p.id||p.playerId||p.identifier||('RM-'+Math.random().toString(36).slice(2,8).toUpperCase()));
+            return {...p,name,pseudo:name,avatar,id,playerId:id,friends:Array.isArray(p.friends)?p.friends:[],customAvatar};
+        }
+        let profile=getProfile();
+        const sharedSupabase = window.SUPABASE_CONFIG?.url && window.SUPABASE_CONFIG?.anonKey && window.supabase
+            ? window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.anonKey)
+            : null;
+        async function syncProfileToSupabase(){
+            if(!sharedSupabase)return;
+            try{
+                const {data:{user}}=await sharedSupabase.auth.getUser();
+                if(!user)return;
+                const {error}=await sharedSupabase.from('player_profiles').upsert({
+                    user_id:user.id,
+                    display_name:profile.name,
+                    avatar:profile.avatar,
+                    custom_avatar:profile.customAvatar||null,
+                    updated_at:new Date().toISOString()
+                });
+                if(error)console.warn('Synchronisation du profil Supabase :',error.message);
+            }catch(error){console.warn('Synchronisation Supabase indisponible :',error);}
+        }
+        function profileAvatarUrl(avatar){
+            if(avatar==='custom'&&profile.customAvatar)return profile.customAvatar;
+            if(typeof avatar==='string'&&avatar.startsWith('data:image/'))return avatar;
+            return 'assets/avatar/'+encodeURIComponent(avatar||AVATARS[0]);
+        }
+        function persistProfile(){
+            profile.name=String(profile.pseudo||profile.name||'Joueur').trim().slice(0,18)||'Joueur';
+            profile.pseudo=profile.name; profile.playerId=profile.id;
+            try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch(e){}
+            syncProfileToSupabase();
+        }
+        function saveProfileData(){
+            profile.pseudo=$('profilePseudo').value.trim()||'Joueur';
+            profile.name=profile.pseudo;
+            persistProfile(); renderProfile();
+        }
+        function renderProfile(){
+            const avatar=profile.avatar||AVATARS[0];
+            const makeAvatar=(container,alt,large=false)=>{
+                const img=document.createElement('img');img.src=profileAvatarUrl(avatar);img.alt=alt;
+                container.replaceChildren(img);
+            };
+            makeAvatar($('homeAvatar'),'Avatar du joueur');
+            makeAvatar($('profileAvatarPreview'),'Avatar du profil',true);
+            $('homeProfileSummary').textContent=`${profile.pseudo} · ${profile.friends.length} ami(s)`;
+            $('profileDisplayName').textContent=profile.pseudo;
+            $('profilePseudo').value=profile.pseudo;
+            $('profileIdentifier').textContent=profile.id;
+            $('avatarChoices').innerHTML=AVATARS.map((a,i)=>`<button class="avatar-choice ${a===avatar?'selected':''}" data-avatar="${esc(a)}" type="button" aria-label="Choisir l’avatar ${i+1}" aria-pressed="${a===avatar}"><img src="${profileAvatarUrl(a)}" alt=""></button>`).join('');
+            $('avatarChoices').querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;persistProfile();renderProfile();});
+            $('friendList').innerHTML=profile.friends.length?profile.friends.map((f,i)=>`<div class="rank"><span>${esc(typeof f==='string'?f:(f.name||f.id||'Ami'))}</span><button class="choice" data-remove-friend="${i}" type="button">Retirer</button></div>`).join(''):'<p class="muted">Aucun ami ajouté pour le moment.</p>';
+            $('friendList').querySelectorAll('[data-remove-friend]').forEach(b=>b.onclick=()=>{profile.friends.splice(Number(b.dataset.removeFriend),1);persistProfile();renderProfile();});
+        }
+        function toggleAvatarChoices(force){
+            const panel=$('avatarChoicesPanel'),willShow=typeof force==='boolean'?!force:panel.classList.contains('hidden');
+            panel.classList.toggle('hidden',!willShow);
+            $('toggleAvatarChoices').setAttribute('aria-expanded',String(willShow));
+            $('toggleAvatarChoices').textContent=willShow?'Masquer le choix de l’avatar':'Afficher le choix de l’avatar';
+        }
+
+
+        persistProfile(); renderProfile(); bind('toggleAvatarChoices','onclick',()=>toggleAvatarChoices()); $('countVal').textContent = GAME_CONFIG.countGoal.default; $('targetVal').textContent = GAME_CONFIG.secretAnswers.default; $('roundVal').textContent = GAME_CONFIG.rounds.default; $('playersVal').textContent = GAME_CONFIG.players.default; populateTimeOptions(); const bind = (id, event, fn) => { const el = $(id); if (el) el[event] = fn }; bind('resumeBtn', 'onclick', () => loadGame()); bind('newGameBtn', 'onclick', () => { let next = 'count'; try { next = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').mode || 'count' } catch (e) { } if (confirm('Commencer une nouvelle partie ? La partie sauvegardée sera remplacée.')) { clearSave(); chooseMode(next) } }); bind('statsBtn', 'onclick', () => { renderStats(); show('stats') }); bind('profileHomeCard','onclick',()=>{renderProfile();show('profile')}); $('profileHomeCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renderProfile();show('profile')}}); bind('saveProfile','onclick',()=>{saveProfileData();show('home')}); bind('addFriend','onclick',()=>{const v=$('friendInput').value.trim();if(!v)return;const key=v.toLocaleLowerCase();if(!profile.friends.some(x=>(typeof x==='string'?x:(x.name||x.id||'')).toLocaleLowerCase()===key))profile.friends.push(v);$('friendInput').value='';persistProfile();renderProfile()}); bind('resetStatsBtn', 'onclick', () => { if (confirm('Effacer toutes les statistiques ?')) { stats = { games: 0, rounds: 0, answers: 0, points: 0, wins: 0, topics: {}, history: [] }; saveStats(); renderStats() } }); bind('targetStartBtn', 'onclick', startTargetChallenge); bind('startSoloBet','onclick',() => { soloBet = Number($('soloBetValue').textContent); $('soloBetPanel').classList.add('hidden'); $('answerline').classList.remove('hidden'); $('endTurn').classList.remove('hidden'); timeRemaining = timeLimit; startTimer(true); saveGame(); $('answerInput').focus(); }); bind('soloBetMinus','onclick',() => step('soloBetValue',-1,1,Math.max(1,answerBank.length))); bind('soloBetPlus','onclick',() => step('soloBetValue',1,1,Math.max(1,answerBank.length))); bind('bidMinus', 'onclick', () => step('bidValue', -1, 1, Math.max(1, answerBank.length))); bind('bidPlus', 'onclick', () => step('bidValue', 1, 1, Math.max(1, answerBank.length))); bind('bidSubmit', 'onclick', () => submitBid(false)); bind('bidPass', 'onclick', () => submitBid(true)); bind('failedContractBtn', 'onclick', failedContract); bind('goCount', 'onclick', () => { beep(); chooseMode('count') }); bind('goTargets', 'onclick', () => { beep(); chooseMode('targets') }); bind('howBtn', 'onclick', () => show('how')); bind('settingsBtn', 'onclick', () => show('settings')); bind('soundQuick', 'onclick', () => { sound.buttons = !sound.buttons; $('soundQuick').textContent = sound.buttons ? '🔊' : '🔇'; beep() }); document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => show('home')); bind('toggleDomains', 'onclick', () => toggleDomainChoices()); bind('allThemes', 'onclick', () => { $('themeGrid').querySelectorAll('input').forEach(x => x.checked = true); document.querySelectorAll('.theme').forEach(x => x.classList.add('active')) }); bind('noThemes', 'onclick', () => { $('themeGrid').querySelectorAll('input').forEach(x => x.checked = false) });
+        $('themeGrid').onchange = e => e.target.closest('.theme')?.classList.toggle('active', e.target.checked);
+        bind('countMinus', 'onclick', () => step('countVal', -1, GAME_CONFIG.countGoal.min, GAME_CONFIG.countGoal.max)); bind('countPlus', 'onclick', () => step('countVal', 1, GAME_CONFIG.countGoal.min, GAME_CONFIG.countGoal.max)); bind('targetMinus', 'onclick', () => step('targetVal', -1, GAME_CONFIG.secretAnswers.min, GAME_CONFIG.secretAnswers.max)); bind('targetPlus', 'onclick', () => step('targetVal', 1, GAME_CONFIG.secretAnswers.min, GAME_CONFIG.secretAnswers.max)); bind('roundMinus', 'onclick', () => step('roundVal', -1, GAME_CONFIG.rounds.min, GAME_CONFIG.rounds.max)); bind('roundPlus', 'onclick', () => step('roundVal', 1, GAME_CONFIG.rounds.min, GAME_CONFIG.rounds.max)); bind('playersMinus', 'onclick', () => { playerCount = Math.max(GAME_CONFIG.players.min, playerCount - 1); $('playersVal').textContent = playerCount; setupPlayers() }); bind('playersPlus', 'onclick', () => { playerCount = Math.min(GAME_CONFIG.players.max, playerCount + 1); $('playersVal').textContent = playerCount; setupPlayers() });
+        document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { play = b.dataset.play; document.querySelectorAll('[data-play]').forEach(x => x.classList.toggle('selected', x === b)); updatePlay() });
+        document.querySelectorAll('[data-theme-mode]').forEach(b => b.onclick = () => { themeMode = b.dataset.themeMode; document.querySelectorAll('[data-theme-mode]').forEach(x => x.classList.toggle('selected', x === b)); });
+        document.querySelectorAll('[data-target-variant]').forEach(b => b.onclick = () => { targetVariant = b.dataset.targetVariant; document.querySelectorAll('[data-target-variant]').forEach(x => x.classList.toggle('selected', x === b)); $('targetField').classList.toggle('hidden', targetVariant !== 'secret'); updateSetupLabels(); });
+        bind('timeLimitSelect','onchange',e => { timeLimit = Number(e.target.value); timeRemaining = timeLimit; updateSetupLabels(); });
+        bind('startBtn', 'onclick', () => { count = Number($('countVal').textContent); targetCount = Number($('targetVal').textContent); rounds = Number($('roundVal').textContent); begin() }); bind('submitAnswer', 'onclick', submit); $('answerInput').addEventListener('keydown', e => { if (e.key === 'Enter') submit() }); bind('endTurn', 'onclick', () => { if (mode === 'count' && players.length > 1 && contractQueue.length) failedContract(); else endRound() }); bind('nextRound', 'onclick', advance); bind('saveBetweenRounds','onclick',() => { stopTimer(); saveGame(); show('home'); refreshHome(); }); bind('roundIntroStart', 'onclick', () => { show('game'); if (mode === 'count' && play === 'solo') { soloBet = Math.min(5, answerBank.length); $('soloBetValue').textContent = soloBet; $('soloBetPanel').classList.remove('hidden'); $('answerline').classList.add('hidden'); $('endTurn').classList.add('hidden'); } else if (!(mode === 'targets' && play === 'multi' && targetVariant === 'secret')) startTimer(true); }); bind('quitGame', 'onclick', (e) => { e?.preventDefault?.(); stopTimer(); $('quitModal').classList.remove('hidden'); $('quitCancelBtn')?.focus(); }); bind('quitSaveBtn','onclick',() => { stopTimer(); saveGame(); $('quitModal').classList.add('hidden'); show('home'); refreshHome(); }); bind('quitDiscardBtn','onclick',() => { stopTimer(); clearSave(); $('quitModal').classList.add('hidden'); show('home'); refreshHome(); }); bind('quitCancelBtn','onclick',() => { $('quitModal').classList.add('hidden'); if (!locked && !auctionPhase && targetReady) startTimer(false); $('quitGame')?.focus(); }); bind('replayBtn', 'onclick', () => { chooseMode(mode) });
+        bind('soundToggle', 'onchange', e => { sound.buttons = e.target.checked; $('soundQuick').textContent = sound.buttons ? '🔊' : '🔇' }); bind('winSound', 'onchange', e => sound.win = e.target.checked); bind('animToggle', 'onchange', e => sound.anim = e.target.checked); bind('confirmToggle', 'onchange', e => sound.confirm = e.target.checked);
+    </script>
+</body>
+
+</html>
