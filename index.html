@@ -3,44 +3,93 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d1a">
-<meta name="description" content="Jeux-Duel : une plateforme de jeux pour apprendre, réfléchir et défier ses amis.">
-<title>Jeux-Duel — Le terrain de jeu</title>
+<meta name="description" content="Jeux Créamaxx : une plateforme de jeux, de défis et de progression.">
+<title>Jeux Créamaxx — Joue, progresse, défie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/css/platform.css">
 </head>
 <body>
 <main class="portal">
   <nav class="nav">
-    <a class="brand" href="./"><span class="brand-mark">✦</span><span>JEUX<span style="color:#9e8aff">·</span>DUEL</span></a>
-    <a class="nav-pill" href="#jeux">Explorer les jeux&nbsp; ↓</a>
+    <a class="brand" href="./"><span class="brand-mark">✦</span><span>JEUX <span style="color:#9e8aff">CRÉAMAXX</span></span></a>
+    <div class="nav-links"><a class="nav-pill" href="#jeux">Les jeux ↓</a><a class="nav-pill" href="#espace-joueur">Mon espace ↘</a></div>
   </nav>
+
   <header class="hero">
-    <span class="eyebrow">✦ Un seul compte · Plusieurs terrains de jeu</span>
-    <h1>Joue. Apprends.<br><span>Défie tes limites.</span></h1>
-    <p>Des expériences pour faire travailler tes méninges, tester ta culture et partager des défis avec tes amis. Choisis ton terrain de jeu.</p>
+    <span class="eyebrow">✦ Un seul compte · Trois univers · Une communauté</span>
+    <h1>Ton terrain de jeu.<br><span>À ta façon.</span></h1>
+    <p>Teste ta culture, trouve les bonnes réponses et fais grimper ton niveau. Retrouve ton profil, tes amis et tes statistiques au même endroit.</p>
+    <a class="hero-cta" href="#jeux">Découvrir les jeux <span>↘</span></a>
   </header>
-  <section id="jeux">
-    <div class="section-head"><div><h2>Choisis ton jeu</h2><p>Trois univers, une même communauté.</p></div></div>
+
+  <section id="espace-joueur" class="player-dashboard">
+    <div class="section-head"><div><h2>Ton espace joueur</h2><p>Un profil partagé pour tous tes jeux.</p></div><span class="live-pill"><i></i> Espace personnel</span></div>
+    <div class="dashboard-grid">
+      <article class="dashboard-card identity-card">
+        <div class="identity-top">
+          <div class="portal-avatar" id="portalAvatar"><span>🙂</span></div>
+          <div class="identity-copy"><span class="mini-label">MON PROFIL</span><h3 id="portalDisplayName">Joueur</h3><p id="portalPlayerId">Identifiant en préparation…</p></div>
+        </div>
+        <div class="identity-meta"><span id="portalFriendCount">Amis : —</span><span id="portalAccountState">Mode invité</span></div>
+        <a class="text-link" href="Reponse-Moi/">Ouvrir Réponse-Moi <b>↗</b></a>
+      </article>
+
+      <article class="dashboard-card account-card">
+        <div class="card-title-row"><div><span class="mini-label">COMPTE COMMUN</span><h3>Connexion</h3></div><span class="account-lock">⌁</span></div>
+        <div id="platformLoginFields">
+          <label class="sr-only" for="platformEmail">Adresse e-mail</label>
+          <input class="platform-field" id="platformEmail" type="email" autocomplete="email" placeholder="Adresse e-mail">
+          <label class="sr-only" for="platformPassword">Mot de passe</label>
+          <input class="platform-field" id="platformPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
+          <div class="platform-actions">
+            <button type="button" id="platformSignIn">Se connecter</button>
+            <button type="button" class="secondary" id="platformSignUp">Créer un compte</button>
+          </div>
+        </div>
+        <button type="button" id="platformSignOut" class="portal-signout" hidden>Se déconnecter</button>
+        <p class="platform-status" id="platformAuthStatus" role="status">Vérification de la connexion…</p>
+        <div id="platformFriendsPanel" class="portal-friends" hidden>
+          <div class="friend-code-line"><span>Ton code ami</span><b class="platform-code" id="platformFriendCode">—</b><button type="button" id="platformCopyCode" class="copy-code">Copier</button></div>
+          <div class="friend-add-line"><input class="platform-field" id="platformFriendInput" maxlength="12" placeholder="Code ami"><button type="button" id="platformAddFriend">Ajouter</button></div>
+          <div class="portal-friend-columns"><div><h4>Mes amis</h4><div id="platformFriendsList"><p class="platform-muted">Chargement…</p></div></div><div><h4>Demandes reçues</h4><div id="platformFriendRequests"><p class="platform-muted">Chargement…</p></div></div></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-head stats-heading"><div><h2>Ta progression</h2><p>Les données enregistrées sur cet appareil, actualisées automatiquement.</p></div><span class="sync-note" id="portalStatsSync">Synchronisation locale</span></div>
+    <div class="stats-games" id="portalGameStats">
+      <article class="stat-game-card"><div class="stat-game-icon quiz-icon">🧠</div><div><h3>Drôle de quizz</h3><p>Chargement des statistiques…</p></div></article>
+      <article class="stat-game-card"><div class="stat-game-icon answer-icon">💬</div><div><h3>Réponse-Moi !</h3><p>Chargement des statistiques…</p></div></article>
+      <article class="stat-game-card"><div class="stat-game-icon math-icon">⚡</div><div><h3>MathRush</h3><p>Chargement des statistiques…</p></div></article>
+    </div>
+    <p class="dashboard-footnote">Les statistiques locales ne sont visibles que sur ce navigateur. Les statistiques cloud dépendent de la connexion et des tables Supabase activées pour chaque jeu.</p>
+  </section>
+
+  <section id="jeux" class="games-section">
+    <div class="section-head"><div><h2>Choisis ton jeu</h2><p>Trois expériences, une même identité.</p></div></div>
     <div class="games">
       <a class="game-card quiz" href="drole-de-quizz-project/">
         <div class="game-art"><span class="game-icon">🧠</span><span class="game-tag">Culture & fun</span></div>
-        <h3>Drôle de quizz</h3>
-        <p>Des questions surprenantes, des thèmes décalés et des parties à partager. Teste tes connaissances et défie tes proches.</p>
+        <h3>Drôle de quizz</h3><p>Des questions surprenantes, des thèmes décalés et des parties à partager. Teste tes connaissances et défie tes proches.</p>
         <div class="card-bottom"><span>Entrer dans le quiz</span><span class="arrow">↗</span></div>
       </a>
       <a class="game-card answers" href="Reponse-Moi/">
         <div class="game-art"><span class="game-icon">💬</span><span class="game-tag">Réflexion & stratégie</span></div>
-        <h3>Réponse-Moi !</h3>
-        <p>Devine combien de réponses tu peux trouver, mise sur tes connaissances et relève des défis autour de thèmes variés.</p>
+        <h3>Réponse-Moi !</h3><p>Devine combien de réponses tu peux trouver, mise sur tes connaissances et relève des défis autour de thèmes variés.</p>
         <div class="card-bottom"><span>À toi de répondre</span><span class="arrow">↗</span></div>
       </a>
       <a class="game-card math" href="MathRush_modulaire/">
         <div class="game-art"><span class="game-icon">⚡</span><span class="game-tag">Maths & progression</span></div>
-        <h3>MathRush</h3>
-        <p>Entraîne-toi avec des exercices visuels, progresse niveau après niveau et mesure-toi à tes amis.</p>
+        <h3>MathRush</h3><p>Entraîne-toi avec des exercices visuels, progresse niveau après niveau et mesure-toi à tes amis.</p>
         <div class="card-bottom"><span>Lancer MathRush</span><span class="arrow">↗</span></div>
       </a>
     </div>
   </section>
-  <footer class="footer"><span>© Jeux-Duel · Une plateforme qui grandit avec ses jeux.</span><span>Un compte commun pour retrouver ton profil et tes amis.</span></footer>
+  <footer class="footer"><span>© Jeux Créamaxx · Joue, progresse, partage.</span><a href="#espace-joueur">Retour à mon espace ↑</a></footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/platform-config.js"></script>
+<script src="assets/js/platform-auth.js"></script>
+<script src="assets/js/portal.js"></script>
 </body></html>

@@ -740,12 +740,6 @@
             body.playing .prompt .emoji { display:none; }
             body.playing .rolebar { padding:5px 8px; }
             body.playing #answerList { max-height:20dvh; }
-            .hero .mascot {
-                font-size: 58px;
-                right: -10px;
-                bottom: -5px;
-                
-            }
         }
         @media (max-width:420px) { body.playing .app { padding-left:8px; padding-right:8px; } body.playing .tag { padding:6px 8px; font-size:10px; } }
 
@@ -774,7 +768,8 @@
         }
 
         .profile-card { display:flex; align-items:center; gap:14px; cursor:pointer; }
-        .profile-avatar { width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:#ffffff14;font-size:34px;border:1px solid var(--line); }
+        .profile-avatar { width:58px;height:58px;flex:0 0 58px;display:block;overflow:hidden;border-radius:18px;background:#ffffff14;font-size:34px;border:1px solid var(--line); }
+        .profile-avatar img { width:100%;height:100%;object-fit:cover;object-position:center;display:block; }
         .avatar-grid { display:grid;grid-template-columns:repeat(6,1fr);gap:8px; }
         .avatar-choice { font-size:26px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#11112a;color:white; }
         .avatar-choice.selected { border-color:var(--cyan);background:#21454c; }
@@ -1056,7 +1051,7 @@
             <div class="hero"><div class="kicker">Espace joueur partagé</div><h1>Mon profil</h1><p>Retrouve la même identité et tes amis dans les jeux compatibles.</p></div>
             <div class="panel profile-hero">
                 <div class="profile-avatar-large" id="profileAvatarPreview"><img src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar du joueur"></div>
-                <div><div class="kicker">MON PROFIL JOUEUR</div><h2 id="profileDisplayName">Joueur</h2><p class="tiny">Ton pseudo et ton avatar sont partagés avec Drôle de quizz sur le même navigateur et la même origine.</p></div>
+                <div><div class="kicker">MON PROFIL JOUEUR</div><h2 id="profileDisplayName">Joueur</h2><p class="tiny">Ton pseudo et ton avatar sont partagés avec les autres jeux sur ce navigateur.</p></div>
             </div>
             <div class="panel">
                 <h2>🧑‍🚀 Mon avatar</h2>
@@ -1503,22 +1498,38 @@
           if(!p){try{const old=JSON.parse(localStorage.getItem('reponseMoiProfileV1')||'null');if(old)p={name:old.pseudo,avatar:AVATARS[0],id:old.id,friends:old.friends||[]}}catch(e){}}
           if(!p)p={name:'Super joueur',avatar:randomProfileAvatar(),id:'RM-'+Math.random().toString(36).slice(2,10).toUpperCase(),friends:[]};
           if(!p.name)p.name=p.pseudo||'Super joueur';p.name=String(p.name).slice(0,18);p.pseudo=p.name;
-          if(typeof p.avatar==='string')p.avatar=p.avatar.replace(/^assets\/avatar\//,'');
-          if(!AVATARS.includes(p.avatar)&&p.avatar!=='custom')p.avatar=randomProfileAvatar();
-          if(p.avatar==='custom'&&!String(p.customAvatar||'').startsWith('data:image/'))p.avatar=randomProfileAvatar();
+          // Normalise les anciens formats : nom de fichier, assets/avatar/..., ../assets/avatar/... ou URL complète.
+          if(typeof p.avatar==='string'){
+            const raw=p.avatar.trim();
+            if(/^https?:\/\//i.test(raw)||/^data:image\//i.test(raw)){p.avatar=raw;}
+            else {const clean=raw.replace(/\\/g,'/').split('/').pop();p.avatar=clean||randomProfileAvatar();}
+          }
+          if(typeof p.avatar==='string'&&!/^https?:\/\//i.test(p.avatar)&&!/^data:image\//i.test(p.avatar)&&!AVATARS.includes(p.avatar)&&p.avatar!=='custom')p.avatar=randomProfileAvatar();
+          if(p.avatar==='custom'&&!String(p.customAvatar||p.custom_avatar||'').startsWith('data:image/'))p.avatar=randomProfileAvatar();
           if(!p.id)p.id='RM-'+Math.random().toString(36).slice(2,10).toUpperCase();
           if(!Array.isArray(p.friends))p.friends=[];
           localStorage.setItem(PROFILE_KEY,JSON.stringify(p));return p;
         }
         let profile=getProfile();
-        const avatarSrc=a=>a==='custom'?profile.customAvatar:`../assets/avatar/${encodeURIComponent(a||AVATARS[0])}`;
+        window.addEventListener('storage',event=>{if(event.key===PROFILE_KEY){profile=getProfile();renderProfile();}});
+        const AVATAR_BASE=new URL('../assets/avatar/',document.baseURI).href;
+        const avatarSrc=a=>{
+          if(a==='custom'){const custom=profile.customAvatar||profile.custom_avatar||'';return /^data:image\//i.test(custom)||/^https?:\/\//i.test(custom)?custom:AVATAR_BASE+encodeURIComponent(AVATARS[0]);}
+          if(/^https?:\/\//i.test(String(a||''))||/^data:image\//i.test(String(a||'')))return String(a);
+          const filename=String(a||AVATARS[0]).replace(/\\/g,'/').split('/').pop();
+          return AVATAR_BASE+encodeURIComponent(filename||AVATARS[0]);
+        };
+        function avatarImageHTML(a,alt='Avatar du joueur'){
+          const src=avatarSrc(a),fallback=AVATAR_BASE+encodeURIComponent(AVATARS[0]);
+          return `<img src="${esc(src)}" alt="${esc(alt)}" loading="eager" onerror="if(this.dataset.fallback!=='1'){this.dataset.fallback='1';this.src='${fallback}';}">`;
+        }
         function persistProfile(){profile.name=String(profile.pseudo||profile.name||'Super joueur').trim().slice(0,18)||'Super joueur';profile.pseudo=profile.name;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));window.dispatchEvent(new CustomEvent('jeux-profile-updated',{detail:{profile}}));}
         function renderProfile(){
-          $('homeAvatar').innerHTML=`<img src="${avatarSrc(profile.avatar)}" alt="Avatar du joueur">`;
+          $('homeAvatar').innerHTML=avatarImageHTML(profile.avatar);
           $('homeProfileSummary').textContent=`${profile.name} · ${profile.friends.length} ami(s)`;
-          $('profileAvatarPreview').innerHTML=`<img src="${avatarSrc(profile.avatar)}" alt="Avatar du joueur">`;
+          $('profileAvatarPreview').innerHTML=avatarImageHTML(profile.avatar);
           $('profileDisplayName').textContent=profile.name;$('profilePseudo').value=profile.name;$('profileIdentifier').textContent=profile.id;
-          $('avatarChoices').innerHTML=AVATARS.map(a=>`<button class="avatar-choice ${a===profile.avatar?'selected':''}" data-avatar="${a}" type="button" aria-label="Choisir cet avatar" aria-pressed="${a===profile.avatar}"><img src="${avatarSrc(a)}" alt=""></button>`).join('');
+          $('avatarChoices').innerHTML=AVATARS.map(a=>`<button class="avatar-choice ${a===profile.avatar?'selected':''}" data-avatar="${a}" type="button" aria-label="Choisir cet avatar" aria-pressed="${a===profile.avatar}">${avatarImageHTML(a,'')}</button>`).join('');
           $('avatarChoices').querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;persistProfile();renderProfile();syncSharedProfile();});
           const oldFriends=profile.friends||[];
           if(oldFriends.length&&!window.__profileLegacyFriendsMigrated){$('friendList').innerHTML=oldFriends.map(f=>`<div class="friend-item"><span>${esc(typeof f==='string'?f:(f.name||f.pseudo||'Ami'))}</span><small class="tiny">Ancien contact local</small></div>`).join('');}
