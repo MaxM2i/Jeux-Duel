@@ -5,7 +5,9 @@
    const $ = id => document.getElementById(id), rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a, shuffle = a => a.sort(() => Math.random() - .5);
    const screens = ['home', 'setup', 'game', 'soloGame', 'soloSetup', 'profileScreen', 'settingsScreen'];
    function show(id) {
-      screens.forEach(s => $(s).classList.toggle('active', s === id));
+      document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === id));
+      // En jeu, l'interface passe en plein écran applicatif : on masque l'en-tête du site.
+      document.body.classList.toggle('in-game', id === 'game' || id === 'soloGame');
       window.scrollTo(0, 0);
    }
    // Avant de quitter les paramètres, demander confirmation si des changements sont en attente.
@@ -26,6 +28,75 @@
    }
    function avatarMarkup(avatar, customAvatar = '') { return `<img class="avatar-mini" src="${avatarSource(avatar, customAvatar)}" alt="">`; }
    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }
+   // Statistiques locales du joueur : cumulées entre les sessions et consultables dans le profil.
+   const STATS_KEY = 'drole_quizz_player_stats_v1';
+   let remotePlayerStats = null;
+   function readStats() { try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}'); } catch (_) { return {}; } }
+   async function persistStatsToSupabase(payload) {
+      const db = window.DQSupabase?.client;
+      if (!db) return;
+      try {
+         const { data, error } = await db.rpc('record_player_stats', {
+            p_mode: payload.mode || null, p_topic: payload.topic || null,
+            p_correct: Number(payload.correct || 0), p_wrong: Number(payload.wrong || 0),
+            p_total_response_ms: Number(payload.totalMs || 0), p_timed_answers: Number(payload.timed || 0),
+            p_game_count: Number(payload.games || 0)
+         });
+         if (error) throw error;
+         if (data) remotePlayerStats = data;
+         renderPlayerStats();
+      } catch (error) { console.warn('Sauvegarde des statistiques Supabase impossible :', error.message); }
+   }
+   async function loadRemotePlayerStats() {
+      const db = window.DQSupabase?.client;
+      if (!db) { remotePlayerStats = null; renderPlayerStats(); return; }
+      const user = await window.DQSupabase.user();
+      if (!user) { remotePlayerStats = null; renderPlayerStats(); return; }
+      const { data, error } = await db.from('player_stats').select('*').eq('user_id', user.id).maybeSingle();
+      if (!error) remotePlayerStats = data || null;
+      renderPlayerStats();
+   }
+   window.addEventListener('dq-auth-changed', () => loadRemotePlayerStats());
+   function saveQuestionStat(mode, topic, correct, elapsedMs) {
+      const stats = readStats();
+      stats.games = stats.games || { solo: 0, challenge: 0, multi: 0 };
+      stats.answers = stats.answers || { correct: 0, wrong: 0, totalMs: 0, timed: 0 };
+      stats.themes = stats.themes || {};
+      stats.answers[correct ? 'correct' : 'wrong']++;
+      stats.answers.totalMs += Math.max(0, Number(elapsedMs) || 0);
+      if (elapsedMs > 0) stats.answers.timed++;
+      const topicInfo = (typeof TOPICS !== 'undefined' ? TOPICS.find(item => item.id === topic) : null); const key = topicInfo ? `${topicInfo.emoji || ''} ${topicInfo.name}`.trim() : (topic || 'Divers');
+      stats.themes[key] = stats.themes[key] || { played: 0, correct: 0, wrong: 0 };
+      stats.themes[key].played++;
+      stats.themes[key][correct ? 'correct' : 'wrong']++;
+      stats.lastMode = mode;
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (_) {}
+      renderPlayerStats();
+      persistStatsToSupabase({ mode, topic: key, correct: correct ? 1 : 0, wrong: correct ? 0 : 1,
+         totalMs: Math.max(0, Number(elapsedMs) || 0), timed: elapsedMs > 0 ? 1 : 0 });
+   }
+   function saveGameStat(mode) {
+      const stats = readStats(); stats.games = stats.games || { solo: 0, challenge: 0, multi: 0 };
+      stats.games[mode] = (stats.games[mode] || 0) + 1;
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (_) {}
+      renderPlayerStats();
+      persistStatsToSupabase({ mode, games: 1 });
+   }
+   function renderPlayerStats() {
+      const el = $('playerStats'); if (!el) return;
+      const local = readStats();
+      const remote = remotePlayerStats;
+      const st = remote ? {
+         games: { solo: remote.games_solo || 0, challenge: remote.games_challenge || 0, multi: remote.games_multi || 0 },
+         answers: { correct: remote.correct_count || 0, wrong: remote.wrong_count || 0, totalMs: remote.total_response_ms || 0, timed: remote.timed_answers || 0 },
+         themes: remote.themes || {}
+      } : local;
+      const a = st.answers || { correct: 0, wrong: 0, totalMs: 0, timed: 0 }, themes = Object.entries(st.themes || {});
+      const best = [...themes].sort((x,y) => (y[1].correct / Math.max(1,y[1].played)) - (x[1].correct / Math.max(1,x[1].played)))[0];
+      const most = [...themes].sort((x,y) => y[1].played - x[1].played)[0];
+      el.innerHTML = `<div class="profile-stats"><div><b>${a.correct || 0}</b><small>Bonnes réponses</small></div><div><b>${a.wrong || 0}</b><small>Mauvaises réponses</small></div><div><b>${a.timed ? (a.totalMs/a.timed/1000).toFixed(1)+' s' : '—'}</b><small>Temps moyen</small></div></div><p class="small">Défis : ${(st.games?.challenge)||0} · Multijoueur : ${(st.games?.multi)||0} · Solo : ${(st.games?.solo)||0}</p><p class="small">Thème le plus joué : ${most ? escapeHtml(most[0])+' ('+most[1].played+')' : '—'}</p><p class="small">Meilleur taux de réussite : ${best ? escapeHtml(best[0])+' ('+Math.round(best[1].correct/Math.max(1,best[1].played)*100)+' %)' : '—'}</p>`;
+   }
+   loadRemotePlayerStats();
    function saveMultiIdentity(name) { try { if (name) localStorage.setItem(multiNameKey, name) } catch (e) { } }
    function avatarRowHtml(selected) {
       return AVATARS.map(a => `<button type="button" class="avatar-chip${a === selected ? ' sel' : ''}" data-a="${a}" aria-label="Choisir cet avatar"><img src="${avatarSource(a)}" alt=""></button>`).join('');
@@ -1807,6 +1878,7 @@
    };
    let players = [], turn = 0, round = 1, deck = [], solo = false, locked = false, peer = null, connections = [], roomRole = 'local', roomId = '', onlineHost = false;
    let activeGameMode = 'multiplayer';
+   let supabaseRoomId = null;
    const isOnlinePlay = () => activeGameMode === 'multiplayer' || (activeGameMode === 'challenge' && $('challengePlayMode').value === 'online');
    // Centralise l'état des boutons de lancement (thématique + pseudo + mode).
    function updateSetupActions() {
@@ -1920,7 +1992,7 @@
    };
    $('challengePlayMode').onchange = () => {
       $('setupModeLabel').textContent = $('challengePlayMode').value === 'online' ? 'Défi à deux · en ligne' : 'Défi à deux · même appareil';
-      renderOnlineProfileAvatar(); $('onlinePlayerName').value = defaultMultiName(); drawNames(); updateSetupActions();
+      renderOnlineProfileAvatar(); $('onlinePlayerName').value = defaultMultiName(); drawNames(); updateSetupActions(); window.DQFriends?.renderModeInvitations?.(activeGameMode);
    };
    $('advanceRule').onchange = () => {
       if ($('advanceRule').value === 'firstCorrect' && $('teamScoreRule').value === 'eachCorrect') $('teamScoreRule').value = 'firstCorrect';
@@ -1934,14 +2006,14 @@
       renderOnlineProfileAvatar(); $('onlinePlayerName').value = defaultMultiName();
       $('setupModeLabel').textContent = 'Multijoueur en ligne';
       $('themeChosen').textContent = 'Aucune';
-      show('setup'); randomTopicOffer(); drawNames();
+      show('setup'); randomTopicOffer(); drawNames(); window.DQFriends?.renderModeInvitations?.('multiplayer');
    };
    $('challengeBtn').onclick = () => {
       solo = false; activeGameMode = 'challenge'; selectedTopic = null;
       $('playerCount').value = '2'; $('teamMode').value = 'free'; $('challengePlayMode').value = 'online';
       $('setupModeLabel').textContent = 'Défi à deux · en ligne';
       $('themeChosen').textContent = 'Aucune';
-      show('setup'); randomTopicOffer(); drawNames();
+      show('setup'); randomTopicOffer(); drawNames(); window.DQFriends?.renderModeInvitations?.('challenge');
    };
    function setupPlayers() {
       if (isOnlinePlay()) {
@@ -1968,10 +2040,10 @@
       advanceRule = $('advanceRule').value; challengeResponses = []; challengeResolved = false; challengeHandoff = false;
       show('game'); render();
    }
-   let advanceRule = 'firstCorrect', teamScoringRule = 'firstCorrect', challengeResponses = [], challengeResolved = false, challengeHandoff = false;
+   let advanceRule = 'fastestBonus', teamScoringRule = 'firstCorrect', challengeResponses = [], challengeResolved = false, challengeHandoff = false;
    let soloRound = 1, soloScore = 0, soloStreak = 0, soloLocked = false, soloDeck = [];
    function renderProfile() { playerProfile.render(); $('quizProfileScore').textContent = Number(localStorage.getItem('drole_quizz_best_solo') || 0); $('quizProfileStreak').textContent = Number(localStorage.getItem('drole_quizz_best_streak') || 0); }
-   $('goProfile').onclick = () => { renderProfile(); show('profileScreen'); };
+   $('goProfile').onclick = () => { renderProfile(); show('profileScreen'); window.dispatchEvent(new Event('dq-profile-open')); };
    function startSolo() {
       solo = true; players = [{ name: 'Moi', score: 0, team: 0 }]; soloDeck = buildSoloDeck(Number($('soloQuestionCount').value) || window.QuizConfig.questions, selectedTopic); soloRound = 1; soloScore = 0; soloStreak = 0; soloLocked = false;
       const topic = TOPICS.find(t => t.id === selectedTopic); $('soloThemeLabel').textContent = topic ? `${topic.emoji} ${topic.name}` : 'Quiz';
@@ -1979,6 +2051,7 @@
    }
    function renderSolo() {
       const q = soloDeck[soloRound - 1]; if (!q) { finishSolo(); return }
+      window.__soloQuestionStartedAt = performance.now();
       $('soloRoundLabel').textContent = `Question ${soloRound} / ${soloDeck.length}`; $('soloCount').textContent = String(soloRound).padStart(2, '0');
       $('soloProgressFill').style.width = ((soloRound - 1) / soloDeck.length * 100) + '%'; $('soloQuestion').textContent = q.q;
       $('soloAnswers').innerHTML = q.opts.map((a, i) => `<button class="solo-answer" data-i="${i}"><span>${String.fromCharCode(65 + i)}</span>${a}</button>`).join('');
@@ -1988,7 +2061,7 @@
 
    }
    function answerSolo(i) {
-      if (soloLocked) return; soloLocked = true; const q = soloDeck[soloRound - 1], ok = i === q.a;
+      if (soloLocked) return; soloLocked = true; const q = soloDeck[soloRound - 1], ok = i === q.a; saveQuestionStat('solo', selectedTopic, ok, Math.max(0, Math.round(performance.now() - (window.__soloQuestionStartedAt || performance.now()))));
       if (ok) { soloScore += window.QuizConfig.pointsPerCorrectAnswer; soloStreak++ } else soloStreak = 0;
       $('soloAnswers').querySelectorAll('button').forEach(b => { b.disabled = true; const n = Number(b.dataset.i); if (n === q.a) b.classList.add('correct'); else if (n === i) b.classList.add('wrong') });
       $('soloFeedback').className = 'solo-feedback ' + (ok ? 'good' : 'bad');
@@ -1996,7 +2069,7 @@
       $('soloScore').textContent = soloScore; $('soloStreak').textContent = soloStreak; $('soloNext').style.display = 'block';
       $('soloNext').textContent = soloRound === soloDeck.length ? 'Voir mon résultat' : 'Question suivante';
    }
-   function finishSolo() {
+   function finishSolo() { saveGameStat('solo');
       localStorage.setItem('drole_quizz_best_solo', Math.max(soloScore, Number(localStorage.getItem('drole_quizz_best_solo') || 0)));
       localStorage.setItem('drole_quizz_best_streak', Math.max(soloStreak, Number(localStorage.getItem('drole_quizz_best_streak') || 0)));
       $('soloProgressFill').style.width = '100%'; $('soloQuestion').textContent = 'Bravo, défi terminé !';
@@ -2085,9 +2158,14 @@
 
    // ===== Multijoueur en ligne synchronisé (hôte autoritaire, jusqu'à 8 joueurs) =====
    let onlineGame = false, onlinePlayerId = '', onlineAnswers = {}, onlineQuestionIndex = 0, onlineDeck = [];
-   let onlineAnswerOrder = [], onlineTeamMode = false, onlineTeamScores = [0, 0], onlineTeamNames = ['Équipe A', 'Équipe B'];
+   let onlineAnswerOrder = [], onlineAnswerAbsTimes = {}, onlineTeamMode = false, onlineTeamScores = [0, 0], onlineTeamNames = ['Équipe A', 'Équipe B'];
    // L'hôte fixe l'heure de départ et la date limite : elle fait autorité pour tous.
    let onlineAnswerDeadline = 0, onlineQuestionTimer = null, onlineVoiceReady = new Set(), onlineQuestionStarted = false;
+   // Chronométrage local : chaque joueur démarre à la fin de SON énoncé et du Top.
+   let onlineLocalAnswerStartedAt = 0, onlineAnswerTimes = {}, onlineLocalTimedOut = false;
+   // Horloges clients alignées approximativement sur l'horloge de l'hôte (ping/pong PeerJS).
+   let hostClockOffsetMs = 0, peerClockOffsets = {}, onlineStartEpochByPlayer = {}, fastestCorrectAtHostMs = null;
+   let gameStatRecorded = false, onlineRoomStopped = false;
    function onlineRosterData() {
       return players.map(p => ({ id: p.id, name: p.name, avatar: p.avatar || AVATARS[0], customAvatar: p.customAvatar || '', score: p.score || 0, team: p.team || 0 }));
    }
@@ -2098,15 +2176,74 @@
       }
       $('scores').innerHTML = players.map(p => `<span>${avatarMarkup(p.avatar, p.customAvatar)} ${escapeHtml(p.name)} : <b>${p.score || 0}</b></span>`).join('');
    }
+   function showRoomStopped(message) {
+      onlineRoomStopped = true; onlineGame = false;
+      show('game');
+      if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
+      $('question').textContent = 'Salon terminé';
+      $('answers').innerHTML = '';
+      $('feedback').className = 'feedback bad';
+      $('feedback').textContent = message || 'La partie est arrêtée : il ne reste pas assez de joueurs.';
+      $('next').style.display = 'block'; $('next').textContent = 'Retour au menu';
+      $('next').onclick = () => {
+         try { peer?.destroy(); } catch (_) {}
+         peer = null; connections = []; players = []; onlineHost = false; roomRole = 'local';
+         show('home');
+      };
+   }
+   function handleRoomMemberLeft(peerId) {
+      if (!onlineHost) return;
+      const departed = players.find(player => player.id === peerId);
+      if (!departed) return;
+      players = players.filter(player => player.id !== peerId);
+      delete peerClockOffsets[peerId];
+      if (onlineGame && !Object.prototype.hasOwnProperty.call(onlineAnswers, peerId)) {
+         onlineAnswers[peerId] = -1;
+         onlineAnswerTimes[peerId] = 0;
+         onlineAnswerAbsTimes[peerId] = Date.now();
+         onlineAnswerOrder.push(peerId);
+      }
+      updateOnlineRosterUI(`${departed.name} a quitté le salon`);
+      if (onlineGame && $('turnLabel')) $('turnLabel').textContent = `${departed.name} a quitté le salon · La partie continue avec les joueurs présents.`;
+      broadcastOnline({ type: 'roster', players: onlineRosterData(), departed: { id: peerId, name: departed.name } });
+      const db = window.DQSupabase?.client;
+      if (db && supabaseRoomId) db.from('room_members').update({ member_status: 'left', left_at: new Date().toISOString() })
+         .eq('room_id', supabaseRoomId).eq('peer_id', peerId).then(() => {});
+      if (onlineGame && players.length < 2) {
+         broadcastOnline({ type: 'roomStopped', reason: 'Un joueur a quitté le salon. Il ne reste pas assez de participants pour continuer.' });
+         if (db && supabaseRoomId) db.from('game_rooms').update({ status: 'cancelled', finished_at: new Date().toISOString() }).eq('id', supabaseRoomId).then(() => {});
+         showRoomStopped('Un joueur a quitté le salon. Il ne reste pas assez de participants pour continuer.');
+         return;
+      }
+      if (onlineGame) {
+         broadcastAnswerProgress();
+         maybeFinishOnlineQuestion();
+      }
+      window.DQFriends?.renderRoomPicker?.();
+   }
    function broadcastOnline(message) {
       connections.forEach(c => { if (c && c.open) { try { c.send(message) } catch (e) { } } });
    }
    function updateOnlineRosterUI(prefix = 'Salon prêt') {
       $('onlineRoster').style.display = 'block';
       $('onlineRoster').innerHTML = `${escapeHtml(prefix)} — ${players.length} joueur(s) : ${players.map(p => `${avatarMarkup(p.avatar, p.customAvatar)} ${escapeHtml(p.name)}`).join(' · ')}`;
+      const minPlayers = 2;
+      if ($('hostStart') && onlineHost) {
+         $('hostStart').disabled = players.length < minPlayers;
+         $('hostStart').textContent = players.length < minPlayers
+            ? `En attente des joueurs (${players.length}/${minPlayers})`
+            : 'Démarrer le quizz';
+      }
    }
    function enterOnlineGame() {
-      onlineGame = true; solo = false; round = 1; turn = 0; locked = false;
+      // Une fin de partie remplace le gestionnaire du bouton Suivant par
+      // un retour menu. Il faut impérativement le réarmer pour chaque revanche.
+      onlineGame = true; onlineRoomStopped = false; gameStatRecorded = false; solo = false; round = 1; turn = 0; locked = false;
+      if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
+      onlineQuestionTimer = null;
+      $('next').onclick = () => { if (onlineHost && onlineGame) advanceOnlineQuestion(); };
+      $('next').style.display = 'none';
+      $('roomLobbyPanel') && ($('roomLobbyPanel').hidden = true);
       show('game'); renderOnlineQuestion();
    }
    // ===== Interface et synchronisation PeerJS =====
@@ -2127,34 +2264,41 @@
       answerButtons.forEach(button => { button.disabled = true; button.classList.add('voice-locked'); });
       if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
       onlineAnswerDeadline = 0; onlineVoiceReady = new Set(); onlineQuestionStarted = false;
+      onlineLocalAnswerStartedAt = 0; onlineAnswerTimes = {}; onlineAnswerAbsTimes = {}; onlineLocalTimedOut = false; fastestCorrectAtHostMs = null; onlineStartEpochByPlayer = {};
+      // L'hôte diffuse l'énoncé, mais chaque appareil attend la fin de sa propre
+      // lecture avant d'activer les réponses et de lancer son chronomètre local.
       if (onlineHost) {
-         // Chaque appareil lit la même question. L'hôte attend que tous aient
-         // terminé leur lecture avant d'envoyer le Top commun : le temps de
-         // réponse ne commence donc jamais pendant l'énoncé.
-         onlineVoiceReady = new Set([onlinePlayerId]);
          broadcastOnline({ type: 'questionRead', index: onlineQuestionIndex, text: q.q, voiceId: window.onlineHostVoiceId || '' });
-         const readPromise = window.QuizVoice?.read ? window.QuizVoice.read(q.q, window.onlineHostVoiceId || '') : Promise.resolve();
-         Promise.resolve(readPromise).catch(() => {}).then(() => {
-            onlineVoiceReady.add(onlinePlayerId);
-            maybeStartOnlineQuestion(q.q);
-         });
+         beginLocalAnswerWindow(q.q);
       }
    }
-   async function maybeStartOnlineQuestion(questionText) {
-      if (!onlineHost || !onlineGame || onlineQuestionStarted) return;
-      const connectedIds = players.map(player => player.id).filter(Boolean);
-      if (!connectedIds.every(id => onlineVoiceReady.has(id))) return;
-      onlineQuestionStarted = true;
-      // Le signal est prononcé par l'hôte, puis diffusé. Les invités le jouent
-      // à réception et démarrent leur propre chronomètre à la fin du signal.
-      if (window.QuizVoice?.signal) {
-         try { await window.QuizVoice.signal(questionText); } catch (_) {}
+   async function beginLocalAnswerWindow(questionText) {
+      // Important : le chronomètre démarre après la fin complète de la question
+      // ET après le signal « Top » sur cet appareil, jamais à la réception réseau.
+      if (onlineLocalAnswerStartedAt || !onlineGame) return;
+      const voiceOn = !!window.QuizConfig.voiceEnabled;
+      if (voiceOn && window.QuizVoice?.read) {
+         try { await window.QuizVoice.read(questionText, window.onlineHostVoiceId || ''); }
+         catch (_) { /* Une panne audio ne doit pas bloquer la partie. */ }
+      } else {
+         // Sans lecture vocale, laisser à chacun un délai de lecture identique.
+         await new Promise(resolve => setTimeout(resolve, Math.max(2500, Number(window.QuizConfig.readingDelaySeconds || 5) * 1000)));
+      }
+      if (window.QuizConfig.topSignalEnabled && window.QuizVoice?.signal) {
+         try { await window.QuizVoice.signal(questionText); }
+         catch (_) { /* Le Top visuel reste disponible même sans audio. */ }
+      }
+      onlineLocalAnswerStartedAt = performance.now();
+      const localStartEpoch = Date.now();
+      if (onlineHost) {
+         onlineStartEpochByPlayer[onlinePlayerId] = localStartEpoch;
+      } else {
+         const hostStartEpoch = localStartEpoch + hostClockOffsetMs;
+         const c = connections[0];
+         if (c && c.open) c.send({ type: 'answerWindowStarted', index: onlineQuestionIndex, clientStartAt: localStartEpoch, hostStartAt: hostStartEpoch });
       }
       const duration = Math.max(0, Number(window.QuizConfig.answerTimeSeconds) || 0);
-      // Petite marge réseau côté serveur ; le chrono visible reste strictement
-      // celui défini par la configuration et démarre après le Top local.
-      onlineAnswerDeadline = Date.now() + duration * 1000 + 1500;
-      broadcastOnline({ type: 'questionStart', index: onlineQuestionIndex, durationMs: duration * 1000 });
+      onlineAnswerDeadline = duration > 0 ? Date.now() + duration * 1000 : 0;
       unlockOnlineAnswers(duration * 1000);
    }
    function unlockOnlineAnswers(timerDurationMs = null) {
@@ -2170,38 +2314,80 @@
          if (!locked) submitOnlineAnswer(-1);
       }, remaining);
    }
+   function setFirstCorrectCutoff(playerId, elapsedMs) {
+      if (!onlineHost || advanceRule !== 'firstCorrect' || fastestCorrectAtHostMs !== null) return;
+      const startAt = onlineStartEpochByPlayer[playerId];
+      if (!Number.isFinite(startAt)) return;
+      fastestCorrectAtHostMs = startAt + Math.max(0, Number(elapsedMs) || 0);
+      broadcastOnline({ type: 'answerCutoff', index: onlineQuestionIndex, cutoffHostMs: fastestCorrectAtHostMs });
+      const remaining = Math.max(0, fastestCorrectAtHostMs - Date.now());
+      if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
+      onlineQuestionTimer = setTimeout(() => {
+         players.forEach(player => {
+            if (!Object.prototype.hasOwnProperty.call(onlineAnswers, player.id)) {
+               onlineAnswers[player.id] = -1;
+               onlineAnswerTimes[player.id] = Math.max(0, fastestCorrectAtHostMs - (onlineStartEpochByPlayer[player.id] || fastestCorrectAtHostMs));
+               onlineAnswerAbsTimes[player.id] = fastestCorrectAtHostMs;
+               onlineAnswerOrder.push(player.id);
+            }
+         });
+         maybeFinishOnlineQuestion();
+      }, remaining + 120);
+   }
+   function broadcastAnswerProgress() {
+      if (!onlineHost) return;
+      const answered = players.filter(player => Object.prototype.hasOwnProperty.call(onlineAnswers, player.id))
+         .map(player => ({ id: player.id, name: player.name, elapsedMs: onlineAnswerTimes[player.id] ?? null, choice: onlineAnswers[player.id] }));
+      broadcastOnline({ type: 'answerProgress', index: onlineQuestionIndex, answered, total: players.length });
+   }
    function submitOnlineAnswer(i) {
       if (locked || !onlineGame) return;
       locked = true;
+      if (i < 0) onlineLocalTimedOut = true;
       if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
       $('answers').querySelectorAll('button').forEach(b => b.disabled = true);
+      const elapsedMs = onlineLocalAnswerStartedAt ? Math.max(0, Math.round(performance.now() - onlineLocalAnswerStartedAt)) : 0;
       if (onlineHost) {
-         onlineAnswers[onlinePlayerId] = i;
+         onlineAnswers[onlinePlayerId] = i; onlineAnswerTimes[onlinePlayerId] = elapsedMs;
+         onlineAnswerAbsTimes[onlinePlayerId] = (onlineStartEpochByPlayer[onlinePlayerId] || Date.now()) + elapsedMs;
          onlineAnswerOrder.push(onlinePlayerId);
+         if (i >= 0 && i === onlineDeck[onlineQuestionIndex]?.a) setFirstCorrectCutoff(onlinePlayerId, elapsedMs);
+         broadcastAnswerProgress();
          maybeFinishOnlineQuestion();
       } else {
          const c = connections[0];
-         if (c && c.open) c.send({ type: 'answer', index: onlineQuestionIndex, choice: i });
-         $('feedback').className = 'feedback'; $('feedback').textContent = 'Réponse envoyée. En attente des autres joueurs…';
+         if (c && c.open) c.send({ type: 'answer', index: onlineQuestionIndex, choice: i, elapsedMs });
+         $('feedback').className = 'feedback';
+         $('feedback').textContent = i < 0 ? 'Temps écoulé : tu ne peux plus répondre. Tu verras les joueurs ayant répondu et leurs chronos.' : 'Réponse envoyée. En attente des autres joueurs…';
       }
    }
    function maybeFinishOnlineQuestion() {
       if (!onlineHost) return;
       const q = onlineDeck[onlineQuestionIndex];
-      const firstCorrect = onlineAnswerOrder.some(id => onlineAnswers[id] === q.a);
       const everyoneAnswered = players.every(p => Object.prototype.hasOwnProperty.call(onlineAnswers, p.id));
-      if (advanceRule === 'firstCorrect' && !firstCorrect && !everyoneAnswered) return;
-      if (advanceRule === 'allAnswered' && !everyoneAnswered) return;
+      // On collecte toutes les réponses (ou expirations) avant de classer :
+      // l'ordre d'arrivée réseau ne doit jamais décider du joueur le plus rapide.
+      if (!everyoneAnswered) return;
+      onlineAnswerOrder.sort((a, b) => (onlineAnswerAbsTimes[a] ?? Number.MAX_SAFE_INTEGER) - (onlineAnswerAbsTimes[b] ?? Number.MAX_SAFE_INTEGER));
       finishOnlineQuestion(q);
    }
    function finishOnlineQuestion(q) {
       const correctPlayers = onlineAnswerOrder.filter(id => onlineAnswers[id] === q.a).map(id => players.find(player => player.id === id)).filter(Boolean);
+      const basePoints = Math.max(1, Number(window.QuizConfig?.pointsPerCorrectAnswer) || 100);
+      const fastestCorrectId = correctPlayers[0]?.id || null;
       if (onlineTeamMode) {
          if (teamScoringRule === 'firstCorrect') {
             if (correctPlayers.length) onlineTeamScores[correctPlayers[0].team]++;
          } else correctPlayers.forEach(player => onlineTeamScores[player.team]++);
-      } else correctPlayers.forEach(player => { player.score = (player.score || 0) + 100 });
-      const result = { type: 'questionResult', index: onlineQuestionIndex, answers: onlineAnswers, answerOrder: onlineAnswerOrder, correct: q.a, players: onlineRosterData(), teamScores: onlineTeamScores, teamNames: onlineTeamNames, teamMode: onlineTeamMode, teamScoringRule, ex: q.ex || '' };
+         if (advanceRule === 'fastestBonus' && fastestCorrectId) {
+            const fastestTeam = correctPlayers[0].team;
+            onlineTeamScores[fastestTeam] = Number(onlineTeamScores[fastestTeam] || 0) + 0.5;
+         }
+      } else correctPlayers.forEach(player => {
+         const bonus = advanceRule === 'fastestBonus' && player.id === fastestCorrectId ? 1.5 : 1;
+         player.score = (player.score || 0) + Math.round(basePoints * bonus);
+      });
+      const result = { type: 'questionResult', index: onlineQuestionIndex, answers: onlineAnswers, answerTimes: onlineAnswerTimes, answerAbsTimes: onlineAnswerAbsTimes, answerOrder: onlineAnswerOrder, correct: q.a, players: onlineRosterData(), teamScores: onlineTeamScores, teamNames: onlineTeamNames, teamMode: onlineTeamMode, teamScoringRule, advanceRule, basePoints, fastestCorrectId, ex: q.ex || '' };
       broadcastOnline(result); showOnlineResult(result);
    }
    function showOnlineResult(m) {
@@ -2213,6 +2399,7 @@
       onlineTeamNames = m.teamNames || onlineTeamNames;
       const myChoice = m.answers?.[onlinePlayerId];
       const correct = myChoice === m.correct;
+      if (!m._statsRecorded) { m._statsRecorded = true; saveQuestionStat(activeGameMode === 'challenge' ? 'challenge' : 'multi', selectedTopic, correct, Number(m.answerTimes?.[onlinePlayerId]) || 0); }
       $('answers').querySelectorAll('button').forEach((b, i) => {
          b.disabled = true;
          if (i === m.correct) b.style.border = '2px solid #159b68';
@@ -2220,12 +2407,39 @@
       });
       renderOnlineScores();
       $('feedback').className = 'feedback ' + (correct ? 'good' : 'bad');
+      // answerOrder est trié par durée mesurée localement après le Top,
+      // et non par ordre d'arrivée des paquets réseau.
       const rightAnswers = (m.answerOrder || Object.keys(m.answers || {})).filter(id => m.answers?.[id] === m.correct);
+      const fastestId = rightAnswers[0];
+      const fastestPlayer = players.find(player => player.id === fastestId);
+      const fastestMs = fastestId ? Number(m.answerTimes?.[fastestId]) : NaN;
+      const fastestLabel = fastestPlayer && Number.isFinite(fastestMs)
+         ? `<div class="ex">⚡ Plus rapide : ${escapeHtml(fastestPlayer.name)} (${(fastestMs / 1000).toFixed(2).replace('.', ',')} s)${m.advanceRule === 'fastestBonus' && !m.teamMode ? ` · +${Math.round((Number(m.basePoints) || 100) * 0.5)} points de bonus` : ''}</div>` : '';
+      const timingSummary = players.map(player => {
+         const id = player.id, ms = Number(m.answerTimes?.[id]), choice = m.answers?.[id];
+         const label = escapeHtml(player.name);
+         const timing = choice === undefined || choice < 0 ? 'temps écoulé / sans réponse' : `${(ms / 1000).toFixed(2).replace('.', ',')} s`;
+         const answerLabel = Number.isInteger(choice) && choice >= 0 && choice !== m.correct
+            ? ` · Réponse : ${escapeHtml(q.opts[choice] || '—')}` : '';
+         return `<div class="small">${label} : ${timing}${answerLabel}</div>`;
+      }).join('');
       const awardedTeams = m.teamScoringRule === 'firstCorrect' ? rightAnswers.slice(0, 1) : rightAnswers;
       const teamPoints = awardedTeams.reduce((totals, id) => { const player = players.find(item => item.id === id); if (player) totals[player.team] = (totals[player.team] || 0) + 1; return totals; }, {});
       const teamSummary = Object.entries(teamPoints).map(([team, points]) => `${escapeHtml(onlineTeamNames[Number(team)])} +${points}`).join(' · ');
-      const answerStatus = m.teamMode ? (teamSummary || 'Aucun point d’équipe') : (myChoice === undefined ? 'Tu n’as pas répondu.' : correct ? `Bonne réponse ! +${window.QuizConfig.pointsPerCorrectAnswer} points` : 'Raté !');
-      $('feedback').innerHTML = `${answerStatus} Bonne réponse : ${q.opts[m.correct]}` + ((m.ex || q.ex) ? `<div class="ex">💡 ${m.ex || q.ex}</div>` : '');
+      const baseAward = Math.max(1, Number(m.basePoints) || Number(window.QuizConfig?.pointsPerCorrectAnswer) || 100);
+      const isFastestCorrect = correct && onlinePlayerId === fastestId;
+      const answerStatus = m.teamMode
+         ? `${teamSummary || 'Aucun point d’équipe'}${correct && fastestPlayer && !isFastestCorrect ? ` · Bonne réponse, mais ${escapeHtml(fastestPlayer.name)} a été plus rapide.` : ''}`
+         : (myChoice === undefined || myChoice < 0
+            ? 'Temps écoulé : tu n’as pas pu répondre.'
+            : !correct
+               ? 'Raté !'
+               : isFastestCorrect && m.advanceRule === 'fastestBonus'
+                  ? `Bonne réponse ! Tu es le plus rapide : +${Math.round(baseAward * 1.5)} points.`
+                  : m.advanceRule === 'fastestBonus' && fastestPlayer
+                     ? `Bonne réponse, mais ${escapeHtml(fastestPlayer.name)} a été plus rapide : +${baseAward} points.`
+                     : `Bonne réponse ! +${baseAward} points.`);
+      $('feedback').innerHTML = `${answerStatus} Bonne réponse : ${q.opts[m.correct]}` + fastestLabel + (timingSummary ? `<div class="timing-summary"><strong>Chronos des joueurs</strong>${timingSummary}</div>` : '') + ((m.ex || q.ex) ? `<div class="ex">💡 ${m.ex || q.ex}</div>` : '');
       if (onlineHost) { $('next').style.display = 'block'; $('next').textContent = onlineQuestionIndex === onlineDeck.length - 1 ? 'Voir les résultats' : 'Question suivante'; }
       else { $('next').style.display = 'none'; $('turnLabel').textContent = 'En attente de la question suivante…' }
    }
@@ -2263,8 +2477,25 @@
       }
    }
 
+   function startOnlineRematch() {
+      if (!onlineHost || !peer || !connections.some(c => c && c.open)) return;
+      if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
+      onlineQuestionTimer = null;
+      players.forEach(player => { player.score = 0; });
+      onlineTeamScores = [0, 0];
+      onlineAnswers = {}; onlineAnswerTimes = {}; onlineAnswerOrder = [];
+      onlineVoiceReady = new Set(); onlineQuestionStarted = false;
+      onlineLocalAnswerStartedAt = 0; locked = false;
+      onlineDeck = buildDeck(Number($('questionCount').value) || Number(window.QuizConfig.onlineQuestions) || 15, selectedTopic);
+      onlineQuestionIndex = 0;
+      const msg = { type: 'gameStart', deck: onlineDeck, players: onlineRosterData(), advanceRule, teamScoringRule, teamMode: onlineTeamMode, teamScores: onlineTeamScores, teamNames: onlineTeamNames, voiceId: window.QuizVoice ? window.QuizVoice.voiceId() : '' };
+      broadcastOnline(msg);
+      enterOnlineGame();
+   }
    function finishOnlineGame() {
       onlineGame = false;
+      if (supabaseRoomId && window.DQSupabase?.client) window.DQSupabase.client.from('game_rooms').update({ status: 'finished', finished_at: new Date().toISOString() }).eq('id', supabaseRoomId).then(() => {});
+      if (!gameStatRecorded) { gameStatRecorded = true; saveGameStat(activeGameMode === 'challenge' ? 'challenge' : 'multi'); }
       $('roundLabel').textContent = 'Partie terminée';
       $('turnLabel').textContent = 'Classement final';
       $('question').textContent = 'Bravo à tous !';
@@ -2277,13 +2508,37 @@
          $('feedback').innerHTML = podiumHTML(players, 'points');
       }
       launchWinnerConfetti();
+      const rematch = onlineHost
+         ? '<div class="rematch-actions"><button class="btn full" id="offerRematch">🔁 Proposer une revanche</button><p class="small" id="rematchStatus">Invite les autres joueurs à rejouer.</p></div>'
+         : '<div class="rematch-actions"><p>Une revanche ?</p><button class="btn full" id="acceptRematch">Accepter</button><button class="btn soft full" id="declineRematch">Refuser</button><p class="small" id="rematchStatus"></p></div>';
+      $('feedback').insertAdjacentHTML('beforeend', rematch);
       $('next').style.display = 'block'; $('next').textContent = 'Retour au menu';
       if (onlineHost) broadcastOnline({ type: 'gameFinished', players: onlineRosterData(), teamMode: onlineTeamMode, teamScores: onlineTeamScores, teamNames: onlineTeamNames });
       $('next').onclick = () => { if (peer) { try { peer.destroy() } catch (e) { } } peer = null; connections = []; onlineHost = false; onlineGame = false; show('home') };
+      $('offerRematch')?.addEventListener('click', () => { broadcastOnline({ type: 'rematchOffer' }); $('rematchStatus').textContent = 'Proposition envoyée aux joueurs.'; });
+      $('acceptRematch')?.addEventListener('click', () => { connections[0]?.send({ type: 'rematchVote', accepted: true }); $('rematchStatus').textContent = 'Revanche acceptée. En attente de l’hôte…'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; });
+      $('declineRematch')?.addEventListener('click', () => { connections[0]?.send({ type: 'rematchVote', accepted: false }); $('rematchStatus').textContent = 'Tu as décliné la revanche.'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; });
+      $('feedback').querySelectorAll('#offerRematch,#acceptRematch,#declineRematch').forEach(btn => btn.addEventListener('click', () => {}));
    }
    // ===== Protocole réseau : messages hôte / invités =====
    function handleOnlineData(c, m) {
       if (!m || typeof m !== 'object') return;
+      if (m.type === 'clockPing' && !onlineHost) {
+         c.send({ type: 'clockPong', hostSentAt: Number(m.hostSentAt) || 0, clientAt: Date.now() });
+         return;
+      }
+      if (m.type === 'clockOffset' && !onlineHost) {
+         hostClockOffsetMs = Number(m.offsetMs) || 0;
+         return;
+      }
+      if (m.type === 'clockPong' && onlineHost) {
+         const hostSentAt = Number(m.hostSentAt) || Date.now();
+         const clientAt = Number(m.clientAt) || Date.now();
+         const rtt = Math.max(0, Date.now() - hostSentAt);
+         peerClockOffsets[c.peer] = hostSentAt + rtt / 2 - clientAt;
+         c.send({ type: 'clockOffset', offsetMs: peerClockOffsets[c.peer] });
+         return;
+      }
       if (m.type === 'join' && onlineHost && !onlineGame) {
          const maxPlayers = activeGameMode === 'challenge' ? 2 : 8;
          if (players.length >= maxPlayers) { c.send({ type: 'rejected', reason: `Ce salon est complet (${maxPlayers} joueurs maximum).` }); return }
@@ -2294,9 +2549,17 @@
          }
          const roster = onlineRosterData();
          c.send({ type: 'joined', players: roster, hostId: onlinePlayerId });
+         c.send({ type: 'clockPing', hostSentAt: Date.now() });
          broadcastOnline({ type: 'roster', players: roster });
          updateOnlineRosterUI();
          $('netStatus').textContent = 'Un joueur a rejoint le salon.';
+         window.DQFriends?.renderRoomLobby?.(supabaseRoomId, players);
+         return;
+      }
+      if (m.type === 'answerWindowStarted' && onlineHost && onlineGame && m.index === onlineQuestionIndex) {
+         if (players.some(player => player.id === c.peer)) {
+            onlineStartEpochByPlayer[c.peer] = Number(m.clientStartAt) + (peerClockOffsets[c.peer] || 0);
+         }
          return;
       }
       if (m.type === 'voiceReady' && onlineHost && onlineGame && m.index === onlineQuestionIndex) {
@@ -2307,10 +2570,36 @@
          return;
       }
       if (m.type === 'answer' && onlineHost && onlineGame && m.index === onlineQuestionIndex) {
-         if (onlineAnswerDeadline && Date.now() > onlineAnswerDeadline) return;
          if (players.some(p => p.id === c.peer) && !Object.prototype.hasOwnProperty.call(onlineAnswers, c.peer)) {
-            onlineAnswers[c.peer] = Number(m.choice); onlineAnswerOrder.push(c.peer); maybeFinishOnlineQuestion();
+            const elapsed = Math.max(0, Number(m.elapsedMs) || 0);
+            const absoluteAt = (onlineStartEpochByPlayer[c.peer] || Date.now()) + elapsed;
+            const lateForFirstCorrect = advanceRule === 'firstCorrect' && fastestCorrectAtHostMs !== null && absoluteAt > fastestCorrectAtHostMs + 40;
+            onlineAnswers[c.peer] = lateForFirstCorrect ? -1 : Number(m.choice);
+            onlineAnswerTimes[c.peer] = elapsed;
+            onlineAnswerAbsTimes[c.peer] = absoluteAt;
+            onlineAnswerOrder.push(c.peer);
+            if (!lateForFirstCorrect && Number(m.choice) === onlineDeck[onlineQuestionIndex]?.a) setFirstCorrectCutoff(c.peer, elapsed);
+            broadcastAnswerProgress();
+            maybeFinishOnlineQuestion();
          }
+         return;
+      }
+      if (m.type === 'rematchOffer' && !onlineHost) {
+         // Le bloc est déjà présent sur l'écran de fin : on le réutilise,
+         // sans ajouter une seconde paire de boutons.
+         if (!$('acceptRematch') || !$('declineRematch')) {
+            $('feedback').insertAdjacentHTML('beforeend', '<div class="rematch-actions"><p>L’hôte propose une revanche !</p><button class="btn full" id="acceptRematch">Accepter</button><button class="btn soft full" id="declineRematch">Refuser</button><p class="small" id="rematchStatus"></p></div>');
+         }
+         $('acceptRematch').onclick = () => { c.send({ type: 'rematchVote', accepted: true }); $('rematchStatus').textContent = 'Revanche acceptée.'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; };
+         $('declineRematch').onclick = () => { c.send({ type: 'rematchVote', accepted: false }); $('rematchStatus').textContent = 'Revanche refusée.'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; };
+         return;
+      }
+      if (m.type === 'rematchVote' && onlineHost) {
+         if (m.accepted) {
+            $('rematchStatus') && ($('rematchStatus').textContent = 'Revanche acceptée !');
+            if (!$('startRematch')) $('feedback').insertAdjacentHTML('beforeend', '<button class="btn full" id="startRematch">Démarrer la revanche</button>');
+            $('startRematch').onclick = startOnlineRematch;
+         } else if ($('rematchStatus')) $('rematchStatus').textContent = 'Un joueur a refusé.';
          return;
       }
       if (m.type === 'rejected') {
@@ -2321,13 +2610,33 @@
          roomRole = 'guest'; onlineGame = false; onlinePlayerId = peer.id;
          players = (m.players || []).map(p => ({ ...p }));
          $('netStatus').textContent = 'Tu as bien rejoint le salon.';
+         $('roomLobbyPanel') && ($('roomLobbyPanel').hidden = false);
+         $('roomLobbyNotice') && ($('roomLobbyNotice').textContent = 'Tu as rejoint le salon. L’hôte peut démarrer la partie.');
+         $('startLocal').style.display = 'none'; $('createOnline').style.display = 'none'; $('joinRoomWrap').style.display = 'none';
+         window.DQFriends?.renderRoomLobby?.(supabaseRoomId, players);
+         if (supabaseRoomId && window.DQSupabase?.client) {
+            window.DQSupabase.client.auth.getUser().then(({data}) => {
+               if (data?.user) window.DQSupabase.client.rpc('set_room_peer_id', {
+               p_room_id: supabaseRoomId, p_peer_id: peer?.id || onlinePlayerId
+            }).then(() => {});
+            });
+         }
          $('joinRoomWrap').style.display = 'none'; $('createOnline').style.display = 'none'; $('startLocal').style.display = 'none';
          updateOnlineRosterUI('En attente du lancement par l’hôte');
          return;
       }
       if (m.type === 'roster' && !onlineHost) {
          players = (m.players || []).map(p => ({ ...p }));
-         updateOnlineRosterUI('En attente du lancement par l’hôte'); return;
+         if (m.departed?.name) {
+            $('netStatus').textContent = `${m.departed.name} a quitté le salon.`;
+            if (onlineGame && $('turnLabel')) $('turnLabel').textContent = `${m.departed.name} a quitté le salon · La partie continue.`;
+         }
+         updateOnlineRosterUI('En attente du lancement par l’hôte');
+         window.DQFriends?.renderRoomLobby?.(supabaseRoomId, players); return;
+      }
+      if (m.type === 'roomStopped' && !onlineHost) {
+         showRoomStopped(m.reason || 'L’hôte a arrêté le salon.');
+         return;
       }
       if (m.type === 'gameStart' && !onlineHost) {
          players = (m.players || []).map(p => ({ ...p }));
@@ -2337,20 +2646,29 @@
          $('netStatus').textContent = 'La partie commence !'; enterOnlineGame(); return;
       }
       if (m.type === 'questionRead' && !onlineHost && m.index === onlineQuestionIndex) {
-         const read = window.QuizVoice?.read ? window.QuizVoice.read(String(m.text || ''), String(m.voiceId || '')) : Promise.resolve();
-         Promise.resolve(read).catch(() => {}).then(() => {
-            const hostConnection = connections[0];
-            if (hostConnection?.open) hostConnection.send({ type: 'voiceReady', index: onlineQuestionIndex });
-         });
+         // Chaque invité active ses réponses uniquement après avoir entendu
+         // l'intégralité de la question puis le Top sur son propre appareil.
+         beginLocalAnswerWindow(String(m.text || ''));
          return;
       }
-      if (m.type === 'questionStart' && !onlineHost && m.index === onlineQuestionIndex) {
-         // Le signal est joué localement ; le chrono démarre à la fin du Top.
-         const signal = window.QuizVoice?.signal ? window.QuizVoice.signal(onlineDeck[onlineQuestionIndex]?.q || '') : Promise.resolve();
-         Promise.resolve(signal).catch(() => {}).then(() => {
-            onlineAnswerDeadline = Date.now() + Math.max(0, Number(m.durationMs) || 0);
-            unlockOnlineAnswers(Math.max(0, Number(m.durationMs) || 0));
+      if (m.type === 'answerCutoff' && !onlineHost && m.index === onlineQuestionIndex) {
+         const localCutoff = Number(m.cutoffHostMs) - hostClockOffsetMs;
+         const remaining = Math.max(0, localCutoff - Date.now());
+         if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
+         onlineQuestionTimer = setTimeout(() => { if (!locked) submitOnlineAnswer(-1); }, remaining);
+         return;
+      }
+      if (m.type === 'answerProgress' && !onlineHost && m.index === onlineQuestionIndex) {
+         const lines = (m.answered || []).map(item => {
+            const seconds = Number.isFinite(Number(item.elapsedMs)) ? ` · ${(Number(item.elapsedMs) / 1000).toFixed(2).replace('.', ',')} s` : '';
+            const picked = Number.isInteger(item.choice) && item.choice >= 0 ? ` · Réponse : ${escapeHtml(onlineDeck[onlineQuestionIndex]?.opts?.[item.choice] || '')}` : '';
+            return `${escapeHtml(item.name)}${seconds}${picked}`;
          });
+         if (lines.length) {
+            const timeoutText = onlineLocalTimedOut ? 'Temps écoulé. ' : '';
+            $('feedback').className = 'feedback';
+            $('feedback').innerHTML = `${timeoutText}Joueurs ayant répondu (${lines.length}/${m.total}) :<br>${lines.join('<br>')}`;
+         }
          return;
       }
       if (m.type === 'questionResult' && !onlineHost && m.index === onlineQuestionIndex) {
@@ -2364,6 +2682,29 @@
          onlineTeamScores = m.teamScores || onlineTeamScores; onlineTeamNames = m.teamNames || onlineTeamNames; finishOnlineGame(); return;
       }
    }
+   // Pont entre les invitations Supabase et le transport PeerJS déjà utilisé par le jeu.
+   window.DQOnline = {
+      currentMode: () => activeGameMode,
+      currentRoster: () => onlineRosterData(),
+      roomInfo: () => peer && onlineHost && supabaseRoomId ? ({ peerId: peer.id, roomCode: roomId.toUpperCase(), supabaseRoomId, gameMode: activeGameMode, topicId: selectedTopic }) : null,
+      kickRoomPlayer: peerId => {
+         const connection = connections.find(item => item.peer === peerId);
+         if (connection) { try { connection.close(); } catch (_) {} }
+      },
+      acceptInvite: async invitation => {
+         activeGameMode = invitation.game_mode || 'multiplayer';
+         supabaseRoomId = invitation.room_id || null;
+         onlineRoomStopped = false;
+         selectedTopic = invitation.topic_id || selectedTopic;
+         if ($('challengePlayMode') && activeGameMode === 'challenge') $('challengePlayMode').value = 'online';
+         const localProfile = (() => { try { return JSON.parse(localStorage.getItem('player_profile_v1') || '{}'); } catch (_) { return {}; } })();
+         $('onlinePlayerName').value = localProfile.name || $('onlinePlayerName').value || 'Joueur';
+         show('setup'); updateSetupActions(); window.DQFriends?.renderModeInvitations?.(activeGameMode);
+         $('roomLobbyPanel') && ($('roomLobbyPanel').hidden = false);
+         if (!invitation.room_code) throw new Error('Cette invitation ne contient pas de code de salon valide.');
+         connectToRoom(invitation.room_code);
+      }
+   };
    $('createOnline').onclick = () => {
       if (!selectedTopic) { $('netStatus').textContent = 'Choisis une thématique avant de créer le salon.'; return }
       if (!window.Peer) { $('netStatus').textContent = 'Connexion réseau indisponible. Recharge la page avec Internet.'; return }
@@ -2373,35 +2714,51 @@
       onlineTeamMode = $('teamMode').value === 'teams';
       onlineTeamNames = [$('teamA').value.trim() || 'Équipe A', $('teamB').value.trim() || 'Équipe B'];
       onlineTeamScores = [0, 0];
-      players = [{ id: '', name, ...profileAvatarIdentity(), score: 0, team: 0 }]; connections = []; onlineHost = true; onlineGame = false; roomRole = 'host';
+      players = [{ id: '', name, ...profileAvatarIdentity(), score: 0, team: 0 }]; connections = []; supabaseRoomId = null; onlineRoomStopped = false; onlineHost = true; onlineGame = false; roomRole = 'host';
       saveMultiIdentity(name);
       $('netStatus').textContent = 'Création du salon…'; $('createOnline').style.display = 'none'; $('joinRoomWrap').style.display = 'none'; $('startLocal').style.display = 'none';
       $('onlineRoster').style.display = 'block'; $('onlineRoster').textContent = 'Création du salon…';
       peer = new Peer('drolequizz-' + Math.random().toString(36).slice(2, 8), PEER_OPTS);
       peer.on('open', id => {
          onlinePlayerId = id; players[0].id = id; roomId = id.replace('drolequizz-', '');
-         $('netStatus').textContent = 'Salon créé. Partage ce code : ' + roomId.toUpperCase();
+         $('netStatus').textContent = 'Salon créé. Choisis comment inviter tes joueurs.';
          updateOnlineRosterUI(); $('hostStart').style.display = 'block';
+         const sharePanel = $('roomSharePanel');
+         if (sharePanel) {
+            sharePanel.hidden = false;
+            $('shareRoomCode').textContent = roomId.toUpperCase();
+            $('copyRoomCode')?.addEventListener('click', () => navigator.clipboard?.writeText(roomId.toUpperCase()));
+            $('copyOwnFriendCode')?.addEventListener('click', () => {
+               const friendCode = $('myFriendCode')?.textContent || '';
+               if (friendCode && friendCode !== '—' && friendCode !== 'Code en création') navigator.clipboard?.writeText(friendCode);
+               else $('netStatus').textContent = 'Connecte-toi à ton compte pour disposer de ton code ami.';
+            });
+         }
+         // Enregistre le salon pour que les invitations privées puissent le référencer.
+         (async () => {
+            const db = window.DQSupabase?.client;
+            const user = await window.DQSupabase?.user?.();
+            if (!db || !user) { $('netStatus').textContent = 'Salon prêt. Connecte-toi à ton compte pour inviter tes amis directement.'; return; }
+            const { data, error } = await db.from('game_rooms').insert({ room_code: roomId.toUpperCase(), game_mode: activeGameMode, host_id: user.id, topic_id: selectedTopic, status: 'waiting', max_players: activeGameMode === 'challenge' ? 2 : 8 }).select('id').single();
+            if (error) { $('netStatus').textContent = 'Salon prêt, mais invitations entre amis indisponibles : ' + error.message; return; }
+            supabaseRoomId = data.id;
+            window.dispatchEvent(new CustomEvent('dq-room-ready'));
+            window.DQFriends?.renderRoomLobby?.(supabaseRoomId, players);
+         })();
       });
       peer.on('connection', c => {
          c.on('data', m => handleOnlineData(c, m));
+         c.on('open', () => c.send({ type: 'clockPing', hostSentAt: Date.now() }));
          c.on('close', () => {
             connections = connections.filter(x => x !== c);
-            const oldCount = players.length; players = players.filter(p => p.id !== c.peer);
-            if (players.length !== oldCount) {
-               updateOnlineRosterUI('Un joueur a quitté le salon');
-               broadcastOnline({ type: 'roster', players: onlineRosterData() });
-               // Si un participant se déconnecte pendant la lecture vocale,
-               // on ne bloque pas indéfiniment l'attente du Top commun.
-               if (onlineGame) maybeStartOnlineQuestion(onlineDeck[onlineQuestionIndex]?.q || '');
-            }
+            handleRoomMemberLeft(c.peer);
          });
          c.on('error', () => { $('netStatus').textContent = 'Une connexion avec un joueur a échoué.' });
       });
       peer.on('error', err => { $('netStatus').textContent = 'Erreur de salon : ' + (err.type || 'connexion') });
    };
-   $('joinOnline').onclick = () => {
-      const code = $('roomCode').value.trim().toLowerCase(), name = $('onlinePlayerName').value.trim();
+   function connectToRoom(codeOverride) {
+      const code = String(codeOverride || $('roomCode').value).trim().toLowerCase(), name = $('onlinePlayerName').value.trim();
       if (!window.Peer) { $('netStatus').textContent = 'Connexion réseau indisponible. Recharge la page avec Internet.'; return }
       if (!name) { $('netStatus').textContent = 'Choisis ton pseudo avant de rejoindre le salon.'; $('onlinePlayerName').focus(); return }
       if (!code) { $('netStatus').textContent = 'Saisis le code du salon.'; return }
@@ -2415,12 +2772,18 @@
          const c = peer.connect('drolequizz-' + code, { reliable: true }); connections = [c];
          c.on('open', () => { const identity = profileAvatarIdentity(); c.send({ type: 'join', name, ...identity }); saveMultiIdentity(name) });
          c.on('data', m => { handleOnlineData(c, m); if (m.type === 'joined') { acknowledged = true; clearTimeout(timeout) } });
+         c.on('close', () => {
+            if (onlineGame && !onlineRoomStopped) showRoomStopped('La connexion avec le salon a été interrompue. L’hôte a peut-être quitté la partie.');
+            else $('netStatus').textContent = 'La connexion au salon est fermée.';
+         });
          c.on('error', () => { clearTimeout(timeout); $('netStatus').textContent = 'Impossible de rejoindre ce salon. Vérifie le code.' });
       });
       peer.on('error', err => { clearTimeout(timeout); $('netStatus').textContent = 'Connexion impossible : ' + (err.type || 'erreur réseau') });
    };
+   $('joinOnline').onclick = () => connectToRoom();
+
    $('hostStart').onclick = () => {
-      const minPlayers = activeGameMode === 'challenge' ? 2 : 3;
+      const minPlayers = 2;
       if (!onlineHost || players.length < minPlayers) { $('netStatus').textContent = `Il faut au moins ${minPlayers} joueurs dans le salon pour démarrer.`; return }
       advanceRule = $('advanceRule').value; teamScoringRule = $('teamScoreRule').value;
       onlineTeamMode = $('teamMode').value === 'teams';
@@ -2428,7 +2791,17 @@
       onlineDeck = buildDeck(Number($('questionCount').value) || window.QuizConfig.questions, selectedTopic); onlineQuestionIndex = 0;
       players.forEach((player, index) => { player.score = 0; player.team = onlineTeamMode ? index % 2 : 0 });
       const msg = { type: 'gameStart', deck: onlineDeck, players: onlineRosterData(), advanceRule, teamScoringRule, teamMode: onlineTeamMode, teamScores: onlineTeamScores, teamNames: onlineTeamNames, voiceId: window.QuizVoice ? window.QuizVoice.voiceId() : '' };
-      broadcastOnline(msg); $('netStatus').textContent = 'La partie est lancée !'; enterOnlineGame();
+      broadcastOnline(msg); if (supabaseRoomId && window.DQSupabase?.client) window.DQSupabase.client.from('game_rooms').update({ status: 'playing', started_at: new Date().toISOString() }).eq('id', supabaseRoomId).then(() => {}); $('netStatus').textContent = 'La partie est lancée !'; enterOnlineGame();
    };
-   $('quit').onclick = () => { if (peer) peer.destroy(); peer = null; connections = []; players = []; onlineHost = false; onlineGame = false; roomRole = 'local'; show('home') };
+   $('quit').onclick = async () => {
+      const db = window.DQSupabase?.client;
+      if (onlineHost && peer) {
+         broadcastOnline({ type: 'roomStopped', reason: 'L’hôte a quitté le salon. La partie est terminée.' });
+         if (db && supabaseRoomId) await db.from('game_rooms').update({status:'cancelled',finished_at:new Date().toISOString()}).eq('id',supabaseRoomId);
+      } else if (db && supabaseRoomId) {
+         const {data:{user}} = await db.auth.getUser();
+         if (user) await db.from('room_members').update({member_status:'left',left_at:new Date().toISOString()}).eq('room_id',supabaseRoomId).eq('user_id',user.id);
+      }
+      if (peer) peer.destroy(); peer = null; connections = []; players = []; onlineHost = false; onlineGame = false; roomRole = 'local'; supabaseRoomId = null; show('home');
+   };
 })();

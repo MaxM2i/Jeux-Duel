@@ -229,7 +229,15 @@
             const q = $('soloQuestion');
             const priorTip=document.getElementById('soloStrategy');if(priorTip)priorTip.remove();if(exercise.op){const tip=document.createElement('div');tip.id='soloStrategy';tip.className='strategy-tip';tip.textContent=mathStrategy(exercise.a,exercise.b,exercise.op);q.before(tip);}
             if(exercise.type==='pairmatch'){renderSoloPairs(q);return;}
-            if (exercise.type === 'commonSlider') {
+            if(exercise.type==='touchModel'){
+               const filling=exercise.touchMode==='fill';
+               q.innerHTML=`<div class="visual-prompt"><small>${escapeHtml(exercise.prompt)}</small>${touchModelHtml(exercise,filling)}</div>`;
+               if(filling){choice=0;$('soloValidate').disabled=true;bindTouchModel(q,count=>{if(locked)return;choice=count;$('soloValidate').disabled=count===0;});}
+               else{q.insertAdjacentHTML('beforeend',`<div class="choices visual-choices">${exercise.opts.map((n,i)=>`<button class="choice" data-v="${n}">${escapeHtml(exercise.displayOpts[i])}</button>`).join('')}</div>`);q.querySelectorAll('.choice').forEach(b=>b.onclick=()=>selectSolo(Number(b.dataset.v),b));}
+            } else if(exercise.type==='exponent'){
+               q.innerHTML=`<div class="visual-prompt"><small>Les exposants</small><div class="visual-equation">${exercise.prompt}</div></div><div class="choices visual-choices">${exercise.opts.map(n=>`<button class="choice" data-v="${n}">${n}</button>`).join('')}</div>`;
+               q.querySelectorAll('.choice').forEach(b=>b.onclick=()=>selectSolo(Number(b.dataset.v),b));
+            } else if (exercise.type === 'commonSlider') {
                q.innerHTML = `<div class="visual-prompt"><small>Sélectionne le ${exercise.label}</small><div class="visual-equation">${exercise.expression||`${exercise.a} , ${exercise.b}`}</div></div><div class="cursor-scale-wrap"><div class="range-value" id="rangeValue">?</div><input id="soloRange" class="range" type="range" min="${exercise.min}" max="${exercise.max}" step="${exercise.cursorStep||exercise.step}" value="${Math.min(exercise.max, Math.max(exercise.min, exercise.cursorStartValue??exercise.ticks[1]))}"><div class="ticks" id="soloTicks"></div></div>`;
                const range=$('soloRange'),value=$('rangeValue');
                range.addEventListener('input', e => { choice = Number(e.currentTarget.value); $('soloValidate').disabled = false; updateCursor(); });
@@ -270,15 +278,17 @@
                q.innerHTML = `<div class="visual-prompt"><small>Complète l'équation</small><div class="visual-equation">${exercise.target} <em>=</em> <strong>?</strong></div><div class="equation-slots">Choisis une expression qui donne ${exercise.target}</div></div><div class="choices visual-choices">${exercise.opts.map(n => `<button class="choice" data-v="${n}">${n}</button>`).join('')}</div>`;
                q.querySelectorAll('button').forEach(b => b.onclick = () => selectSolo(b.dataset.v, b));
             } else if (exercise.type === 'factorTree') {
-               const missing = 'left';
-               q.innerHTML = `<div class="visual-prompt"><small>Décompose le nombre en facteurs</small><div class="factor-tree-visual"><div class="factor-node">${exercise.total}</div><div class="factor-tree-branch"></div><div class="factor-tree-row"><div class="factor-node missing-cell">?</div><div class="factor-node">${exercise.right}</div></div><div class="factor-tree-branch short"></div><div class="factor-tree-row compact"><div class="factor-node">${exercise.lowerA}</div><div class="factor-node">${exercise.lowerB}</div></div></div></div><div class="choices visual-choices">${exercise.opts.map(n=>`<button class="choice" data-v="${n}">${n}</button>`).join('')}</div>`;
+               const missing=exercise.missingTarget||'left';
+               const leftLabel=missing==='left'?'?':exercise.left,rightLabel=missing==='right'?'?':exercise.right,lowerALabel=missing==='lowerA'?'?':exercise.lowerA,lowerBLabel=missing==='lowerB'?'?':exercise.lowerB;
+               const treeClass=`factor-tree-visual tree-${exercise.treeVariant||'multiplication'} arrow-${exercise.arrowDirection||'down'}`;
+               q.innerHTML = `<div class="visual-prompt"><small>${exercise.treeVariant==='division'?'Complète les divisions de l’arbre':exercise.treeVariant==='combined'?'Complète cet arbre mixte':'Décompose le nombre en facteurs'}</small><div class="${treeClass}"><div class="factor-node">${exercise.total}</div><div class="factor-tree-branch"></div><small class="tree-equation">${exercise.treeParentEquation||''}</small><div class="factor-tree-row"><div class="factor-node ${leftLabel==='?'?'missing-cell':''}">${leftLabel}</div><div class="factor-node ${rightLabel==='?'?'missing-cell':''}">${rightLabel}</div></div><div class="factor-tree-branch short"></div><small class="tree-equation">${exercise.treeLowerEquation||''}</small><div class="factor-tree-row compact"><div class="factor-node ${lowerALabel==='?'?'missing-cell':''}">${lowerALabel}</div><div class="factor-node ${lowerBLabel==='?'?'missing-cell':''}">${lowerBLabel}</div></div><small class="tree-operation-label">${exercise.treeVariant==='division'?'÷':'×'} · flèches ${exercise.arrowDirection==='up'?'vers le haut':'vers le bas'}</small></div></div><div class="choices visual-choices">${exercise.opts.map(n=>`<button class="choice" data-v="${n}">${n}</button>`).join('')}</div>`;
                q.querySelectorAll('button').forEach(b=>b.onclick=()=>selectSolo(Number(b.dataset.v),b));
             } else if (exercise.type === 'ppcmChoice') {
                q.innerHTML = `<div class="visual-prompt"><small>Plus petit commun multiple</small><div class="visual-equation">${exercise.a} et ${exercise.b}</div><p>Quel est leur PPCM ?</p></div><div class="choices visual-choices">${exercise.opts.map(n=>`<button class="choice" data-v="${n}">${n}</button>`).join('')}</div>`;
                q.querySelectorAll('button').forEach(b=>b.onclick=()=>selectSolo(Number(b.dataset.v),b));
             } else if (exercise.type === 'roundingTable') {
-               q.innerHTML = `<div class="visual-prompt"><small>${exercise.prompt}</small><div class="rounding-table"><div><b>Calcul</b><b>Résultat arrondi</b></div>${exercise.rows.map((row,i)=>`<div><span>${row.expression||row.number}</span><span>${i===2?'?':row.rounded}</span></div>`).join('')}</div></div><div class="choices visual-choices">${exercise.opts.map(n=>`<button class="choice" data-v="${n}">${n}</button>`).join('')}</div>`;
-               q.querySelectorAll('button').forEach(b=>b.onclick=()=>selectSolo(Number(b.dataset.v),b));
+               q.innerHTML = `<div class="visual-prompt"><small>${exercise.prompt}</small>${exercise.visual||''}<div class="rounding-table"><div>${(exercise.tableHeaders||['Élément','Valeur']).map(h=>`<b>${h}</b>`).join('')}</div>${exercise.rows.map(row=>`<div>${(row.cells||[row.expression||row.number,row.rounded]).map(cell=>`<span>${cell}</span>`).join('')}</div>`).join('')}</div></div><div class="choices visual-choices">${exercise.opts.map(n=>`<button class="choice" data-v="${n}">${n}</button>`).join('')}</div>`;
+               q.querySelectorAll('button').forEach(b=>b.onclick=()=>selectSolo(b.dataset.v,b));
             } else if (exercise.type === 'baseTenRounding') {
                const blocks=value=>`<span class="base-ten-choice-blocks">${Array.from({length:Math.max(0,Math.min(10,value/100))},()=>'<i class="base-ten-hundred"></i>').join('')}</span>`;
                q.innerHTML=`<div class="visual-prompt"><small>Arrondis à la centaine près</small><div class="round-number">${exercise.number}</div></div><div class="choices visual-choices base-ten-rounding-choices">${exercise.opts.map(value=>`<button class="choice base-ten-choice" data-v="${value}">${blocks(value)}<b>${value}</b></button>`).join('')}</div>`;
@@ -294,12 +304,14 @@
          }
          function soloExerciseExplanation(){
             if(!exercise)return 'Lis la consigne, repère les nombres utiles puis choisis ou saisis ta réponse.';
+            if(exercise.type==='touchModel')return `Le modèle ${exercise.presentationId} représente ${exercise.contentLabel}. ${['number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'].includes(exercise.contentId)?'Chaque élément bleu compte pour une unité du résultat.':'Chaque élément bleu représente une part du tout.'} Compte les éléments bleus pour retrouver la valeur.`;
+            if(exercise.type==='exponent')return exercise.questionKind==='base'?`Cherche quel nombre multiplié par lui-même ${exercise.exponent} fois donne ${exercise.result}.`:exercise.questionKind==='exponent'?`Combien de fois faut-il multiplier ${exercise.base} par lui-même pour obtenir ${exercise.result} ?`:`Une puissance ${exercise.base} puissance ${exercise.exponent} signifie multiplier ${exercise.base} par lui-même ${exercise.exponent} fois.`;
             if(exercise.mode==='coordinates')return `Un point se lit dans l’ordre (x ; y) : x indique la position horizontale, puis y la position verticale. Échelle : chaque carreau représente 1 unité. Les axes commencent à 0 et vont jusqu’à ${exercise.coordinateMax||'la valeur maximale indiquée'} ; lis d’abord x, puis y.`;
             if(exercise.mode==='percentages'||exercise.type==='percent')return `Un pourcentage signifie « sur 100 ». ${exercise.pct}% correspond à ${exercise.pct}/100 : multiplie ${exercise.base} par ${exercise.pct}, puis divise par 100.`;
             if(exercise.mode==='common-multiples'&&!['factorTree','ppcmChoice','factors'].includes(exercise.type))return `Le ${exercise.askPpcm?'PPCM':'PGCD'} compare les multiples ou les diviseurs de ${exercise.a} et ${exercise.b}. ${exercise.askPpcm?'Cherche le plus petit nombre présent dans les deux listes de multiples.':'Cherche le plus grand nombre qui divise les deux nombres sans reste.'}`;
-            if(exercise.type==='factorTree')return `Un arbre de facteurs conserve le même produit à chaque branche : ${exercise.left} × ${exercise.right||exercise.lowerA*exercise.lowerB} doit redonner le nombre parent.`;
+            if(exercise.type==='factorTree')return exercise.treeVariant==='division'?`Lis les flèches de division : ${exercise.treeParentEquation}, puis ${exercise.treeLowerEquation}.`:exercise.treeVariant==='combined'?`L’arbre combine les deux opérations : ${exercise.treeParentEquation}, puis ${exercise.treeLowerEquation}.`:`Un arbre de multiplication conserve le même produit : ${exercise.treeParentEquation}, puis ${exercise.treeLowerEquation}.`;
             if(exercise.type==='ppcmChoice')return `Écris les multiples de ${exercise.a} et de ${exercise.b}. Le PPCM est le premier multiple commun aux deux listes.`;
-            if(exercise.type==='roundingTable')return `Pour chaque ligne, calcule d'abord la différence, puis arrondis-la à la dizaine ou à la centaine demandée. Sur la dernière ligne, ${exercise.rows[2].expression} donne ${exercise.rows[2].difference} avant arrondi.`;
+            if(exercise.type==='roundingTable'){if(exercise.mode==='rounding')return `Pour chaque ligne, calcule d'abord la différence, puis arrondis-la à la dizaine ou à la centaine demandée. Sur la dernière ligne, ${exercise.rows[2].expression} donne ${exercise.rows[2].difference} avant arrondi.`;if(exercise.mode==='fractions')return 'Pour additionner des fractions de même dénominateur, conserve le dénominateur et additionne les numérateurs. Pour une équivalence, multiplie le numérateur et le dénominateur par le même nombre.';if(exercise.mode==='exponents')return 'La base est le nombre répété et l’exposant indique combien de fois il est multiplié par lui-même.';if(exercise.mode==='percentages')return 'Un pourcentage est une proportion sur 100. Pour calculer une part, multiplie la valeur de référence par le pourcentage puis divise par 100.';if(exercise.mode==='coordinates')return 'Lis la coordonnée horizontale x puis la coordonnée verticale y.';return `Lis les données du tableau et applique l’opération indiquée : ${exercise.prompt}`;}
             if(exercise.type==='baseTenRounding')return `Compare ${Math.floor(exercise.number/100)*100} et ${Math.ceil(exercise.number/100)*100}, puis choisis la centaine la plus proche.`;
             if(exercise.type==='baseTen')return `Compte les petits blocs bleus dans chaque proposition. Choisis celle qui en contient exactement ${exercise.ans}.`;
             if(exercise.type==='missingBox')return exercise.hint||'Utilise le calcul inverse pour retrouver la valeur manquante.';
@@ -316,10 +328,12 @@
          function soloExerciseHint(){
             if(!exercise)return 'Commence par repérer ce que la consigne te demande.';
             if(exercise.mode==='coordinates')return `Lis d’abord l’axe horizontal (x), puis l’axe vertical (y). Le point est à ${exercise.x} carreaux vers la droite et ${exercise.y} vers le haut.`;
+            if(exercise.type==='touchModel')return `Compte les éléments bleus. ${['number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'].includes(exercise.contentId)?'Chaque élément vaut une unité du résultat.':'Chaque élément représente une part de la totalité.'}`;
+            if(exercise.type==='exponent')return exercise.questionKind==='base'?`Teste les bases possibles à la puissance ${exercise.exponent} jusqu’à obtenir ${exercise.result}.`:exercise.questionKind==='exponent'?`Multiplie ${exercise.base} par lui-même jusqu’à atteindre ${exercise.result}.`:`Multiplie ${exercise.base} par lui-même ${exercise.exponent} fois.`;
             if(exercise.type==='percent'||exercise.mode==='percentages')return `${exercise.pct}% de ${exercise.base} : commence par calculer 10% (= ${exercise.base/10}), puis adapte ce résultat au pourcentage demandé.`;
             if(exercise.type==='factorTree')return `Commence par multiplier les deux facteurs du bas : ${exercise.lowerA} × ${exercise.lowerB}.`;
             if(exercise.type==='ppcmChoice')return `Commence par écrire les premiers multiples de ${exercise.a} et de ${exercise.b}.`;
-            if(exercise.type==='roundingTable')return `Calcule ${exercise.rows[2].expression}, puis arrondis le résultat à la ${exercise.unit===10?'dizaine':'centaine'} la plus proche.`;
+            if(exercise.type==='roundingTable'){if(exercise.mode==='rounding')return `Calcule ${exercise.rows[2].expression}, puis arrondis le résultat à la ${exercise.unit===10?'dizaine':'centaine'} la plus proche.`;if(exercise.mode==='fractions')return 'Repère le dénominateur commun avant de faire l’opération.';if(exercise.mode==='exponents')return 'Commence par multiplier la base par elle-même.';if(exercise.mode==='percentages')return 'Commence par trouver 10 % ou 1 % de la valeur de référence.';if(exercise.mode==='coordinates')return 'Lis x sur l’axe horizontal et y sur l’axe vertical.';return 'Repère les nombres et l’opération, puis calcule une étape à la fois.';}
             if(exercise.type==='baseTenRounding')return `Regarde les deux derniers chiffres de ${exercise.number} : s'ils sont inférieurs à 50, arrondis vers le bas ; sinon vers le haut.`;
             if(exercise.type==='baseTen')return `Le nombre cible est ${exercise.ans}. Il faut compter les blocs bleus un par un et comparer les deux propositions.`;
             if(exercise.type==='missingBox')return exercise.hint||'Repère l’opération et utilise le calcul inverse pour retrouver la valeur manquante.';
@@ -493,8 +507,11 @@
                if(exercise.type==='model')label=`Complète le modèle ${exercise.displayVals.join(' · ')} · ?`;
                if(exercise.type==='factors')label=`Facteurs de ${exercise.a*exercise.b*exercise.c} : ?`;
                if(exercise.type==='equation')label=`Expression égale à ${exercise.target} : ?`;
+               let visual='';
+               if(exercise.type==='touchModel'){label=`Observe ${exercise.contentLabel} sur le modèle`;resultText=exercise.answerLabel||String(exercise.ans);visual=touchModelHtml(exercise,false);}
+               if(exercise.type==='exponent'){label=exercise.prompt;resultText=String(exercise.ans);}
                if(exercise.mode==='coordinates' && Number.isFinite(exercise.x) && Number.isFinite(exercise.y)){label=`(${exercise.x} ; ${exercise.y})`;resultText=`x = ${exercise.x} · y = ${exercise.y}`;}
-               if(exercise.mode==='percentages'){label=`${exercise.pct} % de ${exercise.base}`;resultText=String(Number(exercise.ans.toFixed(2))); }
+               if(exercise.mode==='percentages'&&exercise.type!=='touchModel'){label=`${exercise.pct} % de ${exercise.base}`;resultText=String(Number(exercise.ans.toFixed(2))); }
                if(!label&&exercise.type==='round')label=`Arrondis ${exercise.number} à la ${exercise.unit===10?'dizaine':exercise.unit===100?'centaine':'millier'} près`;
                if(!label&&exercise.mode==='percentages')label=`${exercise.pct} % de ${exercise.base}`;
                if(!label&&exercise.type==='commonSlider')label=exercise.expression?`Place ${exercise.expression} sur la règle graduée`:`${exercise.label} de ${exercise.a} et ${exercise.b}`;
@@ -504,7 +521,7 @@
                // La clé de correspondance suit la réponse réellement affichée,
                // notamment après formatage des pourcentages et des coordonnées.
                const matchValue=exercise.mode==='coordinates'?`coord-${exercise.x}-${exercise.y}`:resultText;
-               seen.add(key);pairs.push({id:pairs.length,label,result,matchValue,mode:exercise.mode,visual:''});
+               seen.add(key);pairs.push({id:pairs.length,label,result,matchValue,mode:exercise.mode,visual});
             }
             // Repli sûr si un mode produit trop peu d'énoncés distincts.
             while(pairs.length<count){const a=rand(2,12),b=rand(2,12),label=`${a} × ${b} = ?`,result=String(a*b),key=`${label}|${result}`;if(!seen.has(key)){seen.add(key);pairs.push({id:pairs.length,label,result,matchValue:result,mode:'quick',visual:''});}}
@@ -701,6 +718,58 @@
          const FRIENDS_KEY = 'mathrush_friends_v1';
          function getFriends() { try { return JSON.parse(localStorage.getItem(FRIENDS_KEY) || '[]'); } catch (e) { return []; } }
          function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+         // Adaptateur de présentation tactile : le contenu (fraction, pourcentage, décimal)
+         // est transmis séparément du modèle graphique choisi.
+         function touchUnitLabel(ex,kind){
+            const generic=['number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'].includes(ex.contentId);
+            if(generic)return kind==='square-100'?'1 unité par case':kind==='square-bar'?'1 unité par colonne (10 %)':kind==='pie-chart'?'1 part du camembert':'1 unité par case';
+            if(kind==='square-100')return ex.contentId==='decimal-value'?'0,01 par case':ex.categoryId==='fractions'?'1/100 par case':'1 % par case';
+            if(kind==='square-bar')return ex.contentId==='decimal-value'?'0,1 par colonne':ex.categoryId==='fractions'?'1/10 par colonne':'10 % par colonne';
+            if(kind==='pie-chart')return ex.contentId==='decimal-value'?`1/${ex.touchParts||8} par part`:ex.categoryId==='fractions'?`1/${ex.touchParts||8} par part`:`${Math.round(100/(ex.touchParts||8))} % par part`;
+            return '1/9 par case';
+         }
+         function touchModelHtml(ex, editable=false){
+            const kind=ex.presentationId||'square-100',unitSize=kind==='square-100'?100:kind==='square-bar'?10:kind==='pie-chart'?Math.max(2,Math.min(8,Number(ex.touchParts)||8)):9;
+            const target=Math.max(0,Math.round(Number(ex.touchTarget)||0)),units=Math.max(1,Math.ceil(target/unitSize)),total=units*unitSize,filled=editable?0:Math.min(total,target),unitLabel=touchUnitLabel(ex,kind);
+            const title=kind==='square-100'?'Carré 100':kind==='square-bar'?'Carré barré':kind==='pie-chart'?'Camembert':'Carré 9';
+            const rawTemplate=String(ex.contentTemplate||'{contentLabel}');const contentText=rawTemplate.replace(/\{(contentLabel|expression|answerLabel|categoryId)\}/g,(_,key)=>String(ex[key]??''));const content=`<div class="touch-content">${escapeHtml(contentText||ex.contentLabel||ex.expression||'')}</div>`;const design=ex.modelDesign||{};const designStyle=`--touch-fill:${design.fillColor||'#20a9e9'};--touch-empty:${design.emptyColor||'#ffffff'};--touch-border:${design.borderColor||'#cbd5e1'};--touch-border-width:${Number(design.borderWidth??2)}px;--touch-gap:${Number(design.gap??2)}px;--touch-radius:${Number(design.radius??7)}px;--touch-separator-width:${Number(design.separatorWidth??2)};--touch-border-style:${design.borderStyle||'solid'};--touch-border-dash:${design.borderStyle==='dashed'?'4 3':design.borderStyle==='dotted'?'1 3':'none'};--touch-shadow:${design.shadow==='strong'?'0 8px 24px rgba(20,40,70,.22)':design.shadow==='soft'?'0 3px 12px rgba(20,40,70,.12)':'none'};`;const size=Number(design.size||100);
+            const cell=(index,cls='touch-cell')=>editable?`<button type="button" class="${cls} ${index<filled?'on':''}" data-touch-index="${index}" aria-label="Élément ${index+1}"></button>`:`<i class="${cls} ${index<filled?'on':''}"></i>`;
+            let visual='';
+            if(kind==='square-100'){
+               visual=`<div class="touch-units touch-units-100" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-100" style="z-index:${units-u};transform:translate(${u*12}px,${u*12}px)" aria-label="Carré 100 numéro ${u+1}">${Array.from({length:100},(_,i)=>cell(u*100+i)).join('')}</div>`).join('')}</div>`;
+            }else if(kind==='square-bar'){
+               visual=`<div class="touch-units touch-units-bar" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-bar" style="z-index:${units-u};transform:translate(${u*12}px,${u*12}px)" aria-label="Barre de dix numéro ${u+1}">${Array.from({length:10},(_,i)=>cell(u*10+i,'touch-bar-cell')).join('')}</div>`).join('')}</div>`;
+            }else if(kind==='square-9'){
+               visual=`<div class="touch-square-9" data-touch-kind="cells">${Array.from({length:9},(_,i)=>cell(i)).join('')}</div>`;
+            }else{
+               const parts=unitSize,segments=Array.from({length:parts},(_,i)=>`${i<filled?'#3188f5':'#e7edf5'} ${i/parts*100}% ${(i+1)/parts*100}%`).join(',');
+               visual=`<div class="touch-pie-stack" data-touch-kind="pie">${Array.from({length:units},(_,u)=>{const start=u*parts,n=Math.max(0,Math.min(parts,filled-start));const stops=Array.from({length:parts},(_,i)=>`${i<n?'var(--touch-fill,#20a9e9)':'var(--touch-empty,#ffffff)'} ${i/parts*100}% ${(i+1)/parts*100}%`).join(',');const separators=Array.from({length:parts},(_,i)=>`<line x1="50" y1="50" x2="50" y2="3" transform="rotate(${i*360/parts} 50 50)" />`).join('');return `<div class="touch-pie" data-pie-unit="${u}" data-parts="${parts}" style="--touch-parts:${parts};background-image:conic-gradient(${stops})"><svg class="touch-pie-segment-lines" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5"/><g>${separators}</g></svg><span>${u+1}</span></div>`;}).join('')}</div>`;
+            }
+            const countText=editable?`0 / ${total} · ${unitLabel}`:'Combien d’unités sont représentées ?';
+            return `<section class="touch-model" style="${designStyle}--touch-size:${size/100}" data-touch-model="${kind}" data-unit-size="${unitSize}" data-unit-label="${escapeHtml(unitLabel)}" data-touch-layout="${design.layout||'auto'}"><small>${title} · ${editable?'glisse le doigt pour remplir':'modèle déjà rempli'}</small>${ex.contentSlot==='inside'?`<div class="touch-visual-wrap">${visual}${content}</div>`:ex.contentSlot==='hidden'?visual:content+visual}<div class="touch-count" aria-live="polite">${countText}</div></section>`;
+         }
+         function bindTouchModel(host, onCount){
+            const model=host.querySelector('[data-touch-model]');if(!model)return;
+            const kind=model.dataset.touchModel,total=kind==='square-100'?100:kind==='square-bar'?10:kind==='pie-chart'?Math.max(2,Math.min(8,Number(model.querySelector('[data-parts]')?.dataset.parts)||8)):9;
+            const selected=new Set();let drawing=false,drawValue=true;const pies=[...model.querySelectorAll('.touch-pie')];
+            const paint=()=>{
+               model.querySelectorAll('[data-touch-index]').forEach(button=>{const on=selected.has(Number(button.dataset.touchIndex));button.classList.toggle('on',on);button.setAttribute('aria-pressed',String(on));});
+               pies.forEach((pie,u)=>{const parts=Number(pie.dataset.parts)||total,start=u*parts;const stops=Array.from({length:parts},(_,i)=>`${selected.has(start+i)?'var(--touch-fill,#3188f5)':'var(--touch-empty,#e7edf5)'} ${i/parts*100}% ${(i+1)/parts*100}%`);pie.style.backgroundImage=`repeating-conic-gradient(var(--touch-border,#9aa8bb) 0deg 1.5deg,transparent 1.5deg ${360/parts}deg),conic-gradient(${stops.join(',')})`;});
+               const count=model.querySelector('.touch-count');if(count)count.textContent=`${selected.size} / ${model.querySelectorAll('[data-touch-index]').length||total} · ${model.dataset.unitLabel||'unité'}`;
+               onCount(selected.size);
+            };
+            const apply=(index)=>{if(index<0)return;if(drawValue)selected.add(index);else selected.delete(index);paint();};
+            model.addEventListener('pointerdown',event=>{const cell=event.target.closest('[data-touch-index]');if(cell){event.preventDefault();drawing=true;const index=Number(cell.dataset.touchIndex);drawValue=!selected.has(index);apply(index);}});
+            model.addEventListener('pointerover',event=>{if(!drawing)return;const cell=event.target.closest('[data-touch-index]');if(cell)apply(Number(cell.dataset.touchIndex));});
+            window.addEventListener('pointermove',event=>{if(!drawing)return;const hit=document.elementFromPoint(event.clientX,event.clientY);const cell=hit?.closest?.('[data-touch-index]');if(cell&&model.contains(cell)){apply(Number(cell.dataset.touchIndex));return;}const pie=hit?.closest?.('.touch-pie');if(pie&&model.contains(pie)){const r=pie.getBoundingClientRect(),x=event.clientX-r.left-r.width/2,y=event.clientY-r.top-r.height/2;const angle=(Math.atan2(y,x)*180/Math.PI+90+360)%360,parts=Number(pie.dataset.parts)||total;apply(Number(pie.dataset.pieUnit||0)*parts+Math.floor(angle/360*parts));}});
+            const stop=()=>{drawing=false;};window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);
+            pies.forEach(pie=>{
+               const mark=event=>{const r=pie.getBoundingClientRect(),x=event.clientX-r.left-r.width/2,y=event.clientY-r.top-r.height/2;let angle=(Math.atan2(y,x)*180/Math.PI+90+360)%360;const parts=Number(pie.dataset.parts)||total,i=Math.floor(angle/360*parts),index=Number(pie.dataset.pieUnit||0)*parts+i;apply(index);};
+               pie.addEventListener('pointerdown',event=>{event.preventDefault();drawing=true;const r=pie.getBoundingClientRect(),x=event.clientX-r.left-r.width/2,y=event.clientY-r.top-r.height/2;let angle=(Math.atan2(y,x)*180/Math.PI+90+360)%360;const i=Math.floor(angle/360*(Number(pie.dataset.parts)||total));drawValue=!selected.has(Number(pie.dataset.pieUnit||0)*(Number(pie.dataset.parts)||total)+i);mark(event);});
+               pie.addEventListener('pointermove',event=>{if(drawing)mark(event);});
+            });
+         }
+
          function renderFriends() {
             const box = $('friendsList'); if (!box) return; const a = getFriends();
             if (!a.length) { box.textContent = 'Aucun ami enregistré pour le moment.'; return; }
@@ -720,8 +789,10 @@
             alert('Ami enregistré ! Ton adversaire a été averti et peut t’ajouter en retour.');
          }
          function makeDuelChoiceQuestion(type,prompt,answer,distractors,visual=''){
-            const options=shuffle([...new Set([answer,...distractors])]).slice(0,4).map(String);
-            return{choiceBased:true,type,prompt,visual,opts:options,answerIndex:options.indexOf(String(answer)),ans:String(answer)};
+            const correct=String(answer);
+            const uniqueDistractors=[...new Set((distractors||[]).map(String).filter(value=>value!==correct))];
+            const options=shuffle([correct,...uniqueDistractors.slice(0,3)]).map(String);
+            return{choiceBased:true,type,prompt,visual,opts:options,answerIndex:options.indexOf(correct),ans:correct};
          }
          function duelQuestion(gameContext='duel') {
             const modes=MathRushConfig.MODES.filter(mode=>mode.id!=='mixed').map(mode=>mode.id);
@@ -730,14 +801,23 @@
             const answer=String(generated.ans);
             let prompt=generated.prompt||'';
             let visual=generated.visual||'';
-            if(generated.type==='commonSlider')prompt=generated.expression?`Place le résultat de ${generated.expression} sur la règle graduée.`:`Place le résultat de ${generated.a} + ${generated.b} sur la règle graduée.`;
+            if(generated.type==='touchModel'){
+               const filling=generated.touchMode==='fill';
+               prompt=generated.prompt;
+               visual=touchModelHtml(generated,filling);
+               if(filling)return{choiceBased:true,touchModel:generated,touchFill:true,type:generated.mode,prompt,visual,opts:[String(generated.ans)],answerIndex:generated.ans,ans:String(generated.ans)};
+               const options=generated.displayOpts.map(String);
+               return{choiceBased:true,touchModel:generated,touchFill:false,type:generated.mode,prompt,visual,opts:options,answerIndex:generated.opts.indexOf(generated.ans),ans:String(generated.ans)};
+            }
+            if(generated.type==='exponent')prompt=generated.prompt;
+            else if(generated.type==='commonSlider')prompt=generated.expression?`Place le résultat de ${generated.expression} sur la règle graduée.`:`Place le résultat de ${generated.a} + ${generated.b} sur la règle graduée.`;
             else if(generated.type==='round')prompt=`Arrondis ${generated.number} à la ${generated.unit===10?'dizaine':generated.unit===100?'centaine':'millier'} la plus proche.`;
             else if(generated.type==='roundingTable'){
                prompt=generated.prompt;
-               visual=`<div class="rounding-table"><div><b>Calcul</b><b>Résultat arrondi</b></div>${generated.rows.map((row,index)=>`<div><span>${row.expression}</span><span>${index===2?'?':row.rounded}</span></div>`).join('')}</div>`;
+               visual=`${generated.visual||''}<div class="rounding-table"><div>${(generated.tableHeaders||['Élément','Valeur']).map(h=>`<b>${h}</b>`).join('')}</div>${generated.rows.map(row=>`<div>${(row.cells||[row.expression||row.number,row.rounded]).map(cell=>`<span>${cell}</span>`).join('')}</div>`).join('')}</div>`;
             } else if(generated.type==='factorTree'){
-               prompt=`Complète l'arbre de facteurs de ${generated.total}.`;
-               visual=`<div class="factor-tree-visual"><div class="factor-node">${generated.total}</div><div class="factor-tree-branch"></div><div class="factor-tree-row"><div class="factor-node missing-cell">?</div><div class="factor-node">${generated.right}</div></div><div class="factor-tree-branch short"></div><div class="factor-tree-row compact"><div class="factor-node">${generated.lowerA}</div><div class="factor-node">${generated.lowerB}</div></div></div>`;
+               prompt=generated.treeVariant==='division'?`Complète les divisions de l’arbre de ${generated.total}.`:generated.treeVariant==='combined'?`Complète l’arbre qui combine multiplications et divisions de ${generated.total}.`:`Complète l'arbre de facteurs de ${generated.total}.`;
+               visual=`<div class="factor-tree-visual tree-${generated.treeVariant||'multiplication'} arrow-${generated.arrowDirection||'down'}"><div class="factor-node">${generated.total}</div><div class="factor-tree-branch"></div><small class="tree-equation">${generated.treeParentEquation||''}</small><div class="factor-tree-row"><div class="factor-node ${generated.missingTarget==='left'?'missing-cell':''}">${generated.missingTarget==='left'?'?':generated.left}</div><div class="factor-node ${generated.missingTarget==='right'?'missing-cell':''}">${generated.missingTarget==='right'?'?':generated.right}</div></div><div class="factor-tree-branch short"></div><small class="tree-equation">${generated.treeLowerEquation||''}</small><div class="factor-tree-row compact"><div class="factor-node ${generated.missingTarget==='lowerA'?'missing-cell':''}">${generated.missingTarget==='lowerA'?'?':generated.lowerA}</div><div class="factor-node ${generated.missingTarget==='lowerB'?'missing-cell':''}">${generated.missingTarget==='lowerB'?'?':generated.lowerB}</div></div></div>`;
             } else if(generated.type==='ppcmChoice')prompt=`Sélectionne le plus petit commun multiple de ${generated.a} et ${generated.b}.`;
             else if(generated.type==='baseTenRounding'){prompt=`Arrondis ${generated.number} à la centaine près.`;const low=Math.floor(generated.number/100)*100,high=low+100,drawBlocks=value=>`<div class="base-ten-rounding-card"><b>${value}</b><span>${Array.from({length:Math.min(5,value/100)},()=>'<i class="base-ten-hundred"></i>').join('')}</span></div>`;visual=`<div class="base-ten-rounding-preview">${drawBlocks(low)}${drawBlocks(high)}</div>`;}
             else if(generated.type==='baseTen'){
@@ -787,11 +867,12 @@
          function updateDuelScore() { $('myScore').textContent = duelMy; $('opScore').textContent = duelOpp; }
          function renderDuelQuestion(q) {
             duelQ = q; duelQuestionStartedAt=Date.now(); roundEnded = false; answeredThisRound = false; hostWrong = false; guestWrong = false; duelHostAnswered = null; duelGuestAnswered = null; duelFirstCorrectSide = null; $('duelRoundLabel').textContent = `Manche ${round} / 10`; $('duelCountdown').textContent = ''; $('duelFeedback').className = 'feedback'; $('duelFeedback').textContent = '';
-            $('duelQuestion').innerHTML = q.burger
+            $('duelQuestion').innerHTML = q.touchModel ? `<div class="question"><small>${escapeHtml(q.prompt)}</small>${q.visual||''}</div>` : q.burger
                ? `<div class="burger-cat">${escapeHtml(q.cat)}</div><div class="burger-q">${escapeHtml(q.text)}</div>`
                : q.choiceBased ? `<div class="question"><small>${(MathRushConfig.MODES.find(mode=>mode.id===q.type)?.label)||'Exercice'}</small>${escapeHtml(q.prompt)}</div>${q.visual||''}`
                : `<div class="question"><small>Calcule le plus vite possible</small>${q.a} ${q.op} ${q.b} = ?</div>`;
-            $('duelOptions').innerHTML = q.opts.map((n, i) => q.burger ? `<button class="choice" data-i="${i}">${'ABCD'[i]} · ${escapeHtml(n)}</button>` : q.type==='baseTen' ? `<button class="choice count-block-choice" data-i="${i}"><span class="count-blocks" aria-label="${Number(n)} blocs bleus">${Array.from({length:Number(n)},()=>'<i class=\"count-blue-block\"></i>').join('')}</span></button>` : `<button class="choice" data-i="${i}">${escapeHtml(n)}</button>`).join('');
+            if(q.touchModel&&q.touchFill){$('duelOptions').innerHTML=`<button class="choice touch-submit" data-i="${q.answerIndex}" disabled>Valider la représentation</button>`;bindTouchModel($('duelQuestion'),count=>{const button=$('duelOptions').querySelector('button');if(button){button.dataset.i=String(count);button.disabled=count===0;}});}
+            else $('duelOptions').innerHTML = q.opts.map((n, i) => q.burger ? `<button class="choice" data-i="${i}">${'ABCD'[i]} · ${escapeHtml(n)}</button>` : q.touchModel ? `<button class="choice" data-i="${i}">${escapeHtml(q.touchModel.displayOpts[i])}</button>` : q.type==='baseTen' ? `<button class="choice count-block-choice" data-i="${i}"><span class="count-blocks" aria-label="${Number(n)} blocs bleus">${Array.from({length:Number(n)},()=>'<i class=\"count-blue-block\"></i>').join('')}</span></button>` : `<button class="choice" data-i="${i}">${escapeHtml(n)}</button>`).join('');
             $('duelOptions').querySelectorAll('button').forEach(b => b.onclick = () => answerDuel(Number(b.dataset.i), b));
             updateDuelScore();
          }
@@ -807,7 +888,7 @@
          function finishLocalDuelQuestion(){
             $('duelOptions').querySelectorAll('button').forEach(button=>{button.disabled=true;if(Number(button.dataset.i)===duelQ.answerIndex)button.style.border='2px solid #159b68';});
             $('duelFeedback').className='feedback show '+(localDuelAnswers.some(answer=>answer.correct)?'good':'bad');
-            $('duelFeedback').textContent=`${localDuelAnswers.some(answer=>answer.correct)?'Bonne réponse !':'Aucune bonne réponse.'} Résultat : ${duelQ.ans}.`;
+            $('duelFeedback').textContent=`${localDuelAnswers.some(answer=>answer.correct)?'Bonne réponse !':'Aucune bonne réponse.'} Résultat : ${duelQ.touchModel?.answerLabel||duelQ.ans}.`;
             $('localDuelNext').textContent=localDuelRound===10?'Voir les résultats':'Question suivante';$('localDuelNext').style.display='block';localDuelHandoff=false;
          }
          function answerLocalDuel(value){
@@ -815,7 +896,7 @@
             answeredThisRound=true;const elapsed=Date.now()-duelQuestionStartedAt;recordTiming(localDuelSessionStats,elapsed,0);recordTiming(rapidityStats,elapsed,0);persist();const correct=value===duelQ.answerIndex;
             localDuelAnswers.push({player:localDuelTurn,correct,at:Date.now()});
             const player=localDuelPlayers[localDuelTurn];
-            $('duelOptions').querySelectorAll('button').forEach(button=>button.disabled=true);
+            $('duelOptions').querySelectorAll('button').forEach(button=>button.disabled=true);$('duelQuestion').querySelectorAll('.touch-cell,.touch-bar,.touch-pie').forEach(control=>control.disabled=true);
             if(localDuelRule==='firstCorrect'){
                if(correct){player.score+=100;duelMy=localDuelPlayers[0].score;duelOpp=localDuelPlayers[1].score;updateDuelScore();roundEnded=true;finishLocalDuelQuestion();return;}
                if(localDuelAnswers.length===2){roundEnded=true;finishLocalDuelQuestion();return;}
@@ -850,7 +931,7 @@
             if (roundEnded || answeredThisRound || !conn || !conn.open) return;
             const elapsed=Date.now()-duelQuestionStartedAt;recordTiming(duelSessionStats,elapsed,0);recordTiming(rapidityStats,elapsed,0);persist();
             const right = duelQ.burger ? value === duelQ.ansIdx : duelQ.choiceBased ? value === duelQ.answerIndex : value === duelQ.ans;
-            answeredThisRound=true;$('duelOptions').querySelectorAll('button').forEach(b=>b.disabled=true);
+            answeredThisRound=true;$('duelOptions').querySelectorAll('button').forEach(b=>b.disabled=true);$('duelQuestion').querySelectorAll('.touch-cell,.touch-bar,.touch-pie').forEach(control=>control.disabled=true);
             if(duelAdvanceRule==='turns'){
                if(role==='host'){
                   if(right)closeRound('host');else{hostWrong=true;if(guestWrong)closeRound('draw');else{conn.send({type:'turnUpdate',next:'guest',wrong:'host'});$('duelFeedback').className='feedback show bad';$('duelFeedback').textContent='Raté ! Au tour de ton adversaire.';}}
@@ -874,9 +955,9 @@
             if(duelHostAnswered!==null&&duelGuestAnswered!==null)closeRound('both');
          }
          function closeRound(winner) {
-            if (roundEnded) return; roundEnded = true;
+            if (roundEnded) return; roundEnded = true;$('duelQuestion').querySelectorAll('.touch-cell,.touch-bar,.touch-pie').forEach(control=>control.disabled=true);
             if(winner==='host')duelMy+=100;else if(winner==='guest')duelOpp+=100;else if(winner==='both'){if(duelHostAnswered)duelMy+=100;if(duelGuestAnswered)duelOpp+=100;if(duelFirstCorrectSide==='host')duelMy+=50;else if(duelFirstCorrectSide==='guest')duelOpp+=50;}
-            const goodAnswer = duelQ.burger ? ` ${'ABCD'[duelQ.ansIdx]} — ${duelQ.opts[duelQ.ansIdx]}` : duelQ.choiceBased ? duelQ.opts[duelQ.answerIndex] : duelQ.ans;
+            const goodAnswer = duelQ.touchFill ? (duelQ.touchModel?.answerLabel||duelQ.ans) : duelQ.burger ? ` ${'ABCD'[duelQ.ansIdx]} — ${duelQ.opts[duelQ.ansIdx]}` : duelQ.choiceBased ? duelQ.opts[duelQ.answerIndex] : duelQ.ans;
             $('duelOptions').querySelectorAll('button').forEach(b => b.disabled = true);
             $('duelFeedback').className = 'feedback show ' + (winner === 'draw' ? 'near' : 'good');
             const resultMessage=winner==='host'?'Tu as trouvé en premier !':winner==='guest'?'Ton adversaire a trouvé en premier !':winner==='both'?`Réponses reçues. ${duelHostAnswered?'Tu marques 100 points.':'Tu ne marques pas de point.'} ${duelGuestAnswered?'Ton adversaire marque 100 points.':'Ton adversaire ne marque pas de point.'}`:duelQ.burger?'Manche terminée, personne n\'a trouvé !':'Manche terminée';
@@ -1012,20 +1093,21 @@
                const player=mathPlayers[mathTurn];if(!player)return;
                $('mathTurn').innerHTML=`Manche ${mathRound}/10 · ${mathAdvanceRule==='turns'?'Au tour de ':''}${mathAdvanceRule==='turns'?`<img class="local-math-avatar" src="${profileAvatarUrl(player)}" alt=""> ${escapeHtml(player.name)}`:'À vous de répondre'}`;
                $('mathLocalQuestion').textContent=mathLocalQuestion.prompt;$('mathLocalVisual').innerHTML=mathLocalQuestion.visual||'';
-               $('mathLocalOptions').innerHTML=mathLocalQuestion.opts.map((option,index)=>mathLocalQuestion.type==='baseTen'?`<button class="choice count-block-choice" type="button" data-answer="${index}"><span class="count-blocks" aria-label="${Number(option)} blocs bleus">${Array.from({length:Number(option)},()=>'<i class=\"count-blue-block\"></i>').join('')}</span></button>`:`<button class="choice" type="button" data-answer="${index}">${escapeHtml(option)}</button>`).join('');
+               if(mathLocalQuestion.touchModel&&mathLocalQuestion.touchFill){$('mathLocalOptions').innerHTML=`<button class="choice touch-submit" type="button" data-answer="0" disabled>Valider la représentation</button>`;bindTouchModel($('mathLocalVisual'),count=>{const button=$('mathLocalOptions').querySelector('button');if(button){button.dataset.answer=String(count);button.disabled=count===0;}});}
+               else $('mathLocalOptions').innerHTML=mathLocalQuestion.opts.map((option,index)=>mathLocalQuestion.touchModel?`<button class="choice" type="button" data-answer="${index}">${escapeHtml(mathLocalQuestion.touchModel.displayOpts[index])}</button>`:mathLocalQuestion.type==='baseTen'?`<button class="choice count-block-choice" type="button" data-answer="${index}"><span class="count-blocks" aria-label="${Number(option)} blocs bleus">${Array.from({length:Number(option)},()=>'<i class=\"count-blue-block\"></i>').join('')}</span></button>`:`<button class="choice" type="button" data-answer="${index}">${escapeHtml(option)}</button>`).join('');
                const canAnswer=mathAdvanceRule==='turns'?player.id===mathOnlineId:!mathAnswers[mathOnlineId];
-               $('mathLocalOptions').querySelectorAll('button').forEach(button=>{button.disabled=!canAnswer||mathLocalLocked;button.onclick=()=>submitMathAnswer(Number(button.dataset.answer));});
+               $('mathLocalOptions').querySelectorAll('button').forEach(button=>{button.disabled=!canAnswer||mathLocalLocked||(mathLocalQuestion.touchFill&&Number(button.dataset.answer)===0);button.onclick=()=>submitMathAnswer(Number(button.dataset.answer));});if(!canAnswer||mathLocalLocked)$('mathLocalVisual').querySelectorAll('.touch-cell,.touch-bar,.touch-pie').forEach(control=>control.disabled=true);
                $('mathNextLocal').style.display='none';$('mathLocalScores').innerHTML=mathScores();
             }
             function renderMathResult(message){
                mathPlayers.splice(0,mathPlayers.length,...message.players);mathLocalLocked=true;
-               $('mathLocalOptions').querySelectorAll('button').forEach(button=>{button.disabled=true;if(Number(button.dataset.answer)===message.answerIndex)button.style.border='2px solid #159b68';});
+               $('mathLocalOptions').querySelectorAll('button').forEach(button=>{button.disabled=true;if(Number(button.dataset.answer)===message.answerIndex)button.style.border='2px solid #159b68';});$('mathLocalVisual').querySelectorAll('.touch-cell,.touch-bar,.touch-pie').forEach(control=>control.disabled=true);
                $('mathLocalFeedback').className='feedback show '+(message.correct?'good':'bad');$('mathLocalFeedback').textContent=message.feedback|| (message.correct?'Bonne réponse !':'Raté.');$('mathLocalScores').innerHTML=mathScores();
             }
             function submitMathAnswer(answerIndex){
                if(mathLocalLocked||!mathGameStarted)return;
                const elapsedMs=Math.max(0,Date.now()-mathQuestionStartedAt);recordTiming(rapidityStats,elapsedMs,0);persist();const payload={type:'mathAnswer',round:mathRound,answerIndex,elapsedMs};mathLocalLocked=true;
-               $('mathLocalOptions').querySelectorAll('button').forEach(button=>button.disabled=true);
+               $('mathLocalOptions').querySelectorAll('button').forEach(button=>button.disabled=true);$('mathLocalVisual').querySelectorAll('.touch-cell,.touch-bar,.touch-pie').forEach(control=>control.disabled=true);
                if(mathHost)applyMathAnswer(mathOnlineId,answerIndex,elapsedMs);else if(mathConnections[0]?.open)mathConnections[0].send(payload);
             }
             function applyMathAnswer(playerId,answerIndex,elapsedMs=0){
@@ -1056,7 +1138,7 @@
                else finishMathRound('',mathLocalQuestion.answerIndex,'Tous les joueurs ont répondu. Personne n’a trouvé.',false);
             }
             function finishMathRound(winnerId,answerIndex,feedback,correct){
-               const result={type:'mathAnswerResult',players:mathPlayers,answerIndex,correct,feedback,winnerId,answer:mathLocalQuestion.opts[mathLocalQuestion.answerIndex]};
+               const result={type:'mathAnswerResult',players:mathPlayers,answerIndex,correct,feedback,winnerId,answer:mathLocalQuestion.touchFill?(mathLocalQuestion.touchModel?.answerLabel||mathLocalQuestion.ans):mathLocalQuestion.opts[mathLocalQuestion.answerIndex]};
                renderMathResult(result);$('mathNextLocal').style.display='block';$('mathNextLocal').textContent=mathRound===10?'Voir les résultats':'Question suivante';broadcastMath(result);
             }
             function handleMathData(connection,message){

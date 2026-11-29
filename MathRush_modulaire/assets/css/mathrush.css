@@ -1566,3 +1566,104 @@
 .count-blue-block{display:block;width:clamp(17px,3vw,25px);height:clamp(17px,3vw,25px);border:1px solid #138ac6;border-radius:3px;background:linear-gradient(145deg,#35c2f4,#169fe0);box-shadow:inset 0 1px 0 #8be1ff,0 2px 0 #d5e8f2}
 .count-block-choice.selected{border-color:#4778ed!important;background:#edf3ff!important}
 @media(max-width:520px){.count-block-choice{min-height:118px}.count-blocks{grid-template-columns:repeat(4,minmax(16px,23px));gap:6px}}
+
+
+/* Modèles tactiles : unités répétables et remplissage par balayage du doigt. */
+.touch-model{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,430px);margin:12px auto;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel,rgba(255,255,255,.72));}
+.touch-model>small{font-weight:800;color:var(--muted);text-align:center;}
+.touch-content{font-size:clamp(1.05rem,4vw,1.55rem);font-weight:900;text-align:center;color:var(--text);}
+.touch-units{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;max-width:100%;}.touch-units-100,.touch-units-bar{display:grid;grid-template-columns:1fr;grid-template-rows:1fr;position:relative;padding:0 14px 14px 0;touch-action:none;}.touch-units-100>.touch-square-100,.touch-units-bar>.touch-square-bar{grid-area:1/1;position:relative;}
+.touch-square-100{width:min(68vw,260px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:2px;padding:4px;border-radius:10px;background:#dce4ef;}
+.touch-cell,.touch-bar-cell{min-width:0;min-height:0;border:0;border-radius:2px;background:#fff;padding:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;}
+.touch-cell.on,.touch-bar-cell.on{background:#20a9e9;box-shadow:inset 0 0 0 1px rgba(16,65,135,.15);}
+.touch-square-bar{width:min(78vw,300px);height:clamp(115px,34vw,170px);display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;padding:4px;border:2px solid #dce4ef;border-radius:12px;background:#fff;touch-action:none;}
+.touch-bar-cell{border-right:1px solid rgba(20,60,100,.12);border-radius:0;}
+.touch-bar-cell:first-child{border-radius:7px 0 0 7px;}.touch-bar-cell:last-child{border-radius:0 7px 7px 0;}
+.touch-square-9{width:min(76vw,280px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border-radius:12px;background:#dce4ef;}
+.touch-square-9 .touch-cell{border-radius:7px;}
+.touch-pie-stack{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:100%;}
+.touch-pie{width:min(58vw,210px);aspect-ratio:1;border:7px solid #fff;border-radius:50%;box-shadow:0 2px 12px rgba(20,40,70,.15);background:conic-gradient(#e7edf5 0% 100%);display:grid;place-items:center;padding:12px;cursor:pointer;touch-action:none;user-select:none;}
+.touch-pie span{display:grid;place-items:center;width:38%;aspect-ratio:1;border-radius:50%;background:#fff;color:#172b48;font-weight:900;font-size:1rem;box-shadow:0 1px 6px rgba(20,40,70,.12);pointer-events:none;}
+.touch-count{font-size:.9rem;font-weight:800;color:var(--muted);text-align:center;}
+.touch-submit{min-width:220px;}
+@media(max-width:420px){.touch-model{padding:10px;gap:8px}.touch-square-100{width:min(65vw,230px)}.touch-square-bar{width:min(82vw,280px);height:120px}.touch-square-9{width:min(70vw,250px)}.touch-pie{width:min(52vw,180px)}}
+
+.touch-visual-wrap{position:relative;display:grid;place-items:center;max-width:100%;}.touch-visual-wrap>.touch-content{position:absolute;z-index:2;max-width:70%;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.88);box-shadow:0 1px 5px rgba(20,40,70,.12);pointer-events:none;font-size:clamp(.8rem,3vw,1.1rem);}
+
+.gogo-card .touch-model{width:100%;max-width:100%;padding:5px;gap:4px;transform:scale(.94);transform-origin:top center}.gogo-card .touch-model>small{font-size:9px}.gogo-card .touch-content{font-size:11px}.gogo-card .touch-square-100{width:min(34vw,126px);gap:1px;padding:2px}.gogo-card .touch-square-bar{width:100%;height:42px;padding:2px;gap:1px}.gogo-card .touch-bar-cell{min-height:3px}.gogo-card .touch-square-9{width:90px;gap:2px;padding:2px}.gogo-card .touch-pie{width:100px;border-width:4px}.gogo-card .touch-count{font-size:9px}
+
+
+/* Mode application : pendant une partie, le jeu occupe l'écran et masque les éléments de navigation non essentiels. */
+@media (max-width: 900px), (max-height: 760px) {
+  body:has(.screen.active#solo), body:has(.screen.active#duel), body:has(.screen.active#duoGogo), body:has(.screen.active#localMath) { padding:0; overflow:hidden; }
+  body:has(.screen.active#solo) .app, body:has(.screen.active#duel) .app, body:has(.screen.active#duoGogo) .app, body:has(.screen.active#localMath) .app {
+    width:100%; max-width:none; height:100dvh; min-height:0; max-height:100dvh; padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom); gap:0; overflow:hidden;
+  }
+  body:has(.screen.active#solo) .topbar, body:has(.screen.active#duel) .topbar, body:has(.screen.active#duoGogo) .topbar, body:has(.screen.active#localMath) .topbar { display:none!important; }
+  body:has(.screen.active#solo) .screen.active, body:has(.screen.active#duel) .screen.active, body:has(.screen.active#duoGogo) .screen.active, body:has(.screen.active#localMath) .screen.active { min-height:0; height:100%; overflow:hidden; gap:6px; }
+  body:has(.screen.active#solo) #solo>.backline, body:has(.screen.active#duel) #duel>.backline, body:has(.screen.active#duoGogo) #duoGogo>.backline, body:has(.screen.active#localMath) #localMath>.backline { flex:0 0 auto; padding:2px 0 5px; margin:0; }
+  body:has(.screen.active#solo) #solo>.panel, body:has(.screen.active#duel) #duel>.panel, body:has(.screen.active#duoGogo) #duoGogo>.panel, body:has(.screen.active#localMath) #localMath>.panel { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; padding:clamp(9px,2.2vw,16px); border-radius:18px; display:flex; flex-direction:column; gap:clamp(5px,1.2vh,10px); }
+  body:has(.screen.active#solo) #soloQuestion, body:has(.screen.active#duel) #duelQuestion, body:has(.screen.active#localMath) #mathLocalVisual { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:center; }
+  body:has(.screen.active#solo) .visual-prompt, body:has(.screen.active#duel) .visual-prompt { margin:clamp(5px,1.4vh,14px) auto; }
+  body:has(.screen.active#solo) .solo-help-actions { display:none!important; }
+  body:has(.screen.active#solo) .solo-help-panel:not([hidden]) { display:block; }
+  body:has(.screen.active#solo) .btn-row { flex:0 0 auto; margin-top:auto; }
+  body:has(.screen.active#duoGogo) #gogoGamePanel { overflow:auto; }
+  body:has(.screen.active#duoGogo) #gogoSetupControls:not([hidden]) { flex:1 1 auto; }
+}
+@media (min-width: 901px) and (min-height: 761px) {
+  body:has(.screen.active#solo), body:has(.screen.active#duel), body:has(.screen.active#duoGogo), body:has(.screen.active#localMath) { overflow:hidden; }
+  body:has(.screen.active#solo) .topbar, body:has(.screen.active#duel) .topbar, body:has(.screen.active#duoGogo) .topbar, body:has(.screen.active#localMath) .topbar { display:none!important; }
+  body:has(.screen.active#solo) .app, body:has(.screen.active#duel) .app, body:has(.screen.active#duoGogo) .app, body:has(.screen.active#localMath) .app { height:100dvh; min-height:0; padding:10px 18px; overflow:hidden; }
+  body:has(.screen.active#solo) .screen.active, body:has(.screen.active#duel) .screen.active, body:has(.screen.active#duoGogo) .screen.active, body:has(.screen.active#localMath) .screen.active { min-height:0; overflow:auto; }
+}
+/* Les parts du camembert restent toujours séparées, même à vide. */
+.touch-pie { position:relative; overflow:hidden; border:var(--touch-border-width,2px) var(--touch-border-style,solid) var(--touch-border,#26364b); border-radius:50%; box-shadow:none; background-clip:padding-box; isolation:isolate; }
+/* SVG vectoriel : chaque rayon est une vraie séparation, visible à vide comme rempli. */
+.touch-pie-segment-lines { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:2; }
+.touch-pie-segment-lines circle,.touch-pie-segment-lines line { fill:none; stroke:var(--touch-border,#26364b); stroke-width:var(--touch-separator-width,2); stroke-dasharray:var(--touch-border-dash,none); vector-effect:non-scaling-stroke; stroke-linecap:round; }
+.touch-pie span { position:absolute; z-index:3; inset:0; display:grid; place-items:center; pointer-events:none; }
+.touch-model { --touch-size:1; --touch-fill:#20a9e9; --touch-empty:#fff; --touch-border:#cbd5e1; --touch-gap:2px; }
+.touch-model .touch-cell,.touch-model .touch-bar-cell { background:var(--touch-empty); }
+.touch-model .touch-cell.on,.touch-model .touch-bar-cell.on { background:var(--touch-fill); }
+.touch-model .touch-square-100,.touch-model .touch-square-9 { gap:var(--touch-gap); background:var(--touch-border); }
+.touch-model .touch-square-bar { border-color:var(--touch-border); }
+
+.touch-square-100 { width:min(calc(68vw * var(--touch-size,1)),calc(260px * var(--touch-size,1))); }
+.touch-square-bar { width:min(calc(78vw * var(--touch-size,1)),calc(300px * var(--touch-size,1))); }
+.touch-square-9 { width:min(calc(76vw * var(--touch-size,1)),calc(280px * var(--touch-size,1))); }
+.touch-pie { width:min(calc(58vw * var(--touch-size,1)),calc(210px * var(--touch-size,1))); }
+.touch-model[data-touch-layout="row"] .touch-units,.touch-model[data-touch-layout="row"] .touch-pie-stack { flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; }
+.touch-model[data-touch-layout="column"] .touch-units,.touch-model[data-touch-layout="column"] .touch-pie-stack { flex-direction:column; }
+.touch-model[data-touch-layout="stack"] .touch-units-100,.touch-model[data-touch-layout="stack"] .touch-units-bar { display:grid; }
+.touch-model[data-touch-layout="grid"] .touch-units,.touch-model[data-touch-layout="grid"] .touch-pie-stack { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+.touch-pie{border-width:var(--touch-border-width,2px)}.touch-square-bar{border-width:var(--touch-border-width,2px)}.touch-square-100,.touch-square-9{outline:var(--touch-border-width,0px) solid var(--touch-border)}
+
+.touch-preview{transform:scale(var(--touch-size,1));transform-origin:top center}.touch-preview-100,.touch-preview-9,.touch-preview-bar{gap:var(--touch-gap,2px)}
+
+/* Réglages fins du Labo, partagés avec le moteur de jeu. */
+.touch-model { --touch-radius:8px; --touch-separator-width:2px; }
+.touch-model .touch-cell,.touch-model .touch-bar-cell { border-radius:var(--touch-radius); border:var(--touch-border-width,1px) var(--touch-border-style,solid) var(--touch-border); }
+.touch-model .touch-square-100,.touch-model .touch-square-9 { border-radius:var(--touch-radius); }
+.touch-model .touch-square-bar { border-radius:var(--touch-radius); }
+
+/* Ombres réglables depuis le Labo visuel */
+.touch-model{box-shadow:var(--touch-shadow,none)}
+
+/* Variantes d'arbres : le sens des flèches fait partie du modèle visuel. */
+.factor-tree-visual.arrow-up .factor-tree-branch{transform:rotate(180deg);transform-origin:center;}
+.factor-tree-visual.arrow-both .factor-tree-branch{border-top-style:double;border-top-width:6px;}
+.factor-tree-visual.tree-division .tree-operation-label{color:#2563eb;}
+.factor-tree-visual.tree-combined .tree-operation-label{color:#0f766e;}
+.factor-tree-visual .tree-operation-label{font-size:11px;font-weight:850;color:#64748b;}
+
+.factor-tree-visual .factor-tree-branch::after{content:'▼';display:block;position:relative;top:8px;text-align:center;font-size:12px;line-height:12px;color:var(--touch-border,#64748b);}
+.factor-tree-visual.arrow-up .factor-tree-branch::after{content:'▲';}
+.factor-tree-visual.arrow-both .factor-tree-branch::after{content:'↕';}
+.factor-tree-visual.tree-division .factor-tree-branch::after{color:#2563eb;}
+.factor-tree-visual.tree-combined .factor-tree-branch::after{color:#0f766e;}
+
+.factor-tree-visual .tree-equation{font-size:11px;font-weight:850;color:#64748b;background:#f8fafc;border-radius:8px;padding:3px 7px;}
+.factor-tree-visual.tree-division .tree-equation{color:#1d4ed8;}
+.factor-tree-visual.tree-combined .tree-equation{color:#0f766e;}
