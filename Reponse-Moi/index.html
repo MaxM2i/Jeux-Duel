@@ -782,25 +782,33 @@
         .count-bet-panel .stepper { max-width:150px; }
 
 
-        /* Identité commune avec Drôle de quizz : avatars image et sélecteur repliable. */
-        .profile-preview{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-        .profile-avatar-large{width:82px;height:82px;flex:0 0 82px;border-radius:22px;overflow:hidden;background:#ffffff12;border:1px solid var(--line);display:grid;place-items:center}
-        .profile-avatar-large img,.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-        .profile-identity-panel #avatarChoicesPanel{margin-top:12px}
-        #avatarChoicesPanel[hidden],#avatarChoicesPanel.hidden{display:none!important}
-        .avatar-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:12px 0}
-        .avatar-choice{aspect-ratio:1;min-width:0;padding:4px;border:2px solid var(--line);border-radius:14px;background:#ffffff0b;overflow:hidden}
-        .avatar-choice img{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}
-        .avatar-choice.selected{border-color:var(--cyan);background:#21454c;box-shadow:0 0 0 2px #25d6c455}
-        .profile-id{font:12px ui-monospace,monospace;color:var(--cyan);overflow-wrap:anywhere}
-        .target-variant-grid{margin-top:10px}
-        .target-variant-card{min-height:150px;cursor:pointer}
-        .target-variant-card.selected{border:2px solid var(--cyan);box-shadow:0 0 0 2px #25d6c455,0 10px 25px #08081766}
-        .history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;margin:7px 0}
-        .history-row .history-entry{margin:0;min-width:0}
-        .history-toggle{border:1px solid var(--line);background:#ffffff10;color:var(--ink);border-radius:12px;padding:8px 11px;font-size:11px;font-weight:850;min-width:88px}
-        .history-toggle[aria-expanded="true"]{border-color:var(--cyan);background:#21454c}
-        @media(max-width:390px){.avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.target-variant-card{padding:12px;min-height:145px}}
+        .profile-avatar-large { width:82px;height:82px;flex:0 0 82px;border-radius:22px;overflow:hidden;border:2px solid var(--cyan);background:#ffffff12; }
+        .profile-avatar-large img,.profile-avatar img { width:100%;height:100%;object-fit:cover;display:block; }
+        .profile-hero { display:flex;align-items:center;gap:14px; }
+        .avatar-grid { grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:12px; }
+        .avatar-choice { padding:4px;aspect-ratio:1/1;overflow:hidden; }
+        .avatar-choice img { width:100%;height:100%;object-fit:cover;border-radius:8px;display:block; }
+        .avatar-choice.selected { outline:2px solid var(--cyan);outline-offset:1px; }
+        .target-variant-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+        .target-variant-card { display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:145px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff0b;color:var(--ink); }
+        .target-variant-card .emoji { font-size:26px; }
+        .target-variant-card strong { font-size:15px; }
+        .target-variant-card small { color:var(--muted);line-height:1.35; }
+        .target-variant-card.selected { border:2px solid var(--cyan);background:#21454c88; }
+        .history-card { border:1px solid var(--line);border-radius:14px;padding:5px 10px;margin:8px 0; }
+        .history-card .history-entry { border:0;margin:0;padding:9px 2px;background:transparent; }
+        .history-points { display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap; }
+        .history-toggle-label { color:var(--cyan); }
+        .history-inline-details { border-top:1px solid var(--line);padding:10px 4px; }
+        .friend-code-row { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#ffffff0b;border-radius:12px; }
+        .friend-code-row strong { font:700 20px ui-monospace,monospace;letter-spacing:2px;color:var(--cyan); }
+        .friend-item { display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line); }
+        .friend-item:last-child { border-bottom:0; }
+        .friend-main { display:flex;align-items:center;gap:10px;min-width:0; }
+        .friend-avatar { width:38px;height:38px;object-fit:cover;border-radius:12px; }
+        .friend-actions { display:flex;gap:6px; }
+        #profileAuthFields[hidden],#friendCodePanel[hidden],#profileSignOut[hidden] { display:none !important; }
+        @media(max-width:380px){.target-variant-card{padding:10px;min-height:155px}.target-variant-card strong{font-size:13px}.avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
 
     </style>
 </head>
@@ -834,7 +842,7 @@
                         class="btn secondary" id="newGameBtn">Nouvelle partie</button></div>
             </div>
             <div class="panel profile-card" id="profileHomeCard" role="button" tabindex="0">
-                <div class="profile-avatar" id="homeAvatar" aria-label="Avatar du joueur"></div><div style="flex:1"><h2 style="margin:0 0 4px">👤 Mon profil</h2><p id="homeProfileSummary" style="margin:0">Choisis ton avatar et ton pseudo, retrouve tes amis.</p></div><b>›</b>
+                <div class="profile-avatar" id="homeAvatar"><img src="assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar du joueur"></div><div style="flex:1"><h2 style="margin:0 0 4px">👤 Mon profil</h2><p id="homeProfileSummary" style="margin:0">Choisis ton avatar et ton pseudo, retrouve tes amis.</p></div><b>›</b>
             </div>
             <div class="panel">
                 <h2>📊 Tes statistiques</h2>
@@ -875,9 +883,9 @@
                     <div class="stepper"><button id="targetMinus">−</button><b id="targetVal">8</b><button id="targetPlus">+</button></div>
                 </div>
                 <div class="field hidden" id="targetVariantField"><label>Type de défi</label>
-                    <div class="mode-grid target-variant-grid">
-                        <button class="mode target-variant-card selected" type="button" data-target-variant="timer"><span class="emoji">⏱️</span><strong>Défi chronométré</strong><small>Trouve un maximum de réponses avant la fin du temps.</small></button>
-                        <button class="mode target-variant-card" type="button" data-target-variant="secret"><span class="emoji">🕵️</span><strong>Réponses secrètes</strong><small>Retrouve les réponses choisies à l’avance par le jeu.</small></button>
+                    <div class="target-variant-grid">
+                        <button class="target-variant-card selected" type="button" data-target-variant="timer"><span class="emoji">⏱️</span><strong>Défi chronométré</strong><small>Trouve un maximum de réponses avant la fin du temps imparti.</small></button>
+                        <button class="target-variant-card" type="button" data-target-variant="secret"><span class="emoji">🕵️</span><strong>Réponses secrètes</strong><small>Retrouve les réponses choisies secrètement par le jeu.</small></button>
                     </div>
                 </div>
                 <div class="field" id="timerField"><label>Durée de la manche</label>
@@ -1036,7 +1044,7 @@
             </div>
             <div class="panel">
                 <h2>📚 Historique des parties</h2>
-                <p class="muted">Utilise « Afficher » pour dérouler les réponses d’une partie, puis « Masquer » pour refermer son historique.</p>
+                <p class="muted">Sélectionne une partie pour retrouver les réponses données, manche par manche.</p>
                 <div id="gameHistory"></div>
                 <div id="gameHistoryDetails" class="hidden"></div>
             </div><button class="btn secondary full" id="resetStatsBtn">Réinitialiser les statistiques</button>
@@ -1044,19 +1052,40 @@
 
         <section class="screen" id="profile">
             <button class="back" data-home>← Accueil</button>
-            <div class="hero"><div class="kicker">Espace joueur</div><h1>Mon profil</h1><p>Personnalise ton identité de joueur et retrouve tes amis sur cet appareil.</p></div>
-            <div class="panel profile-identity-panel">
-                <div class="profile-preview"><div class="profile-avatar-large" id="profileAvatarPreview"></div><div><h2 id="profileDisplayName">Joueur</h2><p class="tiny">Ton identité commune aux jeux du projet.</p></div></div>
+            <div class="hero"><div class="kicker">Espace joueur partagé</div><h1>Mon profil</h1><p>Retrouve la même identité et tes amis dans les jeux compatibles.</p></div>
+            <div class="panel profile-hero">
+                <div class="profile-avatar-large" id="profileAvatarPreview"><img src="assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar du joueur"></div>
+                <div><div class="kicker">MON PROFIL JOUEUR</div><h2 id="profileDisplayName">Joueur</h2><p class="tiny">Ton pseudo et ton avatar sont partagés avec Drôle de quizz sur le même navigateur et la même origine.</p></div>
+            </div>
+            <div class="panel">
+                <h2>🧑‍🚀 Mon avatar</h2>
                 <button class="btn secondary full" id="toggleAvatarChoices" type="button" aria-controls="avatarChoicesPanel" aria-expanded="false">Afficher le choix de l’avatar</button>
-                <div id="avatarChoicesPanel" class="hidden">
-                    <div class="avatar-grid" id="avatarChoices"></div>
-                    <p class="tiny">Choisis un avatar parmi ceux du dossier assets/avatar.</p>
-                </div>
+                <div id="avatarChoicesPanel" hidden><div class="avatar-grid" id="avatarChoices"></div></div>
                 <div class="field"><label for="profilePseudo">Pseudo</label><input id="profilePseudo" maxlength="18" placeholder="Ton pseudo"></div>
-                <h2>🪪 Identifiant joueur</h2><p class="profile-id" id="profileIdentifier"></p><p class="tiny">Identifiant local partagé avec Drôle de quizz et les jeux utilisant le profil commun sur le même navigateur.</p>
+                <h2>🪪 Identifiant joueur</h2><p class="profile-id" id="profileIdentifier"></p>
+                <p class="tiny">Identifiant local conservé sur cet appareil. Le code ami ci-dessous permet d’ajouter des amis en ligne.</p>
                 <button class="btn pink full" id="saveProfile">Enregistrer mon profil</button>
             </div>
-            <div class="panel"><h2>👥 Mes amis</h2><p>Ajoute les pseudos ou identifiants de tes amis pour préparer une liste de joueurs.</p><div class="field"><label for="friendInput">Pseudo ou identifiant</label><input id="friendInput" placeholder="Nom de ton ami"></div><button class="btn secondary full" id="addFriend">Ajouter un ami</button><div id="friendList" style="margin-top:12px"></div></div>
+            <div class="panel">
+                <h2>🔐 Compte et synchronisation</h2>
+                <div id="profileAuthFields">
+                    <div class="field"><label for="profileEmail">Adresse e-mail</label><input id="profileEmail" type="email" autocomplete="email"></div>
+                    <div class="field"><label for="profilePassword">Mot de passe</label><input id="profilePassword" type="password" autocomplete="current-password"></div>
+                    <div class="choice-row"><button class="btn pink" id="profileSignIn" type="button">Se connecter</button><button class="btn secondary" id="profileSignUp" type="button">Créer un compte</button></div>
+                </div>
+                <p class="tiny" id="profileAuthStatus">Connecte-toi pour synchroniser ton profil et retrouver tes amis sur tes autres appareils.</p>
+                <button class="btn secondary full" id="profileSignOut" type="button" hidden>Se déconnecter</button>
+                <div id="friendCodePanel" hidden><p class="tiny">Mon code ami</p><div class="friend-code-row"><strong id="myFriendCode">—</strong><button class="btn secondary" id="copyFriendCode" type="button">Copier</button></div></div>
+            </div>
+            <div class="panel">
+                <h2>👥 Mes amis</h2>
+                <p class="tiny">Les amis et demandes sont liés à ton compte Supabase.</p>
+                <div class="field"><label for="friendCodeInput">Code ami</label><input id="friendCodeInput" maxlength="12" placeholder="Ex. A1B2C3D4" autocomplete="off"></div>
+                <button class="btn secondary full" id="sendFriendRequest" type="button">Envoyer une demande</button>
+                <p class="tiny" id="friendsStatus" role="status"></p>
+                <h3>Demandes reçues</h3><div id="friendRequests"></div>
+                <h3>Mes amis</h3><div id="friendList"></div>
+            </div>
         </section>
 
         <section class="screen" id="settings">
@@ -1253,29 +1282,29 @@
         function populateTimeOptions() { const el = $('timeLimitSelect'); if (!el) return; const values = GAME_CONFIG.timer.allowUnlimited ? [0] : []; for (let n=GAME_CONFIG.timer.min;n<=GAME_CONFIG.timer.max;n+=GAME_CONFIG.timer.step) values.push(n); el.innerHTML = values.map(v => `<option value="${v}">${v ? `${v} secondes${v===90?' (1 min 30)':''}` : 'Sans limite'}</option>`).join(''); el.value = String(timeLimit); }
         function updateSetupLabels() { const sec = timeLimit ? `${timeLimit} secondes` : 'sans limite de temps'; if (mode === 'count' && play === 'solo') $('setupDesc').textContent = `Découvre le thème, puis parie sur le nombre de réponses que tu peux trouver en ${sec}. Pari réussi : bonus de ${GAME_CONFIG.soloBetBonus} points !`; if (mode === 'targets' && targetVariant === 'timer') $('setupDesc').textContent = `Trouve un maximum de réponses en ${sec}, dans le domaine choisi.`; if (mode === 'targets' && targetVariant === 'secret') $('setupDesc').textContent = `Retrouve les réponses secrètes choisies par le jeu${timeLimit ? ` en ${sec}` : ''}.`; if (mode === 'count' && play === 'multi') $('setupDesc').textContent = `Enchérissez sur le nombre de réponses que vous pensez trouver en ${sec} ; le meilleur contrat commence.`; }
         function toggleDomainChoices(force) { const panel = $('domainChoices'), hidden = typeof force === 'boolean' ? force : !panel.classList.contains('hidden'); panel.classList.toggle('hidden', hidden); $('toggleDomains').textContent = hidden ? 'Afficher les domaines' : 'Masquer les domaines'; $('toggleDomains').setAttribute('aria-expanded', String(!hidden)); }
-        let openedHistoryIndex = null;
         function renderStats() {
             const tiles = [['🎮', stats.games, 'Parties'], ['🏁', stats.rounds, 'Manches'], ['💡', stats.answers, 'Réponses'], ['⭐', stats.points, 'Points'], ['🏆', stats.wins, 'Victoires']];
             $('statsGrid').innerHTML = tiles.map(x => `<div class="score"><small>${x[0]} ${x[2]}</small><b>${x[1]}</b></div>`).join('');
             const rows = Object.entries(stats.topics || {}).sort((a, b) => b[1] - a[1]);
             $('topicStats').innerHTML = rows.length ? rows.map(([n, v]) => `<div class="rank"><span>${esc(n)}</span><b>${v} réponse(s)</b></div>`).join('') : '<p class="muted">Pas encore de données. À toi de jouer !</p>';
             const history = [...(stats.history || [])].reverse();
-            $('gameHistory').innerHTML = history.length ? history.map((g,i) => `<div class="history-row"><button class="answer history-entry" type="button"><span><strong>${esc(g.title || 'Partie')}</strong><small>${esc(g.date || '')} · ${g.rounds?.length || 0} manche(s)</small></span><b>${g.totalPoints || 0} pts</b></button><button class="history-toggle" type="button" data-history-index="${i}" aria-expanded="${openedHistoryIndex===i}">${openedHistoryIndex===i?'Masquer':'Afficher'}</button></div>`).join('') : '<p class="muted">Aucune partie terminée enregistrée pour le moment.</p>';
-            $('gameHistory').querySelectorAll('[data-history-index]').forEach(b => b.onclick = () => {
-                const index=Number(b.dataset.historyIndex);
-                if(openedHistoryIndex===index){openedHistoryIndex=null;$('gameHistoryDetails').classList.add('hidden');$('gameHistoryDetails').innerHTML='';}
-                else {openedHistoryIndex=index;showGameHistory(history[index]);}
-                $('gameHistory').querySelectorAll('[data-history-index]').forEach(x=>{const open=Number(x.dataset.historyIndex)===openedHistoryIndex;x.textContent=open?'Masquer':'Afficher';x.setAttribute('aria-expanded',String(open));});
+            $('gameHistory').innerHTML = history.length ? history.map((g,i) => `<div class="history-card"><button class="answer history-entry" type="button" data-history-toggle="${i}" aria-expanded="false"><span><strong>${esc(g.title || 'Partie')}</strong><small>${esc(g.date || '')} · ${g.rounds?.length || 0} manche(s)</small></span><span class="history-points"><b>${g.totalPoints || 0} pts</b><small class="history-toggle-label">Afficher</small></span></button><div class="history-inline-details hidden" id="history-details-${i}"></div></div>`).join('') : '<p class="muted">Aucune partie terminée enregistrée pour le moment.</p>';
+            $('gameHistory').querySelectorAll('[data-history-toggle]').forEach(b => b.onclick = () => {
+                const index=Number(b.dataset.historyToggle), panel=$(`history-details-${index}`), expanded=b.getAttribute('aria-expanded')==='true';
+                if(expanded){panel.classList.add('hidden');b.setAttribute('aria-expanded','false');b.querySelector('.history-toggle-label').textContent='Afficher';}
+                else {panel.innerHTML=gameHistoryHTML(history[index]);panel.classList.remove('hidden');b.setAttribute('aria-expanded','true');b.querySelector('.history-toggle-label').textContent='Masquer';}
             });
             $('gameHistoryDetails').classList.add('hidden'); $('gameHistoryDetails').innerHTML = '';
-            if(openedHistoryIndex!==null&&history[openedHistoryIndex]){showGameHistory(history[openedHistoryIndex]);}
+        }
+        function gameHistoryHTML(game) {
+            return `<h3>${esc(game.title || 'Détail de la partie')}</h3><p class="muted">${esc(game.date || '')} · ${game.totalPoints || 0} points</p>` +
+                (game.rounds || []).map((r,i) => `<div class="history-round"><h3>Manche ${i+1} · ${esc(r.topic || 'Thème')}</h3><p class="muted">${esc(r.player || '')}${r.judge ? ` · Arbitre : ${esc(r.judge)}` : ''}</p>` +
+                (r.bet ? `<p class="tiny">Pari : ${r.bet} réponse(s) · Bonus : +${r.betBonus || 0} pts</p>` : '') + (r.answers?.length ? r.answers.map(a => `<div class="answer ok"><span>✓ ${esc(a.name)}</span><span class="pts">+${a.points} pts</span></div>`).join('') : '<p class="muted">Aucune réponse validée.</p>') + '</div>').join('');
         }
         function showGameHistory(game) {
             const panel = $('gameHistoryDetails');
             panel.classList.remove('hidden');
-            panel.innerHTML = `<hr><h3>${esc(game.title || 'Détail de la partie')}</h3><p class="muted">${esc(game.date || '')} · ${game.totalPoints || 0} points</p>` +
-                (game.rounds || []).map((r,i) => `<div class="history-round"><h3>Manche ${i+1} · ${esc(r.topic || 'Thème')}</h3><p class="muted">${esc(r.player || '')}${r.judge ? ` · Arbitre : ${esc(r.judge)}` : ''}</p>` +
-                (r.bet ? `<p class="tiny">Pari : ${r.bet} réponse(s) · Bonus : +${r.betBonus || 0} pts</p>` : '') + (r.answers?.length ? r.answers.map(a => `<div class="answer ok"><span>✓ ${esc(a.name)}</span><span class="pts">+${a.points} pts</span></div>`).join('') : '<p class="muted">Aucune réponse validée.</p>') + '</div>').join('');
+            panel.innerHTML = gameHistoryHTML(game);
             panel.scrollIntoView({behavior:'smooth',block:'nearest'});
         }
         function esc(s) { return String(s).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[c])) }
@@ -1445,86 +1474,106 @@
             show('result'); launchConfetti(); if (sound.win) beep(980,.22);
         }
 
-        // Profil commun : même clé et mêmes champs de base que Drôle de quizz / MathRush.
+        // Profil commun aux jeux : même stockage et même format que Drôle de quizz.
         const PROFILE_KEY='player_profile_v1';
-        const LEGACY_PROFILE_KEYS=['reponseMoiProfileV1','mathrush_player_profile_v1'];
-        const AVATARS=["08d694a0343943d7d0b58c1a9c17b525.jpg", "3d-rendering-cartoon-man-beach.jpg", "3e41eb054e1de1da0adf117bcd0ef515.jpg", "8c7fbf419e03b81cab48b949cc5fb8b3.jpg", "Capture d’écran 2026-11-07 124510.jpg", "Capture d’écran 2026-11-07 124609.jpg", "Capture d’écran 2026-11-07 124656.jpg", "Capture d’écran 2026-11-07 124723.jpg", "Capture d’écran 2026-11-07 124812.jpg", "Capture d’écran 2026-11-07 124852.jpg", "Capture d’écran 2026-11-07 124928.jpg", "Capture d’écran 2026-11-07 124956.jpg", "Capture d’écran 2026-11-07 125020.jpg", "Capture d’écran 2026-11-07 125053.jpg", "Capture d’écran 2026-11-07 125128.jpg"];
-        function randomAvatar(){
-            if(window.crypto?.getRandomValues){const n=new Uint32Array(1);window.crypto.getRandomValues(n);return AVATARS[n[0]%AVATARS.length];}
-            return AVATARS[Math.floor(Math.random()*AVATARS.length)];
-        }
-        function readStoredProfile(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+        const AVATARS=[
+          '08d694a0343943d7d0b58c1a9c17b525.jpg','3d-rendering-cartoon-man-beach.jpg',
+          '3e41eb054e1de1da0adf117bcd0ef515.jpg','45bdf75eb0c698f62db653228a6c9528.jpg',
+          '5916012f876c456afd9404f2d4d6b4c8.jpg','825972f6e645e88ef00ca763c6660cc2.jpg',
+          '870714d34d7b5e28d7e754c0c5b0d3e6.jpg','8c7fbf419e03b81cab48b949cc5fb8b3.jpg',
+          'a8113f148c9636f0ccba6781c7499467.jpg','Capture d’écran 2026-11-07 124510.jpg',
+          'Capture d’écran 2026-11-07 124609.jpg','Capture d’écran 2026-11-07 124656.jpg',
+          'Capture d’écran 2026-11-07 124723.jpg','Capture d’écran 2026-11-07 124812.jpg',
+          'Capture d’écran 2026-11-07 124852.jpg','Capture d’écran 2026-11-07 124928.jpg',
+          'Capture d’écran 2026-11-07 124956.jpg','Capture d’écran 2026-11-07 125020.jpg',
+          'Capture d’écran 2026-11-07 125053.jpg','Capture d’écran 2026-11-07 125128.jpg',
+          'cartoony-ostrich-studio.jpg','ef3a9408a7a62b5c687486eba0b11d7c.jpg',
+          'f355af61009f0a0be856871919d9262e.jpg','Screenshot_20261107-124451.png',
+          'Screenshot_20261107-124502.png','Screenshot_20261107-124522.png',
+          'Screenshot_20261107-124600.png','Screenshot_20261107-124609.png',
+          'Screenshot_20261107-124620.png','Screenshot_20261107-125032.png'
+        ];
+        function randomProfileAvatar(){const a=new Uint32Array(1);if(window.crypto?.getRandomValues)window.crypto.getRandomValues(a);return AVATARS[(a[0]||Math.floor(Math.random()*AVATARS.length))%AVATARS.length];}
         function getProfile(){
-            let p=readStoredProfile(PROFILE_KEY);
-            if(!p) p=LEGACY_PROFILE_KEYS.map(readStoredProfile).find(Boolean)||{};
-            const rawAvatar=typeof p.avatar==='string'?p.avatar.replace('assets/avatar/',''):'';
-            const customAvatar=p.customAvatar||(rawAvatar.startsWith('data:image/')?rawAvatar:null);
-            const avatar=rawAvatar==='custom'&&customAvatar?'custom':(AVATARS.includes(rawAvatar)?rawAvatar:(customAvatar&&rawAvatar.startsWith('data:image/')?'custom':randomAvatar()));
-            const name=String(p.name||p.pseudo||p.display_name||'Joueur').trim().slice(0,18)||'Joueur';
-            const id=String(p.id||p.playerId||p.identifier||('RM-'+Math.random().toString(36).slice(2,8).toUpperCase()));
-            return {...p,name,pseudo:name,avatar,id,playerId:id,friends:Array.isArray(p.friends)?p.friends:[],customAvatar};
+          let p=null;try{p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(e){}
+          // Migration transparente de l'ancien profil propre à Réponse-Moi.
+          if(!p){try{const old=JSON.parse(localStorage.getItem('reponseMoiProfileV1')||'null');if(old)p={name:old.pseudo,avatar:AVATARS[0],id:old.id,friends:old.friends||[]}}catch(e){}}
+          if(!p)p={name:'Joueur',avatar:randomProfileAvatar(),id:'RM-'+Math.random().toString(36).slice(2,10).toUpperCase(),friends:[]};
+          if(!p.name)p.name=p.pseudo||'Joueur';p.name=String(p.name).slice(0,18);p.pseudo=p.name;
+          if(typeof p.avatar==='string')p.avatar=p.avatar.replace(/^assets\/avatar\//,'');
+          if(!AVATARS.includes(p.avatar)&&p.avatar!=='custom')p.avatar=randomProfileAvatar();
+          if(p.avatar==='custom'&&!String(p.customAvatar||'').startsWith('data:image/'))p.avatar=randomProfileAvatar();
+          if(!p.id)p.id='RM-'+Math.random().toString(36).slice(2,10).toUpperCase();
+          if(!Array.isArray(p.friends))p.friends=[];
+          localStorage.setItem(PROFILE_KEY,JSON.stringify(p));return p;
         }
         let profile=getProfile();
-        const sharedSupabase = window.SUPABASE_CONFIG?.url && window.SUPABASE_CONFIG?.anonKey && window.supabase
-            ? window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.anonKey)
-            : null;
-        async function syncProfileToSupabase(){
-            if(!sharedSupabase)return;
-            try{
-                const {data:{user}}=await sharedSupabase.auth.getUser();
-                if(!user)return;
-                const {error}=await sharedSupabase.from('player_profiles').upsert({
-                    user_id:user.id,
-                    display_name:profile.name,
-                    avatar:profile.avatar,
-                    custom_avatar:profile.customAvatar||null,
-                    updated_at:new Date().toISOString()
-                });
-                if(error)console.warn('Synchronisation du profil Supabase :',error.message);
-            }catch(error){console.warn('Synchronisation Supabase indisponible :',error);}
-        }
-        function profileAvatarUrl(avatar){
-            if(avatar==='custom'&&profile.customAvatar)return profile.customAvatar;
-            if(typeof avatar==='string'&&avatar.startsWith('data:image/'))return avatar;
-            return 'assets/avatar/'+encodeURIComponent(avatar||AVATARS[0]);
-        }
-        function persistProfile(){
-            profile.name=String(profile.pseudo||profile.name||'Joueur').trim().slice(0,18)||'Joueur';
-            profile.pseudo=profile.name; profile.playerId=profile.id;
-            try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch(e){}
-            syncProfileToSupabase();
-        }
-        function saveProfileData(){
-            profile.pseudo=$('profilePseudo').value.trim()||'Joueur';
-            profile.name=profile.pseudo;
-            persistProfile(); renderProfile();
-        }
+        const avatarSrc=a=>a==='custom'?profile.customAvatar:`assets/avatar/${encodeURIComponent(a||AVATARS[0])}`;
+        function persistProfile(){profile.name=String(profile.pseudo||profile.name||'Joueur').trim().slice(0,18)||'Joueur';profile.pseudo=profile.name;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
         function renderProfile(){
-            const avatar=profile.avatar||AVATARS[0];
-            const makeAvatar=(container,alt,large=false)=>{
-                const img=document.createElement('img');img.src=profileAvatarUrl(avatar);img.alt=alt;
-                container.replaceChildren(img);
-            };
-            makeAvatar($('homeAvatar'),'Avatar du joueur');
-            makeAvatar($('profileAvatarPreview'),'Avatar du profil',true);
-            $('homeProfileSummary').textContent=`${profile.pseudo} · ${profile.friends.length} ami(s)`;
-            $('profileDisplayName').textContent=profile.pseudo;
-            $('profilePseudo').value=profile.pseudo;
-            $('profileIdentifier').textContent=profile.id;
-            $('avatarChoices').innerHTML=AVATARS.map((a,i)=>`<button class="avatar-choice ${a===avatar?'selected':''}" data-avatar="${esc(a)}" type="button" aria-label="Choisir l’avatar ${i+1}" aria-pressed="${a===avatar}"><img src="${profileAvatarUrl(a)}" alt=""></button>`).join('');
-            $('avatarChoices').querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;persistProfile();renderProfile();});
-            $('friendList').innerHTML=profile.friends.length?profile.friends.map((f,i)=>`<div class="rank"><span>${esc(typeof f==='string'?f:(f.name||f.id||'Ami'))}</span><button class="choice" data-remove-friend="${i}" type="button">Retirer</button></div>`).join(''):'<p class="muted">Aucun ami ajouté pour le moment.</p>';
-            $('friendList').querySelectorAll('[data-remove-friend]').forEach(b=>b.onclick=()=>{profile.friends.splice(Number(b.dataset.removeFriend),1);persistProfile();renderProfile();});
+          $('homeAvatar').innerHTML=`<img src="${avatarSrc(profile.avatar)}" alt="Avatar du joueur">`;
+          $('homeProfileSummary').textContent=`${profile.name} · ${profile.friends.length} ami(s)`;
+          $('profileAvatarPreview').innerHTML=`<img src="${avatarSrc(profile.avatar)}" alt="Avatar du joueur">`;
+          $('profileDisplayName').textContent=profile.name;$('profilePseudo').value=profile.name;$('profileIdentifier').textContent=profile.id;
+          $('avatarChoices').innerHTML=AVATARS.map(a=>`<button class="avatar-choice ${a===profile.avatar?'selected':''}" data-avatar="${a}" type="button" aria-label="Choisir cet avatar" aria-pressed="${a===profile.avatar}"><img src="${avatarSrc(a)}" alt=""></button>`).join('');
+          $('avatarChoices').querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{profile.avatar=b.dataset.avatar;persistProfile();renderProfile();syncSharedProfile();});
+          const oldFriends=profile.friends||[];
+          if(oldFriends.length&&!window.__profileLegacyFriendsMigrated){$('friendList').innerHTML=oldFriends.map(f=>`<div class="friend-item"><span>${esc(typeof f==='string'?f:(f.name||f.pseudo||'Ami'))}</span><small class="tiny">Ancien contact local</small></div>`).join('');}
         }
-        function toggleAvatarChoices(force){
-            const panel=$('avatarChoicesPanel'),willShow=typeof force==='boolean'?!force:panel.classList.contains('hidden');
-            panel.classList.toggle('hidden',!willShow);
-            $('toggleAvatarChoices').setAttribute('aria-expanded',String(willShow));
-            $('toggleAvatarChoices').textContent=willShow?'Masquer le choix de l’avatar':'Afficher le choix de l’avatar';
+        function saveProfileData(){profile.name=$('profilePseudo').value.trim().slice(0,18)||'Joueur';profile.pseudo=profile.name;persistProfile();renderProfile();syncSharedProfile();}
+        const profileSupabaseConfig=window.SUPABASE_CONFIG||{};
+        const profileDb=(profileSupabaseConfig.url&&profileSupabaseConfig.anonKey&&window.supabase)?window.supabase.createClient(profileSupabaseConfig.url,profileSupabaseConfig.anonKey):null;
+        let profileUser=null;
+        const profileStatus=message=>{$('profileAuthStatus').textContent=message||'';};
+        async function syncSharedProfile(){
+          if(!profileDb||!profileUser)return;
+          const row={user_id:profileUser.id,display_name:profile.name.slice(0,24),avatar:profile.avatar,custom_avatar:profile.customAvatar||null};
+          const {error}=await profileDb.from('player_profiles').upsert(row,{onConflict:'user_id'});
+          if(error)profileStatus('Profil local enregistré. Synchronisation : '+error.message);
+          else profileStatus('Profil synchronisé avec ton compte.');
+          await loadOnlineFriends();
         }
+        function friendAvatarHTML(f){const src=f.avatar==='custom'&&f.custom_avatar?f.custom_avatar:(f.avatar?`assets/avatar/${encodeURIComponent(String(f.avatar).replace(/^assets\/avatar\//,''))}`:'');return src?`<img class="friend-avatar" src="${esc(src)}" alt="" onerror="this.hidden=true">`:'<span class="friend-avatar">🙂</span>';}
+        async function loadOnlineFriends(){
+          if(!profileDb||!profileUser)return;
+          const [{data:friends,error:friendsError},{data:requests,error:requestsError}] = await Promise.all([
+            profileDb.rpc('get_friend_profiles'),profileDb.rpc('get_pending_friend_requests')
+          ]);
+          $('friendList').innerHTML=friendsError?`<p class="tiny">${esc(friendsError.message)}</p>`:((friends||[]).map(f=>`<div class="friend-item"><div class="friend-main">${friendAvatarHTML(f)}<strong>${esc(f.display_name)}</strong></div><button class="btn secondary" data-unfriend="${f.user_id}" type="button">Retirer</button></div>`).join('')||'<p class="tiny">Aucun ami pour le moment.</p>');
+          $('friendList').querySelectorAll('[data-unfriend]').forEach(b=>b.onclick=async()=>{const id=b.dataset.unfriend;const {error}=await profileDb.from('friendships').delete().or(`and(requester_id.eq.${profileUser.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${profileUser.id})`);profileStatus(error?.message||'Ami retiré.');loadOnlineFriends();});
+          $('friendRequests').innerHTML=requestsError?`<p class="tiny">${esc(requestsError.message)}</p>`:((requests||[]).map(r=>`<div class="friend-item"><div class="friend-main">${friendAvatarHTML(r)}<strong>${esc(r.display_name)}</strong></div><div class="friend-actions"><button class="btn" data-accept-friend="${r.id}" type="button">Accepter</button><button class="btn secondary" data-decline-friend="${r.id}" type="button">Refuser</button></div></div>`).join('')||'<p class="tiny">Aucune demande en attente.</p>');
+          $('friendRequests').querySelectorAll('[data-accept-friend]').forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.acceptFriend,'accepted'));
+          $('friendRequests').querySelectorAll('[data-decline-friend]').forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.declineFriend,'declined'));
+        }
+        async function respondFriendRequest(id,status){const {error}=await profileDb.from('friendships').update({status}).eq('id',id);profileStatus(error?.message||(status==='accepted'?'Demande acceptée.':'Demande refusée.'));loadOnlineFriends();}
+        async function refreshProfileAuth(){
+          if(!profileDb){profileUser=null;$('profileAuthFields').hidden=false;$('profileSignOut').hidden=true;$('friendCodePanel').hidden=true;profileStatus('Supabase non configuré : vérifie assets/js/config.js.');return;}
+          const {data:{session}}=await profileDb.auth.getSession();profileUser=session?.user||null;
+          $('profileAuthFields').hidden=!!profileUser;$('profileSignOut').hidden=!profileUser;$('friendCodePanel').hidden=!profileUser;
+          if(!profileUser){profileStatus('Non connecté. Le profil reste disponible localement.');return;}
+          profileStatus('Connecté : '+(profileUser.email||'compte joueur'));
+          await syncSharedProfile();
+          const {data:row,error}=await profileDb.from('player_profiles').select('friend_code').eq('user_id',profileUser.id).maybeSingle();
+          if(!error&&row?.friend_code)$('myFriendCode').textContent=row.friend_code;
+          else if(error)profileStatus('Compte connecté, mais code ami indisponible : '+error.message);
+        }
+        async function sendProfileFriendRequest(){
+          if(!profileDb||!profileUser){profileStatus('Connecte-toi pour ajouter un ami.');return;}
+          const code=$('friendCodeInput').value.trim().toUpperCase();if(!code){profileStatus('Saisis un code ami.');return;}
+          const {error}=await profileDb.rpc('send_friend_request_by_code',{p_friend_code:code});
+          profileStatus(error?.message||'Demande envoyée !');$('friendCodeInput').value='';loadOnlineFriends();
+        }
+        renderProfile();
 
 
-        persistProfile(); renderProfile(); bind('toggleAvatarChoices','onclick',()=>toggleAvatarChoices()); $('countVal').textContent = GAME_CONFIG.countGoal.default; $('targetVal').textContent = GAME_CONFIG.secretAnswers.default; $('roundVal').textContent = GAME_CONFIG.rounds.default; $('playersVal').textContent = GAME_CONFIG.players.default; populateTimeOptions(); const bind = (id, event, fn) => { const el = $(id); if (el) el[event] = fn }; bind('resumeBtn', 'onclick', () => loadGame()); bind('newGameBtn', 'onclick', () => { let next = 'count'; try { next = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').mode || 'count' } catch (e) { } if (confirm('Commencer une nouvelle partie ? La partie sauvegardée sera remplacée.')) { clearSave(); chooseMode(next) } }); bind('statsBtn', 'onclick', () => { renderStats(); show('stats') }); bind('profileHomeCard','onclick',()=>{renderProfile();show('profile')}); $('profileHomeCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renderProfile();show('profile')}}); bind('saveProfile','onclick',()=>{saveProfileData();show('home')}); bind('addFriend','onclick',()=>{const v=$('friendInput').value.trim();if(!v)return;const key=v.toLocaleLowerCase();if(!profile.friends.some(x=>(typeof x==='string'?x:(x.name||x.id||'')).toLocaleLowerCase()===key))profile.friends.push(v);$('friendInput').value='';persistProfile();renderProfile()}); bind('resetStatsBtn', 'onclick', () => { if (confirm('Effacer toutes les statistiques ?')) { stats = { games: 0, rounds: 0, answers: 0, points: 0, wins: 0, topics: {}, history: [] }; saveStats(); renderStats() } }); bind('targetStartBtn', 'onclick', startTargetChallenge); bind('startSoloBet','onclick',() => { soloBet = Number($('soloBetValue').textContent); $('soloBetPanel').classList.add('hidden'); $('answerline').classList.remove('hidden'); $('endTurn').classList.remove('hidden'); timeRemaining = timeLimit; startTimer(true); saveGame(); $('answerInput').focus(); }); bind('soloBetMinus','onclick',() => step('soloBetValue',-1,1,Math.max(1,answerBank.length))); bind('soloBetPlus','onclick',() => step('soloBetValue',1,1,Math.max(1,answerBank.length))); bind('bidMinus', 'onclick', () => step('bidValue', -1, 1, Math.max(1, answerBank.length))); bind('bidPlus', 'onclick', () => step('bidValue', 1, 1, Math.max(1, answerBank.length))); bind('bidSubmit', 'onclick', () => submitBid(false)); bind('bidPass', 'onclick', () => submitBid(true)); bind('failedContractBtn', 'onclick', failedContract); bind('goCount', 'onclick', () => { beep(); chooseMode('count') }); bind('goTargets', 'onclick', () => { beep(); chooseMode('targets') }); bind('howBtn', 'onclick', () => show('how')); bind('settingsBtn', 'onclick', () => show('settings')); bind('soundQuick', 'onclick', () => { sound.buttons = !sound.buttons; $('soundQuick').textContent = sound.buttons ? '🔊' : '🔇'; beep() }); document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => show('home')); bind('toggleDomains', 'onclick', () => toggleDomainChoices()); bind('allThemes', 'onclick', () => { $('themeGrid').querySelectorAll('input').forEach(x => x.checked = true); document.querySelectorAll('.theme').forEach(x => x.classList.add('active')) }); bind('noThemes', 'onclick', () => { $('themeGrid').querySelectorAll('input').forEach(x => x.checked = false) });
+        renderProfile(); $('countVal').textContent = GAME_CONFIG.countGoal.default; $('targetVal').textContent = GAME_CONFIG.secretAnswers.default; $('roundVal').textContent = GAME_CONFIG.rounds.default; $('playersVal').textContent = GAME_CONFIG.players.default; populateTimeOptions(); const bind = (id, event, fn) => { const el = $(id); if (el) el[event] = fn }; bind('resumeBtn', 'onclick', () => loadGame()); bind('newGameBtn', 'onclick', () => { let next = 'count'; try { next = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').mode || 'count' } catch (e) { } if (confirm('Commencer une nouvelle partie ? La partie sauvegardée sera remplacée.')) { clearSave(); chooseMode(next) } }); bind('statsBtn', 'onclick', () => { renderStats(); show('stats') }); bind('profileHomeCard','onclick',()=>{renderProfile();show('profile')}); $('profileHomeCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renderProfile();show('profile')}}); bind('saveProfile','onclick',()=>{saveProfileData();show('home')});
+        bind('toggleAvatarChoices','onclick',()=>{const panel=$('avatarChoicesPanel'),btn=$('toggleAvatarChoices'),showing=panel.hidden;panel.hidden=!showing;btn.setAttribute('aria-expanded',String(showing));btn.textContent=showing?'Masquer le choix de l’avatar':'Afficher le choix de l’avatar';});
+        bind('profileSignUp','onclick',async()=>{if(!profileDb){profileStatus('Supabase non configuré.');return;}const email=$('profileEmail').value.trim(),password=$('profilePassword').value;if(!email||password.length<6){profileStatus('Saisis un e-mail et un mot de passe de 6 caractères minimum.');return;}const {error}=await profileDb.auth.signUp({email,password});profileStatus(error?error.message:'Compte créé. Confirme ton adresse e-mail si Supabase le demande.');await refreshProfileAuth();});
+        bind('profileSignIn','onclick',async()=>{if(!profileDb){profileStatus('Supabase non configuré.');return;}const {error}=await profileDb.auth.signInWithPassword({email:$('profileEmail').value.trim(),password:$('profilePassword').value});if(error)profileStatus(error.message);else await refreshProfileAuth();});
+        bind('profileSignOut','onclick',async()=>{if(profileDb){await profileDb.auth.signOut();await refreshProfileAuth();}});
+        bind('copyFriendCode','onclick',()=>{const code=$('myFriendCode').textContent;if(code&&code!=='—')navigator.clipboard?.writeText(code).then(()=>profileStatus('Code ami copié.')).catch(()=>profileStatus('Copie non disponible sur ce navigateur.'));});
+        if(profileDb){profileDb.auth.onAuthStateChange(()=>setTimeout(refreshProfileAuth,0));refreshProfileAuth();}
+ bind('sendFriendRequest','onclick',sendProfileFriendRequest); bind('resetStatsBtn', 'onclick', () => { if (confirm('Effacer toutes les statistiques ?')) { stats = { games: 0, rounds: 0, answers: 0, points: 0, wins: 0, topics: {}, history: [] }; saveStats(); renderStats() } }); bind('targetStartBtn', 'onclick', startTargetChallenge); bind('startSoloBet','onclick',() => { soloBet = Number($('soloBetValue').textContent); $('soloBetPanel').classList.add('hidden'); $('answerline').classList.remove('hidden'); $('endTurn').classList.remove('hidden'); timeRemaining = timeLimit; startTimer(true); saveGame(); $('answerInput').focus(); }); bind('soloBetMinus','onclick',() => step('soloBetValue',-1,1,Math.max(1,answerBank.length))); bind('soloBetPlus','onclick',() => step('soloBetValue',1,1,Math.max(1,answerBank.length))); bind('bidMinus', 'onclick', () => step('bidValue', -1, 1, Math.max(1, answerBank.length))); bind('bidPlus', 'onclick', () => step('bidValue', 1, 1, Math.max(1, answerBank.length))); bind('bidSubmit', 'onclick', () => submitBid(false)); bind('bidPass', 'onclick', () => submitBid(true)); bind('failedContractBtn', 'onclick', failedContract); bind('goCount', 'onclick', () => { beep(); chooseMode('count') }); bind('goTargets', 'onclick', () => { beep(); chooseMode('targets') }); bind('howBtn', 'onclick', () => show('how')); bind('settingsBtn', 'onclick', () => show('settings')); bind('soundQuick', 'onclick', () => { sound.buttons = !sound.buttons; $('soundQuick').textContent = sound.buttons ? '🔊' : '🔇'; beep() }); document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => show('home')); bind('toggleDomains', 'onclick', () => toggleDomainChoices()); bind('allThemes', 'onclick', () => { $('themeGrid').querySelectorAll('input').forEach(x => x.checked = true); document.querySelectorAll('.theme').forEach(x => x.classList.add('active')) }); bind('noThemes', 'onclick', () => { $('themeGrid').querySelectorAll('input').forEach(x => x.checked = false) });
         $('themeGrid').onchange = e => e.target.closest('.theme')?.classList.toggle('active', e.target.checked);
         bind('countMinus', 'onclick', () => step('countVal', -1, GAME_CONFIG.countGoal.min, GAME_CONFIG.countGoal.max)); bind('countPlus', 'onclick', () => step('countVal', 1, GAME_CONFIG.countGoal.min, GAME_CONFIG.countGoal.max)); bind('targetMinus', 'onclick', () => step('targetVal', -1, GAME_CONFIG.secretAnswers.min, GAME_CONFIG.secretAnswers.max)); bind('targetPlus', 'onclick', () => step('targetVal', 1, GAME_CONFIG.secretAnswers.min, GAME_CONFIG.secretAnswers.max)); bind('roundMinus', 'onclick', () => step('roundVal', -1, GAME_CONFIG.rounds.min, GAME_CONFIG.rounds.max)); bind('roundPlus', 'onclick', () => step('roundVal', 1, GAME_CONFIG.rounds.min, GAME_CONFIG.rounds.max)); bind('playersMinus', 'onclick', () => { playerCount = Math.max(GAME_CONFIG.players.min, playerCount - 1); $('playersVal').textContent = playerCount; setupPlayers() }); bind('playersPlus', 'onclick', () => { playerCount = Math.min(GAME_CONFIG.players.max, playerCount + 1); $('playersVal').textContent = playerCount; setupPlayers() });
         document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { play = b.dataset.play; document.querySelectorAll('[data-play]').forEach(x => x.classList.toggle('selected', x === b)); updatePlay() });
