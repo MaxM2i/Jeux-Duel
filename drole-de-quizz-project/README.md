@@ -46,3 +46,14 @@ Tester compte/connexion, génération IA, enregistrement vocal, lecture sur deux
 
 ## Sécurité et évolutions avant ouverture publique
 Les routes IA/voix sont protégées par limitation de débit mais cette première version ne lie pas encore chaque appel à un utilisateur Supabase authentifié. Avant une ouverture publique, ajouter validation du JWT côté serveur, quotas et budgets par utilisateur, journalisation du consentement vocal et suppression des voix à la demande. Les historiques complets de parties ne sont pas encore synchronisés dans le cloud.
+
+
+## Correctifs de la version du 22/11/2026
+
+- L'activation de `createOnline` est centralisée dans `updateSetupActions()` : le bouton dépend maintenant du mode en ligne réel (Multijoueur **ou Défi en ligne**), d'une thématique choisie et d'un pseudo renseigné.
+- Les résultats des défis et des salons en ligne utilisent un podium commun (`podiumHTML`) et une animation de confettis (`launchWinnerConfetti`).
+- En partie en ligne, chaque appareil lit la question avec la voix de l'hôte. Chaque client envoie ensuite `voiceReady`. Lorsque tous les appareils ont terminé la lecture, l'hôte prononce le signal « Top » et diffuse `questionStart`.
+- Le chronomètre de réponse commence après le signal, pas au début de la lecture. L'hôte reste l'autorité pour accepter les réponses et applique une petite marge technique réseau de 1,5 seconde afin de ne pas pénaliser les appareils qui reçoivent le signal avec un léger retard.
+- Les principaux réglages de durée restent dans `assets/js/game-config.js`.
+
+Les scripts `assets/js/game.js` et `assets/js/voice.js` ont été vérifiés avec `node --check`. Un véritable test multi-appareils reste nécessaire sur le réseau de production (PeerJS/STUN/TURN et voix distante).
