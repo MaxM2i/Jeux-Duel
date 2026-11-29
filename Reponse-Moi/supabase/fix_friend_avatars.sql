@@ -32,3 +32,31 @@ $$;
 
 revoke all on function public.get_friend_profiles() from public;
 grant execute on function public.get_friend_profiles() to authenticated;
+
+
+-- Les demandes reçues renvoient aussi l'avatar personnalisé.
+drop function if exists public.get_pending_friend_requests();
+create function public.get_pending_friend_requests()
+returns table(
+  id uuid,
+  requester_id uuid,
+  display_name text,
+  avatar text,
+  custom_avatar text,
+  created_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select f.id, f.requester_id, p.display_name, p.avatar, p.custom_avatar, f.created_at
+  from public.friendships f
+  join public.player_profiles p on p.user_id = f.requester_id
+  where f.addressee_id = auth.uid()
+    and f.status = 'pending'
+  order by f.created_at desc;
+$$;
+
+revoke all on function public.get_pending_friend_requests() from public;
+grant execute on function public.get_pending_friend_requests() to authenticated;

@@ -6,7 +6,7 @@
    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
    <meta name="theme-color" content="#172554">
    <title>MathRush — jeu de maths</title>
-   <link rel="stylesheet" href="assets/css/player-profile.css">
+   <link rel="stylesheet" href="../assets/css/platform.css">\n   <link rel="stylesheet" href="../assets/css/platform.css">\n   <link rel="stylesheet" href="assets/css/player-profile.css">
    <link rel="stylesheet" href="assets/css/mathrush.css">
    <link rel="stylesheet" href="assets/css/model-custom.css">
 </head>
@@ -14,7 +14,7 @@
 <body>
    <div class="app">
       <header class="topbar">
-         <div class="logo">Math<span>Rush</span> ⚡</div>
+         <div class="logo"><a href="../" style="color:inherit;text-decoration:none">Math<span>Rush</span> ⚡</a></div>
          <div class="top-actions">
             <div class="stats">
                <div class="stat">⭐ <span id="totalPoints">0</span></div>
@@ -35,7 +35,7 @@
             <button class="menu-card duel-card" id="goDuel"><span class="emoji">⚔️</span><strong>Défi à
                   deux</strong><small>Affronte un ami en direct sur 10 manches.</small></button>
             <button class="menu-card" id="goLocal"><span class="emoji">👥</span><strong>Multijoueur en ligne</strong><small>Crée un salon pour 3 à 8 joueurs.</small></button><button class="menu-card" id="goDuoGogo"><span class="emoji">🧩</span><strong>Duo à gogo</strong><small>Associe un maximum de calculs et résultats en 60 secondes.</small></button><button class="menu-card" id="goQuests"><span class="emoji">🎁</span><strong>Mes quêtes</strong><small>Des objectifs à réussir seul ou avec un ami.</small></button>
-            <button class="menu-card" id="goProfile"><span class="emoji" id="homeAvatar"><img src="assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar"></span><strong>Mon profil</strong><small>Ton avatar, tes statistiques, tes records et tes récompenses.</small></button>
+            <button class="menu-card" id="goProfile"><span class="emoji" id="homeAvatar"><img src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar"></span><strong>Mon profil</strong><small>Ton avatar, tes statistiques, tes records et tes récompenses.</small></button>
          </div>
          <div class="panel section-gap">
             <div class="kicker">Ta progression</div>
@@ -78,7 +78,7 @@
       <section class="screen" id="profileScreen">
          <div class="backline"><button class="iconbtn" data-home>← Menu</button><span class="kicker">Espace joueur</span></div>
          <div class="panel profile-hero">
-            <div class="profile-avatar-large" id="profileAvatarPreview"><img src="assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar"></div>
+            <div class="profile-avatar-large" id="profileAvatarPreview"><img src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar"></div>
             <div><div class="kicker">MON PROFIL MATHRUSH</div><h2 id="profileDisplayName">Super calculateur</h2><p class="small-note">Personnalise ton personnage et suis tes progrès.</p></div>
          </div>
          <div class="panel section-gap">
@@ -112,6 +112,25 @@
          </div>
          <div class="panel section-gap">
             <h3>Mes trophées</h3><div id="profileBadges" class="profile-badges"></div>
+         </div>
+         <div class="panel section-gap platform-auth-card" id="platformAccountPanel">
+            <h3>🔐 Mon compte Jeux-Duel</h3>
+            <p class="small-note">Le même compte, le même profil et les mêmes amis dans les trois jeux.</p><p class="small-note">Identifiant joueur : <b id="platformLocalPlayerId">—</b></p>
+            <div id="platformLoginFields">
+               <input class="field platform-field" id="platformEmail" type="email" autocomplete="email" placeholder="Adresse e-mail">
+               <input class="field platform-field" id="platformPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
+               <div class="platform-actions"><button type="button" id="platformSignIn">Se connecter</button><button type="button" class="secondary" id="platformSignUp">Créer un compte</button></div>
+            </div>
+            <button type="button" id="platformSignOut" class="btn btn-soft full" hidden>Se déconnecter</button>
+            <p class="platform-status" id="platformAuthStatus" role="status">Vérification de la connexion…</p>
+            <div id="platformFriendsPanel" hidden>
+               <h4>Mon code ami</h4><p class="platform-code" id="platformFriendCode">—</p>
+               <button type="button" class="btn btn-soft" id="platformCopyCode">Copier mon code</button>
+               <h4>Ajouter un ami</h4><input class="field platform-field" id="platformFriendInput" maxlength="12" placeholder="Code ami">
+               <button type="button" class="btn btn-main full" id="platformAddFriend">Envoyer une demande</button>
+               <h4>Mes amis</h4><div id="platformFriendsList"><p class="platform-muted">Chargement…</p></div>
+               <h4>Demandes reçues</h4><div id="platformFriendRequests"><p class="platform-muted">Chargement…</p></div>
+            </div>
          </div>
          <div class="panel section-gap">
             <h3>Mes statistiques par type</h3>
@@ -165,7 +184,7 @@
                id="duelRoundLabel">Manche 0 / 10</span></div>
          <div class="panel">
             <div class="kicker">Duel en direct</div>
-            <div class="duel-score"><span><img id="duelMyAvatar" src="assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt=""><b id="duelMyName">Toi</b> : <b id="myScore">0</b></span><span><img id="duelOpponentAvatar" src="assets/avatar/3d-rendering-cartoon-man-beach.jpg" alt=""><b id="duelOpponentName">Adversaire</b> : <b id="opScore">0</b></span></div>
+            <div class="duel-score"><span><img id="duelMyAvatar" src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt=""><b id="duelMyName">Toi</b> : <b id="myScore">0</b></span><span><img id="duelOpponentAvatar" src="../assets/avatar/3d-rendering-cartoon-man-beach.jpg" alt=""><b id="duelOpponentName">Adversaire</b> : <b id="opScore">0</b></span></div>
             <div class="countdown" id="duelCountdown">3</div>
             <div id="duelQuestion"></div>
             <div class="feedback" id="duelFeedback"></div>
@@ -186,6 +205,9 @@
          <div class="panel" id="mathLocalPlay" style="display:none"><div class="kicker" id="mathTurn"></div><h2 id="mathLocalQuestion"></h2><div id="mathLocalVisual"></div><div id="mathLocalOptions" class="choices"></div><div class="feedback" id="mathLocalFeedback"></div><div id="mathLocalScores" class="status"></div><button class="btn btn-soft full" id="mathNextLocal" style="display:none">Joueur suivant</button><div id="mathPodiumResult" class="podium-result" style="display:none" aria-live="polite"></div></div>
       </section>
    </div>
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+   <script src="../assets/js/platform-config.js"></script>
+   <script src="../assets/js/platform-auth.js"></script>
    <script src="assets/js/player-profile.js"></script>
    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
    <script src="assets/js/config.js" defer></script>

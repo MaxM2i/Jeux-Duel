@@ -1,0 +1,43 @@
+# Jeux-Duel — plateforme multi-jeux
+
+## Publication GitHub Pages
+
+Publier le contenu de ce dossier à la racine du dépôt `Jeux-Duel`. La page d'accueil est `index.html` et les jeux sont accessibles depuis :
+- `drole-de-quizz-project/`
+- `Reponse-Moi/`
+- `MathRush_modulaire/`
+
+Les avatars sont centralisés dans `assets/avatar/`. Les trois jeux les chargent maintenant depuis `../assets/avatar/` ; ne recrée pas de dossiers d'avatars dans les sous-projets.
+
+## Compte commun Supabase
+
+Les trois jeux chargent `assets/js/platform-config.js` et `assets/js/platform-auth.js`. La configuration Supabase est centralisée dans `assets/js/platform-config.js` (URL de projet + clé publique publishable). La clé `service_role` ne doit jamais être ajoutée au dépôt.
+
+Les sessions Supabase sont partagées entre les trois jeux parce qu'ils sont servis sous la même origine GitHub Pages et utilisent le même projet Supabase. Le profil local partagé utilise `player_profile_v1` dans le stockage du navigateur.
+
+### Réglages du tableau de bord Supabase
+
+Dans **Authentication → URL Configuration** :
+- **Site URL** : `https://maxm2i.github.io/Jeux-Duel/`
+- **Redirect URLs** : `https://maxm2i.github.io/Jeux-Duel/**`
+- Facultatif en local : `http://localhost:5500/**` et `http://127.0.0.1:5500/**`
+
+Chaque inscription transmet aussi l'URL de la page du jeu courant (`emailRedirectTo`) : après confirmation, le joueur revient dans le jeu depuis lequel il a créé son compte. Si un futur jeu est publié sous un autre domaine/dépôt, ajouter son URL à la liste autorisée.
+
+### Tables / migrations
+
+Les projets conservent les scripts SQL existants dans `drole-de-quizz-project/supabase/`. Pour un projet Supabase neuf, exécuter dans cet ordre :
+1. `drole-de-quizz-project/supabase/schema.sql`
+2. `drole-de-quizz-project/supabase/friends_and_invitations_migration.sql`
+3. `drole-de-quizz-project/supabase/stats_room_presence_migration.sql`
+4. `drole-de-quizz-project/supabase/fix_friend_avatars.sql`
+
+Les fichiers `drole_de_quizz_supabase_schema.sql` et `drole_de_quizz_friends_invitations_migration.sql` sont des copies nommées pour référence et ne doivent pas être exécutés une seconde fois.
+
+## MathRush
+
+MathRush utilise maintenant la même authentification, le même profil et les mêmes tables d'amis. Le parcours, les niveaux, les exercices, le labo, les duels et le multijoueur existants restent gérés par ses modules propres. Le bloc de compte et les amis sont accessibles depuis **Mon profil**.
+
+## Backend Drôle de quizz
+
+`API_BASE_URL` dans `drole-de-quizz-project/assets/js/config.js` reste réservé au backend IA/voix. `http://localhost:3000` ne sert pas à l'authentification Supabase. Il faudra le remplacer par l'URL HTTPS du backend si les fonctions IA/voix sont utilisées en production.

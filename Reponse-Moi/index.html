@@ -817,7 +817,7 @@
         </header>
 
         <section class="screen active" id="home">
-            <div class="hero">
+            <div class="hero"><a class="tiny" href="../" style="display:inline-block;margin-bottom:12px;color:inherit;text-decoration:none">← Tous les jeux</a>
                 <div class="kicker">Le jeu où ta mémoire fait la différence</div>
                 <h1>Tu penses en<br>trouver combien ?</h1>
                 <p>Choisis un thème, relève le défi et marque des points avec tes connaissances. Seul ou jusqu'à 6
@@ -837,7 +837,7 @@
                         class="btn secondary" id="newGameBtn">Nouvelle partie</button></div>
             </div>
             <div class="panel profile-card" id="profileHomeCard" role="button" tabindex="0">
-                <div class="profile-avatar" id="homeAvatar"><img src="assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar du joueur"></div><div style="flex:1"><h2 style="margin:0 0 4px">👤 Mon profil</h2><p id="homeProfileSummary" style="margin:0">Choisis ton avatar et ton pseudo, retrouve tes amis.</p></div><b>›</b>
+                <div class="profile-avatar" id="homeAvatar"><img src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar du joueur"></div><div style="flex:1"><h2 style="margin:0 0 4px">👤 Mon profil</h2><p id="homeProfileSummary" style="margin:0">Choisis ton avatar et ton pseudo, retrouve tes amis.</p></div><b>›</b>
             </div>
             <div class="panel">
                 <h2>📊 Tes statistiques</h2>
@@ -1049,7 +1049,7 @@
             <button class="back" data-home>← Accueil</button>
             <div class="hero"><div class="kicker">Espace joueur partagé</div><h1>Mon profil</h1><p>Retrouve la même identité et tes amis dans les jeux compatibles.</p></div>
             <div class="panel profile-hero">
-                <div class="profile-avatar-large" id="profileAvatarPreview"><img src="assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar du joueur"></div>
+                <div class="profile-avatar-large" id="profileAvatarPreview"><img src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar du joueur"></div>
                 <div><div class="kicker">MON PROFIL JOUEUR</div><h2 id="profileDisplayName">Joueur</h2><p class="tiny">Ton pseudo et ton avatar sont partagés avec Drôle de quizz sur le même navigateur et la même origine.</p></div>
             </div>
             <div class="panel">
@@ -1113,6 +1113,8 @@
     </div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="assets/js/config.js"></script>
+   <script src="../assets/js/platform-config.js"></script>
+   <script src="../assets/js/platform-auth.js"></script>
     <script>
         const $ = id => document.getElementById(id);
         const topics = [
@@ -1493,8 +1495,8 @@
           let p=null;try{p=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch(e){}
           // Migration transparente de l'ancien profil propre à Réponse-Moi.
           if(!p){try{const old=JSON.parse(localStorage.getItem('reponseMoiProfileV1')||'null');if(old)p={name:old.pseudo,avatar:AVATARS[0],id:old.id,friends:old.friends||[]}}catch(e){}}
-          if(!p)p={name:'Joueur',avatar:randomProfileAvatar(),id:'RM-'+Math.random().toString(36).slice(2,10).toUpperCase(),friends:[]};
-          if(!p.name)p.name=p.pseudo||'Joueur';p.name=String(p.name).slice(0,18);p.pseudo=p.name;
+          if(!p)p={name:'Super joueur',avatar:randomProfileAvatar(),id:'RM-'+Math.random().toString(36).slice(2,10).toUpperCase(),friends:[]};
+          if(!p.name)p.name=p.pseudo||'Super joueur';p.name=String(p.name).slice(0,18);p.pseudo=p.name;
           if(typeof p.avatar==='string')p.avatar=p.avatar.replace(/^assets\/avatar\//,'');
           if(!AVATARS.includes(p.avatar)&&p.avatar!=='custom')p.avatar=randomProfileAvatar();
           if(p.avatar==='custom'&&!String(p.customAvatar||'').startsWith('data:image/'))p.avatar=randomProfileAvatar();
@@ -1503,8 +1505,8 @@
           localStorage.setItem(PROFILE_KEY,JSON.stringify(p));return p;
         }
         let profile=getProfile();
-        const avatarSrc=a=>a==='custom'?profile.customAvatar:`assets/avatar/${encodeURIComponent(a||AVATARS[0])}`;
-        function persistProfile(){profile.name=String(profile.pseudo||profile.name||'Joueur').trim().slice(0,18)||'Joueur';profile.pseudo=profile.name;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}
+        const avatarSrc=a=>a==='custom'?profile.customAvatar:`../assets/avatar/${encodeURIComponent(a||AVATARS[0])}`;
+        function persistProfile(){profile.name=String(profile.pseudo||profile.name||'Super joueur').trim().slice(0,18)||'Super joueur';profile.pseudo=profile.name;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));window.dispatchEvent(new CustomEvent('jeux-profile-updated',{detail:{profile}}));}
         function renderProfile(){
           $('homeAvatar').innerHTML=`<img src="${avatarSrc(profile.avatar)}" alt="Avatar du joueur">`;
           $('homeProfileSummary').textContent=`${profile.name} · ${profile.friends.length} ami(s)`;
@@ -1515,9 +1517,9 @@
           const oldFriends=profile.friends||[];
           if(oldFriends.length&&!window.__profileLegacyFriendsMigrated){$('friendList').innerHTML=oldFriends.map(f=>`<div class="friend-item"><span>${esc(typeof f==='string'?f:(f.name||f.pseudo||'Ami'))}</span><small class="tiny">Ancien contact local</small></div>`).join('');}
         }
-        function saveProfileData(){profile.name=$('profilePseudo').value.trim().slice(0,18)||'Joueur';profile.pseudo=profile.name;persistProfile();renderProfile();syncSharedProfile();}
+        function saveProfileData(){profile.name=$('profilePseudo').value.trim().slice(0,18)||'Super joueur';profile.pseudo=profile.name;persistProfile();renderProfile();syncSharedProfile();}
         const profileSupabaseConfig=window.SUPABASE_CONFIG||{};
-        const profileDb=(profileSupabaseConfig.url&&profileSupabaseConfig.anonKey&&window.supabase)?window.supabase.createClient(profileSupabaseConfig.url,profileSupabaseConfig.anonKey):null;
+        const profileDb=(profileSupabaseConfig.url&&profileSupabaseConfig.anonKey&&window.supabase)?(window.JeuxPlatform?.client || window.supabase.createClient(profileSupabaseConfig.url,profileSupabaseConfig.anonKey)):null;
         let profileUser=null;
         const profileStatus=message=>{$('profileAuthStatus').textContent=message||'';};
         async function syncSharedProfile(){
@@ -1528,7 +1530,7 @@
           else profileStatus('Profil synchronisé avec ton compte.');
           await loadOnlineFriends();
         }
-        function friendAvatarHTML(f){const src=f.avatar==='custom'&&f.custom_avatar?f.custom_avatar:(f.avatar?`assets/avatar/${encodeURIComponent(String(f.avatar).replace(/^assets\/avatar\//,''))}`:'');return src?`<img class="friend-avatar" src="${esc(src)}" alt="" onerror="this.hidden=true">`:'<span class="friend-avatar">🙂</span>';}
+        function friendAvatarHTML(f){const src=f.avatar==='custom'&&f.custom_avatar?f.custom_avatar:(f.avatar?`../assets/avatar/${encodeURIComponent(String(f.avatar).replace(/^assets\/avatar\//,''))}`:'');return src?`<img class="friend-avatar" src="${esc(src)}" alt="" onerror="this.hidden=true">`:'<span class="friend-avatar">🙂</span>';}
         async function loadOnlineFriends(){
           if(!profileDb||!profileUser)return;
           const [{data:friends,error:friendsError},{data:requests,error:requestsError}] = await Promise.all([
@@ -1563,7 +1565,7 @@
 
         renderProfile(); $('countVal').textContent = GAME_CONFIG.countGoal.default; $('targetVal').textContent = GAME_CONFIG.secretAnswers.default; $('roundVal').textContent = GAME_CONFIG.rounds.default; $('playersVal').textContent = GAME_CONFIG.players.default; populateTimeOptions(); const bind = (id, event, fn) => { const el = $(id); if (el) el[event] = fn }; bind('resumeBtn', 'onclick', () => loadGame()); bind('newGameBtn', 'onclick', () => { let next = 'count'; try { next = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').mode || 'count' } catch (e) { } if (confirm('Commencer une nouvelle partie ? La partie sauvegardée sera remplacée.')) { clearSave(); chooseMode(next) } }); bind('statsBtn', 'onclick', () => { renderStats(); show('stats') }); bind('profileHomeCard','onclick',()=>{renderProfile();show('profile')}); $('profileHomeCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renderProfile();show('profile')}}); bind('saveProfile','onclick',()=>{saveProfileData();show('home')});
         bind('toggleAvatarChoices','onclick',()=>{const panel=$('avatarChoicesPanel'),btn=$('toggleAvatarChoices'),showing=panel.hidden;panel.hidden=!showing;btn.setAttribute('aria-expanded',String(showing));btn.textContent=showing?'Masquer le choix de l’avatar':'Afficher le choix de l’avatar';});
-        bind('profileSignUp','onclick',async()=>{if(!profileDb){profileStatus('Supabase non configuré.');return;}const email=$('profileEmail').value.trim(),password=$('profilePassword').value;if(!email||password.length<6){profileStatus('Saisis un e-mail et un mot de passe de 6 caractères minimum.');return;}const {error}=await profileDb.auth.signUp({email,password});profileStatus(error?error.message:'Compte créé. Confirme ton adresse e-mail si Supabase le demande.');await refreshProfileAuth();});
+        bind('profileSignUp','onclick',async()=>{if(!profileDb){profileStatus('Supabase non configuré.');return;}const email=$('profileEmail').value.trim(),password=$('profilePassword').value;if(!email||password.length<6){profileStatus('Saisis un e-mail et un mot de passe de 6 caractères minimum.');return;}const {error}=await profileDb.auth.signUp({email,password,options:{emailRedirectTo:(()=>{const u=new URL(location.href);u.search="";u.hash="";return u.toString();})()}});profileStatus(error?error.message:'Compte créé. Confirme ton adresse e-mail si Supabase le demande.');await refreshProfileAuth();});
         bind('profileSignIn','onclick',async()=>{if(!profileDb){profileStatus('Supabase non configuré.');return;}const {error}=await profileDb.auth.signInWithPassword({email:$('profileEmail').value.trim(),password:$('profilePassword').value});if(error)profileStatus(error.message);else await refreshProfileAuth();});
         bind('profileSignOut','onclick',async()=>{if(profileDb){await profileDb.auth.signOut();await refreshProfileAuth();}});
         bind('copyFriendCode','onclick',()=>{const code=$('myFriendCode').textContent;if(code&&code!=='—')navigator.clipboard?.writeText(code).then(()=>profileStatus('Code ami copié.')).catch(()=>profileStatus('Copie non disponible sur ce navigateur.'));});

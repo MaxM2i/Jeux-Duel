@@ -9,7 +9,7 @@
    if (avatar === 'custom' && typeof customAvatar === 'string' && customAvatar.startsWith('data:image/')) return customAvatar;
    if (!avatar || avatar === 'custom') return '';
    if (/^(https?:|data:image\/)/i.test(avatar)) return avatar;
-   return 'assets/avatar/' + encodeURIComponent(String(avatar).replace(/^assets\/avatar\//, ''));
+   return '../assets/avatar/' + encodeURIComponent(String(avatar).replace(/^assets\/avatar\//, ''));
  };
  const friendAvatar = f => { const src=avatarSrc(f.avatar, f.custom_avatar); return src ? `<img class="friend-avatar" src="${esc(src)}" alt="Avatar de ${esc(f.display_name)}" loading="lazy" onerror="this.hidden=true">` : '<span class="friend-avatar-fallback" aria-hidden="true">🙂</span>'; };
  async function refresh() {

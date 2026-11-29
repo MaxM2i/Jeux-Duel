@@ -37,3 +37,6 @@ Conserver `index.html`, `assets/` et `supabase/` dans la même racine. Le jeu re
 
 ## Vérifications
 Contrôles syntaxiques JavaScript et structure HTML réalisés. La connexion réelle au projet Supabase et les appels RPC nécessitent un test depuis le domaine autorisé du projet.
+
+## Intégration Jeux-Duel
+Le jeu partage désormais l'identité `player_profile_v1`, l'authentification Supabase et les amis avec Drôle de quizz et MathRush. La configuration commune et les scripts sont chargés depuis `../assets/js/`. Les avatars sont centralisés dans `../assets/avatar/`. Voir `../README-PLATEFORME.md` pour la configuration Supabase.

@@ -24,7 +24,7 @@
    function profileAvatarIdentity() { const profile = playerProfile.getProfile(); return { avatar: profile.avatar, customAvatar: profile.avatar === 'custom' ? profile.customAvatar : '' }; }
    function avatarSource(avatar, customAvatar = '') {
       if (avatar === 'custom' && /^data:image\/(?:webp|png|jpe?g|gif);base64,[A-Za-z0-9+/=]+$/.test(customAvatar)) return customAvatar;
-      return `assets/avatar/${encodeURIComponent(String(avatar || AVATARS[0]).replace(/^assets\/avatar\//, ''))}`;
+      return `../assets/avatar/${encodeURIComponent(String(avatar || AVATARS[0]).replace(/^assets\/avatar\//, ''))}`;
    }
    function avatarMarkup(avatar, customAvatar = '') { return `<img class="avatar-mini" src="${avatarSource(avatar, customAvatar)}" alt="">`; }
    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])); }

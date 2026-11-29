@@ -49,7 +49,7 @@
    }
 
    function imageUrl(avatar) {
-      return avatar.startsWith('data:image/') ? avatar : `assets/avatar/${encodeURIComponent(avatar)}`;
+      return avatar.startsWith('data:image/') ? avatar : `../assets/avatar/${encodeURIComponent(avatar)}`;
    }
 
    async function encodeAvatar(file) {
@@ -78,9 +78,10 @@
       if (!DEFAULT_AVATARS.includes(profile.avatar) && profile.avatar !== 'custom') profile.avatar = randomAvatar();
       if (profile.avatar === 'custom' && !profile.customAvatar) profile.avatar = randomAvatar();
       if (!profile.name) profile.name = 'Super joueur';
+      if (!profile.id) profile.id = 'JD-' + Math.random().toString(36).slice(2, 8).toUpperCase();
 
       function save() {
-         localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+         localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); window.dispatchEvent(new CustomEvent('jeux-profile-updated',{detail:{profile}}));
       }
 
       function render() {

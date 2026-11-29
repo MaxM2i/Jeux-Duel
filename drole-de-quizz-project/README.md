@@ -57,3 +57,6 @@ Les routes IA/voix sont protégées par limitation de débit mais cette premièr
 - Les principaux réglages de durée restent dans `assets/js/game-config.js`.
 
 Les scripts `assets/js/game.js` et `assets/js/voice.js` ont été vérifiés avec `node --check`. Un véritable test multi-appareils reste nécessaire sur le réseau de production (PeerJS/STUN/TURN et voix distante).
+
+## Intégration Jeux-Duel (plateforme commune)
+Le profil et l'authentification utilisent maintenant `../assets/js/platform-config.js` et `../assets/js/platform-auth.js`, communs aux trois jeux. Les avatars sont centralisés dans `../assets/avatar/`. L'inscription transmet l'URL courante comme destination de confirmation Supabase. Voir `../README-PLATEFORME.md` pour les URL autorisées et l'ordre des migrations.
