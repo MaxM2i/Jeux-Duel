@@ -6,7 +6,7 @@
    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
    <meta name="theme-color" content="#172554">
    <title>MathRush — jeu de maths</title>
-   <link rel="stylesheet" href="../assets/css/platform.css">\n   <link rel="stylesheet" href="../assets/css/platform.css">\n   <link rel="stylesheet" href="assets/css/player-profile.css">
+   <link rel="stylesheet" href="../assets/css/platform.css">\n   \n   <link rel="stylesheet" href="assets/css/player-profile.css">
    <link rel="stylesheet" href="assets/css/mathrush.css">
    <link rel="stylesheet" href="assets/css/model-custom.css">
 </head>
@@ -116,12 +116,18 @@
             <h3>Mes trophées</h3><div id="profileBadges" class="profile-badges"></div>
          </div>
          <div class="panel section-gap platform-auth-card" id="platformAccountPanel">
-            <h3>🔐 Mon compte Jeux-Duel</h3>
+            <h3>🔐 Mon compte Jeux Créamaxx</h3>
             <p class="small-note">Le même compte, le même profil et les mêmes amis dans les trois jeux.</p><p class="small-note">Identifiant joueur : <b id="platformLocalPlayerId">—</b></p>
             <div id="platformLoginFields">
                <input class="field platform-field" id="platformEmail" type="email" autocomplete="email" placeholder="Adresse e-mail">
                <input class="field platform-field" id="platformPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
                <div class="platform-actions"><button type="button" id="platformSignIn">Se connecter</button><button type="button" class="secondary" id="platformSignUp">Créer un compte</button></div>
+            </div>
+            <div class="platform-oauth-divider"><span>ou continuer avec</span></div>
+            <div class="platform-oauth-grid platform-oauth-grid--active">
+               <button type="button" data-oauth-provider="google">Google</button>
+               <button type="button" data-oauth-provider="discord">Discord</button>
+               <button type="button" data-oauth-provider="github">GitHub</button>
             </div>
             <button type="button" id="platformSignOut" class="btn btn-soft full" hidden>Se déconnecter</button>
             <p class="platform-status" id="platformAuthStatus" role="status">Vérification de la connexion…</p>
@@ -130,6 +136,12 @@
                <button type="button" class="btn btn-soft" id="platformCopyCode">Copier mon code</button>
                <h4>Ajouter un ami</h4><input class="field platform-field" id="platformFriendInput" maxlength="12" placeholder="Code ami">
                <button type="button" class="btn btn-main full" id="platformAddFriend">Envoyer une demande</button>
+               <h4>Inviter un ami par e-mail</h4>
+               <div class="platform-friend-invite">
+                  <input class="field platform-field" id="mathrushInviteEmail" type="email" autocomplete="email" placeholder="Adresse e-mail de ton ami">
+                  <button type="button" class="btn btn-main" data-invite-friend="mathrushInviteEmail">Envoyer l’invitation</button>
+               </div>
+               <p class="small-note">Ton ami pourra rejoindre Jeux Créamaxx et envoyer/recevoir une demande d’ami.</p>
                <h4>Mes amis</h4><div id="platformFriendsList"><p class="platform-muted">Chargement…</p></div>
                <h4>Demandes reçues</h4><div id="platformFriendRequests"><p class="platform-muted">Chargement…</p></div>
             </div>

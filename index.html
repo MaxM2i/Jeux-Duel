@@ -68,12 +68,11 @@
             <button type="button" class="secondary" id="platformSignUp">Créer un compte</button>
           </div>
           <div class="platform-oauth-divider"><span>ou continuer avec</span></div>
-          <div class="platform-oauth-grid">
-            <button type="button" data-oauth-provider="google">Google</button><button type="button" data-oauth-provider="facebook">Facebook</button>
-            <button type="button" data-oauth-provider="apple">Apple</button><button type="button" data-oauth-provider="azure">Microsoft</button>
-            <button type="button" data-oauth-provider="discord">Discord</button><button type="button" data-oauth-provider="github">GitHub</button>
-          </div>
-          <div class="platform-oauth-more"><select id="platformOtherProvider" aria-label="Autre fournisseur de connexion"><option value="">Autres fournisseurs…</option><option value="bitbucket">Bitbucket</option><option value="figma">Figma</option><option value="gitlab">GitLab</option><option value="linkedin_oidc">LinkedIn</option><option value="notion">Notion</option><option value="slack_oidc">Slack</option><option value="spotify">Spotify</option><option value="twitch">Twitch</option><option value="twitter">X / Twitter</option><option value="zoom">Zoom</option><option value="kakao">Kakao</option><option value="workos">WorkOS</option><option value="snapchat">Snapchat</option><option value="keycloak">Keycloak / OIDC</option></select><button type="button" data-oauth-select="platformOtherProvider">Continuer</button></div>
+<div class="platform-oauth-grid platform-oauth-grid--active">
+  <button type="button" data-oauth-provider="google">Google</button>
+  <button type="button" data-oauth-provider="discord">Discord</button>
+  <button type="button" data-oauth-provider="github">GitHub</button>
+</div>
         </div>
         <button type="button" id="platformSignOut" class="portal-signout" hidden>Se déconnecter</button>
         <p class="platform-status" id="platformAuthStatus" role="status">Vérification de la connexion…</p>

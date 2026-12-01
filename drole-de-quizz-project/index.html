@@ -149,10 +149,12 @@
                <label class="small" for="accountPassword">Mot de passe</label><input class="field" id="accountPassword" type="password" autocomplete="current-password">
                <button class="btn full" id="signIn">Se connecter</button>
                <button class="btn soft full" id="signUp">Créer mon compte</button>
-               <div class="platform-oauth-divider"><span>ou continuer avec</span></div><div class="platform-oauth-grid">
-                 <button type="button" data-oauth-provider="google">Google</button><button type="button" data-oauth-provider="facebook">Facebook</button><button type="button" data-oauth-provider="apple">Apple</button><button type="button" data-oauth-provider="azure">Microsoft</button><button type="button" data-oauth-provider="discord">Discord</button><button type="button" data-oauth-provider="github">GitHub</button>
-               </div>
-          <div class="platform-oauth-more"><select id="platformOtherProvider" aria-label="Autre fournisseur de connexion"><option value="">Autres fournisseurs…</option><option value="bitbucket">Bitbucket</option><option value="figma">Figma</option><option value="gitlab">GitLab</option><option value="linkedin_oidc">LinkedIn</option><option value="notion">Notion</option><option value="slack_oidc">Slack</option><option value="spotify">Spotify</option><option value="twitch">Twitch</option><option value="twitter">X / Twitter</option><option value="zoom">Zoom</option><option value="kakao">Kakao</option><option value="workos">WorkOS</option><option value="snapchat">Snapchat</option><option value="keycloak">Keycloak / OIDC</option></select><button type="button" data-oauth-select="platformOtherProvider">Continuer</button></div>
+               <div class="platform-oauth-divider"><span>ou continuer avec</span></div>
+<div class="platform-oauth-grid platform-oauth-grid--active">
+  <button type="button" data-oauth-provider="google">Google</button>
+  <button type="button" data-oauth-provider="discord">Discord</button>
+  <button type="button" data-oauth-provider="github">GitHub</button>
+</div>
             </div>
             <button class="btn soft full" id="signOut" hidden>Se déconnecter</button>
             <p class="small" id="accountStatus"></p>

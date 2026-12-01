@@ -41,3 +41,18 @@ MathRush utilise maintenant la même authentification, le même profil et les m�
 ## Backend Drôle de quizz
 
 `API_BASE_URL` dans `drole-de-quizz-project/assets/js/config.js` reste réservé au backend IA/voix. `http://localhost:3000` ne sert pas à l'authentification Supabase. Il faudra le remplacer par l'URL HTTPS du backend si les fonctions IA/voix sont utilisées en production.
+
+
+## Authentification et invitations e-mail (30/11/2026)
+- Connexion sociale commune ajoutée à la page d’accueil, Drôle de Quizz et Réponse-Moi : Google, Facebook, Apple, Microsoft, Discord et GitHub. Le service partagé accepte aussi plusieurs autres fournisseurs OAuth Supabase.
+- Invitation d’un ami par e-mail ajoutée aux espaces amis des trois interfaces. Elle utilise l’Edge Function `supabase/functions/invite-friend` et le template d’invitation Auth de Supabase.
+- Pour activer l’envoi : déployer la fonction, exécuter `supabase/migrations/20261130_friend_email_invites.sql`, et suivre `CONFIGURATION-AUTH-JEUX-CREAMAXX.md`. Aucun secret `service_role` n’est placé dans le site.
+- Les fournisseurs OAuth doivent être activés et configurés dans Supabase et chez leurs fournisseurs respectifs avant utilisation.
+
+
+## Mise à jour Auth / espace amis (décembre 2026)
+
+- Les interfaces Jeux Créamaxx, Drôle de Quizz, Réponse-Moi et MathRush n'affichent actuellement que Google, Discord et GitHub comme connexions sociales.
+- MathRush utilise désormais le même panneau de compte et d'amis : code ami, ajout par code, amis, demandes reçues et invitation par e-mail via la fonction Supabase `invite-friend`.
+- Les dimensions, espacements et champs du panneau de compte MathRush sont harmonisés avec la feuille de style partagée `assets/css/platform.css`.
+- Les autres fournisseurs restent disponibles dans le code d'authentification mais ne sont pas présentés dans l'interface tant qu'ils ne sont pas activés/configurés.
