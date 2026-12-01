@@ -112,6 +112,7 @@
       }
 
       .hero {
+         max-width: 100%;
          background: linear-gradient(145deg, #172554, #254a9c 62%, #397ce6);
          color: #fff;
          border-radius: 28px;

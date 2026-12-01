@@ -1,43 +1,1016 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-:root{color-scheme:dark;--bg:#090d1a;--panel:#11182a;--line:rgba(255,255,255,.1);--muted:#a9b3ca;--white:#f7f8ff;--violet:#9272ff;--cyan:#5de1e6}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 18% 0%,rgba(92,75,180,.28),transparent 36%),radial-gradient(ellipse at 90% 25%,rgba(33,162,183,.13),transparent 32%),var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh}
-a{color:inherit;text-decoration:none}.portal{width:min(1160px,calc(100% - 40px));margin:auto;padding:28px 0 64px}.nav{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;font:700 1.15rem 'Space Grotesk',sans-serif;letter-spacing:-.03em}.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#9476ff,#4ed8dd);box-shadow:0 10px 35px #765aff44;font-size:1.35rem}.nav-pill{border:1px solid var(--line);border-radius:999px;padding:10px 16px;color:#d9def0;font-size:.88rem}
-.hero{padding:94px 0 54px;max-width:780px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#c9c1ff;border:1px solid #a48aff44;background:#8b6cff14;border-radius:999px;padding:8px 13px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.hero h1{font:700 clamp(3rem,8vw,6.1rem)/.98 'Space Grotesk',sans-serif;letter-spacing:-.075em;margin:24px 0 20px}.hero h1 span{background:linear-gradient(100deg,#b6a4ff,#6ee4e6);color:transparent;background-clip:text}.hero p{font-size:clamp(1rem,2vw,1.2rem);line-height:1.7;color:var(--muted);max-width:610px;margin:0}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:24px 0 20px}.section-head h2{font:600 1.65rem 'Space Grotesk',sans-serif;margin:0}.section-head p{margin:0;color:var(--muted);font-size:.92rem}
-.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.game-card{position:relative;overflow:hidden;min-height:340px;padding:25px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:0 22px 70px #0003;display:flex;flex-direction:column;transition:transform .25s,border-color .25s,background .25s}.game-card:hover{transform:translateY(-7px);border-color:#a998ff99;background:linear-gradient(155deg,rgba(145,119,255,.16),rgba(255,255,255,.035))}.game-art{height:116px;display:flex;align-items:center;justify-content:center;position:relative}.game-icon{width:90px;height:90px;border-radius:27px;display:grid;place-items:center;font-size:3rem;transform:rotate(-7deg);box-shadow:0 18px 45px #0005}.math .game-icon{background:linear-gradient(145deg,#ffe27a,#ff9b55)}.quiz .game-icon{background:linear-gradient(145deg,#91f0e2,#4ca6e9)}.answers .game-icon{background:linear-gradient(145deg,#ff9fc4,#9d82ff)}.game-tag{position:absolute;top:0;right:0;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:#c5cce0;font-size:.7rem}.game-card h3{font:600 1.45rem 'Space Grotesk',sans-serif;margin:20px 0 8px}.game-card p{color:var(--muted);line-height:1.55;margin:0 0 24px;font-size:.92rem}.card-bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;color:#dcd5ff;font-weight:700;font-size:.9rem}.arrow{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#ffffff13;font-size:1.15rem}
-.footer{margin-top:54px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:#77839e;font-size:.8rem}
-@media(max-width:850px){.games{grid-template-columns:1fr 1fr}.hero{padding-top:72px}}@media(max-width:570px){.portal{width:min(100% - 28px,480px);padding-top:18px}.hero{padding:66px 0 38px}.games{grid-template-columns:1fr}.game-card{min-height:290px}.game-art{height:95px}.section-head{display:block}.section-head p{margin-top:7px}.footer{display:block;line-height:1.8}}
+
+:root {
+    color-scheme: dark;
+    --bg: #090d1a;
+    --panel: #11182a;
+    --line: rgba(255, 255, 255, .1);
+    --muted: #a9b3ca;
+    --white: #f7f8ff;
+    --violet: #9272ff;
+    --cyan: #5de1e6
+}
+
+* {
+    box-sizing: border-box
+}
+
+html {
+    scroll-behavior: smooth
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(ellipse at 18% 0%, rgba(92, 75, 180, .28), transparent 36%), radial-gradient(ellipse at 90% 25%, rgba(33, 162, 183, .13), transparent 32%), var(--bg);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh
+}
+
+a {
+    color: inherit;
+    text-decoration: none
+}
+
+.portal {
+    width: min(1160px, calc(100% - 40px));
+    margin: auto;
+    padding: 28px 0 64px
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 700 1.15rem 'Space Grotesk', sans-serif;
+    letter-spacing: -.03em
+}
+
+.brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #9476ff, #4ed8dd);
+    box-shadow: 0 10px 35px #765aff44;
+    font-size: 1.35rem
+}
+
+.nav-pill {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 10px 16px;
+    color: #d9def0;
+    font-size: .88rem
+}
+
+.hero {
+    padding: 94px 0 54px;
+    max-width: 780px
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #c9c1ff;
+    border: 1px solid #a48aff44;
+    background: #8b6cff14;
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase
+}
+
+.hero h1 {
+    font: 700 clamp(3rem, 8vw, 6.1rem)/.98 'Space Grotesk', sans-serif;
+    letter-spacing: -.075em;
+    margin: 24px 0 20px
+}
+
+.hero h1 span {
+    background: linear-gradient(100deg, #b6a4ff, #6ee4e6);
+    color: transparent;
+    background-clip: text
+}
+
+.hero p {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 610px;
+    margin: 0
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 18px;
+    margin: 24px 0 20px
+}
+
+.section-head h2 {
+    font: 600 1.65rem 'Space Grotesk', sans-serif;
+    margin: 0
+}
+
+.section-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .92rem
+}
+
+.games {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px
+}
+
+.game-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 340px;
+    padding: 25px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
+    box-shadow: 0 22px 70px #0003;
+    display: flex;
+    flex-direction: column;
+    transition: transform .25s, border-color .25s, background .25s
+}
+
+.game-card:hover {
+    transform: translateY(-7px);
+    border-color: #a998ff99;
+    background: linear-gradient(155deg, rgba(145, 119, 255, .16), rgba(255, 255, 255, .035))
+}
+
+.game-art {
+    height: 116px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative
+}
+
+.game-icon {
+    width: 90px;
+    height: 90px;
+    border-radius: 27px;
+    display: grid;
+    place-items: center;
+    font-size: 3rem;
+    transform: rotate(-7deg);
+    box-shadow: 0 18px 45px #0005
+}
+
+.math .game-icon {
+    background: linear-gradient(145deg, #ffe27a, #ff9b55)
+}
+
+.quiz .game-icon {
+    background: linear-gradient(145deg, #91f0e2, #4ca6e9)
+}
+
+.answers .game-icon {
+    background: linear-gradient(145deg, #ff9fc4, #9d82ff)
+}
+
+.game-tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 10px;
+    color: #c5cce0;
+    font-size: .7rem
+}
+
+.game-card h3 {
+    font: 600 1.45rem 'Space Grotesk', sans-serif;
+    margin: 20px 0 8px
+}
+
+.game-card p {
+    color: var(--muted);
+    line-height: 1.55;
+    margin: 0 0 24px;
+    font-size: .92rem
+}
+
+.card-bottom {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #dcd5ff;
+    font-weight: 700;
+    font-size: .9rem
+}
+
+.arrow {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #ffffff13;
+    font-size: 1.15rem
+}
+
+.footer {
+    margin-top: 54px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    color: #77839e;
+    font-size: .8rem
+}
+
+@media(max-width:850px) {
+    .games {
+        grid-template-columns: 1fr 1fr
+    }
+
+    .hero {
+        padding-top: 72px
+    }
+}
+
+@media(max-width:570px) {
+    .portal {
+        width: min(100% - 28px, 480px);
+        padding-top: 18px
+    }
+
+    .hero {
+        padding: 66px 0 38px
+    }
+
+    .games {
+        grid-template-columns: 1fr
+    }
+
+    .game-card {
+        min-height: 290px
+    }
+
+    .game-art {
+        height: 95px
+    }
+
+    .section-head {
+        display: block
+    }
+
+    .section-head p {
+        margin-top: 7px
+    }
+
+    .footer {
+        display: block;
+        line-height: 1.8
+    }
+}
+
 /* Bloc de compte commun */
-.platform-auth-card{border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px;background:rgba(7,12,25,.35)}.platform-auth-card h3{margin:0 0 8px}.platform-auth-card .platform-field{width:100%;margin:7px 0;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#0b1223;color:var(--white);font:inherit}.platform-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}.platform-actions button,.platform-friend-row button{border:0;border-radius:10px;padding:10px 13px;background:linear-gradient(110deg,#8b70f4,#5b92eb);color:white;font-weight:700;cursor:pointer}.platform-actions button.secondary,.platform-friend-row button{background:#ffffff12;border:1px solid var(--line);color:#e8eaff}.platform-status,.platform-muted{font-size:.82rem;color:var(--muted);line-height:1.5}.platform-code{font-weight:700;letter-spacing:.12em;color:#c9c0ff}.platform-friend-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem}.platform-friend-row span:nth-child(2){flex:1}.platform-friend-avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#ffffff14}.platform-avatar-fallback{display:grid;place-items:center}.platform-friend-row button{padding:7px 9px;font-size:.75rem}
+.platform-auth-card {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    margin-top: 18px;
+    background: rgba(7, 12, 25, .35)
+}
+
+.platform-auth-card h3 {
+    margin: 0 0 8px
+}
+
+.platform-auth-card .platform-field {
+    width: 100%;
+    margin: 7px 0;
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: #0b1223;
+    color: var(--white);
+    font: inherit
+}
+
+.platform-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 8px
+}
+
+.platform-actions button,
+.platform-friend-row button {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 13px;
+    background: linear-gradient(110deg, #8b70f4, #5b92eb);
+    color: white;
+    font-weight: 700;
+    cursor: pointer
+}
+
+.platform-actions button.secondary,
+.platform-friend-row button {
+    background: #ffffff12;
+    border: 1px solid var(--line);
+    color: #e8eaff
+}
+
+.platform-status,
+.platform-muted {
+    font-size: .82rem;
+    color: var(--muted);
+    line-height: 1.5
+}
+
+.platform-code {
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: #c9c0ff
+}
+
+.platform-friend-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: .88rem
+}
+
+.platform-friend-row span:nth-child(2) {
+    flex: 1
+}
+
+.platform-friend-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ffffff14
+}
+
+.platform-avatar-fallback {
+    display: grid;
+    place-items: center
+}
+
+.platform-friend-row button {
+    padding: 7px 9px;
+    font-size: .75rem
+}
 
 /* ===== Jeux Créamaxx : espace joueur et tableau de bord ===== */
-.nav-links{display:flex;gap:10px;align-items:center}.hero-cta{display:inline-flex;align-items:center;gap:22px;margin-top:28px;padding:13px 18px;border-radius:14px;background:linear-gradient(110deg,#8b70f4,#55cbd5);font-weight:800;box-shadow:0 12px 35px #765aff33}.hero-cta span{font-size:1.2rem}
-.player-dashboard{margin:38px 0 74px;padding:28px;border:1px solid #ffffff16;border-radius:30px;background:linear-gradient(145deg,#151b30d9,#0d1424e8);box-shadow:0 28px 90px #0004}
-.dashboard-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}.dashboard-card{min-width:0;padding:22px;border:1px solid var(--line);border-radius:22px;background:#ffffff06}.identity-top{display:flex;align-items:center;gap:16px}.portal-avatar{width:78px;height:78px;flex:0 0 78px;display:grid;place-items:center;overflow:hidden;border-radius:24px;border:2px solid #a48aff99;background:linear-gradient(140deg,#8e70f544,#54d4db22);font-size:2.1rem}.portal-avatar img{width:100%;height:100%;object-fit:cover;display:block}.identity-copy{min-width:0}.mini-label{display:block;color:#a99aff;font-size:.67rem;font-weight:800;letter-spacing:.13em}.identity-copy h3,.card-title-row h3{margin:5px 0;font:700 1.35rem 'Space Grotesk',sans-serif}.identity-copy p{margin:0;color:var(--muted);font-size:.77rem;overflow-wrap:anywhere}.identity-meta{display:flex;justify-content:space-between;gap:12px;margin:18px 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#c4cce0;font-size:.8rem}.text-link{display:flex;justify-content:space-between;color:#c9c0ff;font-weight:700;font-size:.86rem}.card-title-row{display:flex;justify-content:space-between;align-items:center}.account-lock{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#8b70f426;color:#c8baff;font-size:1.5rem}.platform-field{width:100%;margin:7px 0;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#0b1223;color:var(--white);font:inherit;outline:none}.platform-field:focus{border-color:#9c85ff;box-shadow:0 0 0 3px #8b70f422}.platform-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}.platform-actions button,.friend-add-line button,.portal-signout{border:0;border-radius:11px;padding:11px 14px;background:linear-gradient(110deg,#8b70f4,#5b92eb);color:white;font-weight:800;cursor:pointer}.platform-actions button.secondary,.portal-signout{background:#ffffff12;border:1px solid var(--line);color:#e8eaff}.platform-status,.platform-muted{font-size:.82rem;color:var(--muted);line-height:1.5}.portal-signout{margin-top:8px}.portal-friends{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.friend-code-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.friend-code-line>span{color:var(--muted);font-size:.82rem}.platform-code{font-weight:800;letter-spacing:.12em;color:#c9c0ff}.copy-code{border:1px solid var(--line);background:#ffffff10;color:#eeeaff;border-radius:9px;padding:7px 10px}.friend-add-line{display:flex;gap:8px;margin:10px 0}.friend-add-line .platform-field{margin:0}.friend-add-line button{white-space:nowrap}.portal-friend-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}.portal-friend-columns h4{margin:12px 0 4px;font-size:.86rem}.platform-friend-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.8rem}.platform-friend-row span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.platform-friend-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;object-fit:cover;background:#ffffff14}.platform-friend-row button{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#ffffff10;color:#e8eaff;font-size:.7rem;cursor:pointer}.stats-heading{margin-top:34px}.sync-note{font-size:.73rem;color:#91ded9;border:1px solid #58d4ce44;border-radius:999px;padding:7px 10px}.stats-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.stat-game-card{display:flex;gap:13px;align-items:flex-start;padding:17px;border:1px solid var(--line);border-radius:18px;background:#ffffff06;min-width:0}.stat-game-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;font-size:1.35rem}.quiz-icon{background:#4ca6e933}.answer-icon{background:#9d82ff33}.math-icon{background:#ffb85b33}.stat-game-card h3{font:700 .95rem 'Space Grotesk',sans-serif;margin:2px 0 9px}.stat-game-card p{color:var(--muted);font-size:.78rem;line-height:1.55;margin:0}.stat-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:11px}.stat-values span{padding:7px 8px;border-radius:9px;background:#ffffff08;color:#d9def0;font-size:.72rem}.stat-values b{display:block;color:#fff;font-size:1rem}.dashboard-footnote{margin:13px 0 0;color:#7e8ba6;font-size:.72rem;line-height:1.5}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:850px){.dashboard-grid{grid-template-columns:1fr}.stats-games{grid-template-columns:1fr}.player-dashboard{padding:20px}.portal-friend-columns{grid-template-columns:1fr 1fr}}
-@media(max-width:570px){.nav-links{gap:6px}.nav-pill{padding:8px 10px;font-size:.75rem}.player-dashboard{padding:15px;border-radius:22px}.dashboard-card{padding:16px}.portal-friend-columns{grid-template-columns:1fr}.identity-meta{font-size:.72rem}.stats-heading{display:block}.sync-note{display:inline-block;margin-top:12px}.friend-add-line{flex-wrap:wrap}.friend-add-line button{width:100%}}
+.nav-links {
+    display: flex;
+    gap: 10px;
+    align-items: center
+}
+
+.hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    margin-top: 28px;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: linear-gradient(110deg, #8b70f4, #55cbd5);
+    font-weight: 800;
+    box-shadow: 0 12px 35px #765aff33
+}
+
+.hero-cta span {
+    font-size: 1.2rem
+}
+
+.player-dashboard {
+    margin: 38px 0 74px;
+    padding: 28px;
+    border: 1px solid #ffffff16;
+    border-radius: 30px;
+    background: linear-gradient(145deg, #151b30d9, #0d1424e8);
+    box-shadow: 0 28px 90px #0004
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 16px
+}
+
+.dashboard-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: #ffffff06
+}
+
+.identity-top {
+    display: flex;
+    align-items: center;
+    gap: 16px
+}
+
+.portal-avatar {
+    width: 78px;
+    height: 78px;
+    flex: 0 0 78px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 2px solid #a48aff99;
+    background: linear-gradient(140deg, #8e70f544, #54d4db22);
+    font-size: 2.1rem
+}
+
+.portal-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block
+}
+
+.identity-copy {
+    min-width: 0
+}
+
+.mini-label {
+    display: block;
+    color: #a99aff;
+    font-size: .67rem;
+    font-weight: 800;
+    letter-spacing: .13em
+}
+
+.identity-copy h3,
+.card-title-row h3 {
+    margin: 5px 0;
+    font: 700 1.35rem 'Space Grotesk', sans-serif
+}
+
+.identity-copy p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .77rem;
+    overflow-wrap: anywhere
+}
+
+.identity-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    color: #c4cce0;
+    font-size: .8rem
+}
+
+.text-link {
+    display: flex;
+    justify-content: space-between;
+    color: #c9c0ff;
+    font-weight: 700;
+    font-size: .86rem
+}
+
+.card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center
+}
+
+.account-lock {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #8b70f426;
+    color: #c8baff;
+    font-size: 1.5rem
+}
+
+.platform-field {
+    width: 100%;
+    margin: 7px 0;
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #0b1223;
+    color: var(--white);
+    font: inherit;
+    outline: none
+}
+
+.platform-field:focus {
+    border-color: #9c85ff;
+    box-shadow: 0 0 0 3px #8b70f422
+}
+
+.platform-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 8px
+}
+
+.platform-actions button,
+.friend-add-line button,
+.portal-signout {
+    border: 0;
+    border-radius: 11px;
+    padding: 11px 14px;
+    background: linear-gradient(110deg, #8b70f4, #5b92eb);
+    color: white;
+    font-weight: 800;
+    cursor: pointer
+}
+
+.platform-actions button.secondary,
+.portal-signout {
+    background: #ffffff12;
+    border: 1px solid var(--line);
+    color: #e8eaff
+}
+
+.platform-status,
+.platform-muted {
+    font-size: .82rem;
+    color: var(--muted);
+    line-height: 1.5
+}
+
+.portal-signout {
+    margin-top: 8px
+}
+
+.portal-friends {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line)
+}
+
+.friend-code-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap
+}
+
+.friend-code-line>span {
+    color: var(--muted);
+    font-size: .82rem
+}
+
+.platform-code {
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: #c9c0ff
+}
+
+.copy-code {
+    border: 1px solid var(--line);
+    background: #ffffff10;
+    color: #eeeaff;
+    border-radius: 9px;
+    padding: 7px 10px
+}
+
+.friend-add-line {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0
+}
+
+.friend-add-line .platform-field {
+    margin: 0
+}
+
+.friend-add-line button {
+    white-space: nowrap
+}
+
+.portal-friend-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px
+}
+
+.portal-friend-columns h4 {
+    margin: 12px 0 4px;
+    font-size: .86rem
+}
+
+.platform-friend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: .8rem
+}
+
+.platform-friend-row span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere
+}
+
+.platform-friend-avatar {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ffffff14
+}
+
+.platform-friend-row button {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 8px;
+    background: #ffffff10;
+    color: #e8eaff;
+    font-size: .7rem;
+    cursor: pointer
+}
+
+.stats-heading {
+    margin-top: 34px
+}
+
+.sync-note {
+    font-size: .73rem;
+    color: #91ded9;
+    border: 1px solid #58d4ce44;
+    border-radius: 999px;
+    padding: 7px 10px
+}
+
+.stats-games {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px
+}
+
+.stat-game-card {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    padding: 17px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #ffffff06;
+    min-width: 0
+}
+
+.stat-game-icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 1.35rem
+}
+
+.quiz-icon {
+    background: #4ca6e933
+}
+
+.answer-icon {
+    background: #9d82ff33
+}
+
+.math-icon {
+    background: #ffb85b33
+}
+
+.stat-game-card h3 {
+    font: 700 .95rem 'Space Grotesk', sans-serif;
+    margin: 2px 0 9px
+}
+
+.stat-game-card p {
+    color: var(--muted);
+    font-size: .78rem;
+    line-height: 1.55;
+    margin: 0
+}
+
+.stat-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 11px
+}
+
+.stat-values span {
+    padding: 7px 8px;
+    border-radius: 9px;
+    background: #ffffff08;
+    color: #d9def0;
+    font-size: .72rem
+}
+
+.stat-values b {
+    display: block;
+    color: #fff;
+    font-size: 1rem
+}
+
+.dashboard-footnote {
+    margin: 13px 0 0;
+    color: #7e8ba6;
+    font-size: .72rem;
+    line-height: 1.5
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0
+}
+
+@media(max-width:850px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr
+    }
+
+    .stats-games {
+        grid-template-columns: 1fr
+    }
+
+    .player-dashboard {
+        padding: 20px
+    }
+
+    .portal-friend-columns {
+        grid-template-columns: 1fr 1fr
+    }
+}
+
+@media(max-width:570px) {
+    .nav-links {
+        gap: 6px
+    }
+
+    .nav-pill {
+        padding: 8px 10px;
+        font-size: .75rem
+    }
+
+    .player-dashboard {
+        padding: 15px;
+        border-radius: 22px
+    }
+
+    .dashboard-card {
+        padding: 16px
+    }
+
+    .portal-friend-columns {
+        grid-template-columns: 1fr
+    }
+
+    .identity-meta {
+        font-size: .72rem
+    }
+
+    .stats-heading {
+        display: block
+    }
+
+    .sync-note {
+        display: inline-block;
+        margin-top: 12px
+    }
+
+    .friend-add-line {
+        flex-wrap: wrap
+    }
+
+    .friend-add-line button {
+        width: 100%
+    }
+}
 
 /* Authentification sociale partagée Jeux Créamaxx */
-.platform-oauth-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted,#aab0c5);font-size:12px}.platform-oauth-divider:before,.platform-oauth-divider:after{content:"";height:1px;flex:1;background:currentColor;opacity:.28}.platform-oauth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}.platform-oauth-grid button{min-height:40px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:600;cursor:pointer}.platform-oauth-grid button:hover{background:rgba(255,255,255,.13)}.platform-oauth-grid button:disabled{opacity:.55;cursor:wait}
+.platform-oauth-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+    color: var(--muted, #aab0c5);
+    font-size: 12px
+}
+
+.platform-oauth-divider:before,
+.platform-oauth-divider:after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: currentColor;
+    opacity: .28
+}
+
+.platform-oauth-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0 14px
+}
+
+.platform-oauth-grid button {
+    min-height: 40px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .06);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer
+}
+
+.platform-oauth-grid button:hover {
+    background: rgba(255, 255, 255, .13)
+}
+
+.platform-oauth-grid button:disabled {
+    opacity: .55;
+    cursor: wait
+}
 
 /* Authentification sociale partagée Jeux Créamaxx */
-.platform-oauth-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted,#aab0c5);font-size:12px}.platform-oauth-divider:before,.platform-oauth-divider:after{content:"";height:1px;flex:1;background:currentColor;opacity:.28}.platform-oauth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}.platform-oauth-grid button{min-height:40px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:600;cursor:pointer}.platform-oauth-grid button:hover{background:rgba(255,255,255,.13)}.platform-oauth-grid button:disabled{opacity:.55;cursor:wait}
+.platform-oauth-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+    color: var(--muted, #aab0c5);
+    font-size: 12px
+}
 
-.platform-oauth-more{display:flex;gap:8px;margin:8px 0 14px}.platform-oauth-more select{flex:1;min-width:0;min-height:40px;padding:8px 10px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:#171b2c;color:inherit}.platform-oauth-more button{padding:8px 14px;border:0;border-radius:10px;background:#8b7bff;color:white;font-weight:700;cursor:pointer}
+.platform-oauth-divider:before,
+.platform-oauth-divider:after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: currentColor;
+    opacity: .28
+}
+
+.platform-oauth-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0 14px
+}
+
+.platform-oauth-grid button {
+    min-height: 40px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .06);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer
+}
+
+.platform-oauth-grid button:hover {
+    background: rgba(255, 255, 255, .13)
+}
+
+.platform-oauth-grid button:disabled {
+    opacity: .55;
+    cursor: wait
+}
+
+.platform-oauth-more {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0 14px
+}
+
+.platform-oauth-more select {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 10px;
+    background: #171b2c;
+    color: inherit
+}
+
+.platform-oauth-more button {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #8b7bff;
+    color: white;
+    font-weight: 700;
+    cursor: pointer
+}
 
 /* Harmonisation du compte et de l'espace amis dans MathRush */
-#platformAccountPanel.platform-auth-card{box-sizing:border-box;width:100%;max-width:100%;margin:18px 0 0;padding:clamp(16px,3vw,22px);border-radius:18px}
-#platformAccountPanel .platform-oauth-grid--active{grid-template-columns:repeat(3,minmax(0,1fr))}
-#platformAccountPanel .platform-oauth-grid button{min-width:0}
-#platformAccountPanel #platformFriendsPanel{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#dfe5ef)}
-#platformAccountPanel #platformFriendsPanel h4{margin:16px 0 8px}
-#platformAccountPanel .platform-friend-invite{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
-#platformAccountPanel .platform-friend-invite .platform-field{flex:1 1 220px;min-width:0;box-sizing:border-box}
-#platformAccountPanel .platform-friend-invite button{flex:0 0 auto;min-height:42px}
-#platformAccountPanel .platform-code{overflow-wrap:anywhere}
-@media(max-width:520px){
- #platformAccountPanel .platform-oauth-grid--active{grid-template-columns:repeat(3,minmax(0,1fr))}
- #platformAccountPanel .platform-oauth-grid button{padding:8px 4px;font-size:.82rem}
- #platformAccountPanel .platform-friend-invite{display:grid;grid-template-columns:1fr}
- #platformAccountPanel .platform-friend-invite button{width:100%}
+#platformAccountPanel.platform-auth-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 18px 0 0;
+    padding: clamp(16px, 3vw, 22px);
+    border-radius: 18px
+}
+
+#platformAccountPanel .platform-oauth-grid--active {
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+}
+
+#platformAccountPanel .platform-oauth-grid button {
+    min-width: 0
+}
+
+#platformAccountPanel #platformFriendsPanel {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line, #dfe5ef)
+}
+
+#platformAccountPanel #platformFriendsPanel h4 {
+    margin: 16px 0 8px
+}
+
+#platformAccountPanel .platform-friend-invite {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    flex-wrap: wrap
+}
+
+#platformAccountPanel .platform-friend-invite .platform-field {
+    flex: 1 1 220px;
+    min-width: 0;
+    box-sizing: border-box
+}
+
+#platformAccountPanel .platform-friend-invite button {
+    flex: 0 0 auto;
+    min-height: 42px
+}
+
+#platformAccountPanel .platform-code {
+    overflow-wrap: anywhere
+}
+
+@media(max-width:520px) {
+    #platformAccountPanel .platform-oauth-grid--active {
+        grid-template-columns: repeat(3, minmax(0, 1fr))
+    }
+
+    #platformAccountPanel .platform-oauth-grid button {
+        padding: 8px 4px;
+        font-size: .82rem
+    }
+
+    #platformAccountPanel .platform-friend-invite {
+        display: grid;
+        grid-template-columns: 1fr
+    }
+
+    #platformAccountPanel .platform-friend-invite button {
+        width: 100%
+    }
 }

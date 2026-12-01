@@ -6,7 +6,8 @@
    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
    <meta name="theme-color" content="#172554">
    <title>MathRush — jeu de maths</title>
-   <link rel="stylesheet" href="../assets/css/platform.css">\n   \n   <link rel="stylesheet" href="assets/css/player-profile.css">
+   <link rel="stylesheet" href="../assets/css/platform.css">
+   <link rel="stylesheet" href="assets/css/player-profile.css">
    <link rel="stylesheet" href="assets/css/mathrush.css">
    <link rel="stylesheet" href="assets/css/model-custom.css">
 </head>
@@ -24,7 +25,8 @@
       </header>
 
       <section class="screen active" id="home">
-         <a class="btn btn-soft full" href="../" style="display:block;text-align:center;margin:10px 0 16px">← Tous les jeux · Jeux Créamaxx</a>
+         <a class="btn btn-soft full" href="../" style="display:block;text-align:center;margin:10px 0 16px">← Tous les
+            jeux · Jeux Créamaxx</a>
 
          <div class="hero">
             <div class="kicker">Le terrain de jeu des maths</div>
@@ -36,8 +38,15 @@
                   solo</strong><small>Apprends et débloque les niveaux un à un.</small></button>
             <button class="menu-card duel-card" id="goDuel"><span class="emoji">⚔️</span><strong>Défi à
                   deux</strong><small>Affronte un ami en direct sur 10 manches.</small></button>
-            <button class="menu-card" id="goLocal"><span class="emoji">👥</span><strong>Multijoueur en ligne</strong><small>Crée un salon pour 3 à 8 joueurs.</small></button><button class="menu-card" id="goDuoGogo"><span class="emoji">🧩</span><strong>Duo à gogo</strong><small>Associe un maximum de calculs et résultats en 60 secondes.</small></button><button class="menu-card" id="goQuests"><span class="emoji">🎁</span><strong>Mes quêtes</strong><small>Des objectifs à réussir seul ou avec un ami.</small></button>
-            <button class="menu-card" id="goProfile"><span class="emoji" id="homeAvatar"><img src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar"></span><strong>Mon profil</strong><small>Ton avatar, tes statistiques, tes records et tes récompenses.</small></button>
+            <button class="menu-card" id="goLocal"><span class="emoji">👥</span><strong>Multijoueur en
+                  ligne</strong><small>Crée un salon pour 3 à 8 joueurs.</small></button><button class="menu-card"
+               id="goDuoGogo"><span class="emoji">🧩</span><strong>Duo à gogo</strong><small>Associe un maximum de
+                  calculs et résultats en 60 secondes.</small></button><button class="menu-card" id="goQuests"><span
+                  class="emoji">🎁</span><strong>Mes quêtes</strong><small>Des objectifs à réussir seul ou avec un
+                  ami.</small></button>
+            <button class="menu-card" id="goProfile"><span class="emoji" id="homeAvatar"><img
+                     src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar"></span><strong>Mon
+                  profil</strong><small>Ton avatar, tes statistiques, tes records et tes récompenses.</small></button>
          </div>
          <div class="panel section-gap">
             <div class="kicker">Ta progression</div>
@@ -50,7 +59,39 @@
       <section class="screen" id="pathScreen">
          <div class="backline"><button class="iconbtn" data-home>← Menu</button><span class="kicker">Parcours</span>
          </div>
-         <div class="journey-banner"><div><span class="kicker">CE2 · Parcours d’aventure</span><h2>Opérations et astuces de calcul</h2><p>Avance étape par étape, gagne des étoiles et maîtrise les raccourcis.</p></div><div class="journey-mascot">🧑‍🚀🧊</div></div><div class="panel journey-map"><div class="journey-top"><span>⭐ <b id="journeyStars">0</b></span><span>🔥 <b id="journeyStreak">0</b></span><span>Niveau <b id="journeyLevel">1</b></span></div><div class="journey-path"><div class="path-node done">🏁</div><div class="path-node open">★</div><div class="path-node">★</div><div class="path-node">◷</div><div class="path-node">🎯</div></div><h2>Choisis ton type d’exercice</h2><div class="mode-grid math-mode-grid" id="soloMathModes"></div><h2>Les étapes de ce parcours</h2><div class="mode-journey-steps" id="modeJourneySteps"></div><h2>Choisis ton niveau</h2><p class="small-note">Chaque type d’exercice possède sa propre progression.</p><div class="level-list" id="levelList"></div></div><div class="panel quest-mini"><div class="kicker">Tes quêtes</div><h3>Un petit défi chaque jour</h3><div id="pathQuestPreview"></div><button class="btn btn-soft full" id="pathQuests">Voir toutes les quêtes</button><button class="btn btn-soft full" id="openReview">Revoir mes erreurs</button></div>
+         <div class="journey-banner">
+            <div><span class="kicker">CE2 · Parcours d’aventure</span>
+               <h2>Opérations et astuces de calcul</h2>
+               <p>Avance étape par étape, gagne des étoiles et maîtrise les raccourcis.</p>
+            </div>
+            <div class="journey-mascot">🧑‍🚀🧊</div>
+         </div>
+         <div class="panel journey-map">
+            <div class="journey-top"><span>⭐ <b id="journeyStars">0</b></span><span>🔥 <b
+                     id="journeyStreak">0</b></span><span>Niveau <b id="journeyLevel">1</b></span></div>
+            <div class="journey-path">
+               <div class="path-node done">🏁</div>
+               <div class="path-node open">★</div>
+               <div class="path-node">★</div>
+               <div class="path-node">◷</div>
+               <div class="path-node">🎯</div>
+            </div>
+            <h2>Choisis ton type d’exercice</h2>
+            <div class="mode-grid math-mode-grid" id="soloMathModes"></div>
+            <h2>Les étapes de ce parcours</h2>
+            <div class="mode-journey-steps" id="modeJourneySteps"></div>
+            <h2>Choisis ton niveau</h2>
+            <p class="small-note">Chaque type d’exercice possède sa propre progression.</p>
+            <div class="level-list" id="levelList"></div>
+         </div>
+         <div class="panel quest-mini">
+            <div class="kicker">Tes quêtes</div>
+            <h3>Un petit défi chaque jour</h3>
+            <div id="pathQuestPreview"></div>
+               <button class="btn btn-soft full" id="pathQuests">Voir toutes les
+               quêtes</button><br><br>
+               <button class="btn btn-soft full" id="openReview">Revoir mes erreurs</button>
+         </div>
       </section>
 
       <section class="screen" id="solo">
@@ -66,29 +107,110 @@
             </div>
             <div class="progress"><i id="soloProgress"></i></div>
             <div class="kicker" id="soloCount">Exercice 1 / 15</div>
-            <div class="solo-help-actions"><button class="btn btn-soft" id="soloExplain" type="button">aide ?</button><button class="btn btn-soft" id="soloHint" type="button">💡 Indice</button></div><div id="soloHelpPanel" class="solo-help-panel" hidden aria-live="polite"><div class="solo-help-content" id="soloHelpText"></div><button class="iconbtn solo-help-close" id="soloHelpClose" type="button" aria-label="Fermer l’aide">✕ Fermer</button></div><div id="soloQuestion"></div>
+            <div class="solo-help-actions"><button class="btn btn-soft" id="soloExplain" type="button">aide
+                  ?</button><button class="btn btn-soft" id="soloHint" type="button">💡 Indice</button></div>
+            <div id="soloHelpPanel" class="solo-help-panel" hidden aria-live="polite">
+               <div class="solo-help-content" id="soloHelpText"></div><button class="iconbtn solo-help-close"
+                  id="soloHelpClose" type="button" aria-label="Fermer l’aide">✕ Fermer</button>
+            </div>
+            <div id="soloQuestion"></div>
             <div class="feedback" id="soloFeedback"></div>
-            <section id="soloRescuePanel" class="solo-rescue-panel" hidden aria-live="polite"><h3>🔥 Sauver ta série ?</h3><p id="soloRescueExplanation"></p><div class="rescue-panel-actions"><button type="button" class="btn btn-main" id="rescueStreakBtn">Rattraper ma réponse</button><button type="button" class="btn btn-soft" id="breakStreakBtn">Continuer sans rattrapage</button><button type="button" class="btn btn-soft" id="rescueAdBtn" disabled>Utiliser une publicité (bientôt disponible)</button></div></section>
+            <section id="soloRescuePanel" class="solo-rescue-panel" hidden aria-live="polite">
+               <h3>🔥 Sauver ta série ?</h3>
+               <p id="soloRescueExplanation"></p>
+               <div class="rescue-panel-actions"><button type="button" class="btn btn-main"
+                     id="rescueStreakBtn">Rattraper ma réponse</button><button type="button" class="btn btn-soft"
+                     id="breakStreakBtn">Continuer sans rattrapage</button><button type="button" class="btn btn-soft"
+                     id="rescueAdBtn" disabled>Utiliser une publicité (bientôt disponible)</button></div>
+            </section>
             <div class="btn-row"><button class="btn btn-soft" id="soloSkip">Passer</button><button class="btn btn-main"
                   id="soloValidate" disabled>Valider</button></div>
          </div>
       </section>
 
-      <section class="screen" id="questsScreen"><div class="backline"><button class="iconbtn" data-home>← Menu</button><span class="kicker">Quêtes & récompenses</span></div><div class="panel"><div class="kicker">+ points de quête !</div><h2>Progresse à ton rythme</h2><div id="questList"></div><p class="small-note">Les défis duo se valident quand deux joueurs jouent ensemble sur le même appareil.</p></div></section>
-      <section class="screen" id="reviewScreen"><div class="backline"><button class="iconbtn" id="reviewBack">← Parcours</button><span class="kicker">Carnet d’erreurs</span></div><div class="panel"><div class="kicker">Révise pour progresser</div><h2>Les calculs à revoir</h2><div id="reviewList"></div><button class="btn btn-main full" id="reviewPractice">Refaire ces calculs</button></div></section>
-      <section class="screen" id="duoGogo"><div class="backline"><button class="iconbtn" data-home>← Menu</button><span class="kicker">Défi chronométré</span></div><div class="panel" id="gogoGamePanel"><div class="kicker">DUO À GOGO</div><h2 id="gogoTitle">Retrouve les bonnes paires !</h2><div id="gogoSetupControls"><p class="gogo-intro">Associe les énoncés à leurs bonnes réponses avant la fin du chronomètre. Choisis ton type d’exercice, puis reprends ton niveau actuel ou rejoue un niveau déjà réussi pour battre ton temps. Chaque victoire débloque un niveau plus difficile.</p><h3>Choisis ton type d’exercice</h3><div id="gogoMathModes" class="mode-grid math-mode-grid"></div><h3>Choisis ton niveau</h3><p class="small-note">Les niveaux déjà débloqués restent accessibles pour améliorer ton record.</p><div id="gogoLevelList" class="gogo-level-list"></div></div><div class="gogo-head"><div class="gogo-progress"><i id="gogoProgressFill"></i><b id="gogoStar1">★</b><b id="gogoStar2">★</b><b id="gogoStar3">★</b></div><strong id="gogoTime">90</strong></div><div class="duogogo-stats"><span>🧩 <b id="gogoScore">0</b>/<b id="gogoTarget">24</b> paires</span><span>⏱️ <b id="gogoDifficulty">Débutant</b></span><button class="btn btn-soft gogo-pause-btn" id="gogoPause" hidden>Ⅱ Interrompre</button></div><div id="gogoPausePanel" class="gogo-pause-panel" hidden><h3>⏸️ Partie en pause</h3><p>Ton plateau et ton temps sont conservés.</p><button class="btn btn-main full" id="gogoResume">Reprendre la partie</button><button class="btn btn-soft full" id="gogoChangePaused">Changer d’exercice</button><button class="btn btn-soft full" id="gogoStopPaused">Retour à l’accueil de Duo à gogo</button></div><div class="strategy-tip gogo-tip">Astuce : ×10 ajoute un zéro ; ×5, c’est ×10 puis la moitié. Repère les tables pour aller vite !</div><div id="gogoBoard" class="gogo-board"></div><div id="gogoFeedback" class="feedback"></div><button class="btn btn-main full" id="gogoStart">Lancer le défi</button></div><div id="gogoResultPanel" class="gogo-result-panel" hidden><div id="gogoResultContent"></div><div class="gogo-result-actions" id="gogoResultActions"><button class="btn btn-main full" id="gogoImprove">Réessayer ce niveau</button><button class="btn btn-soft full" id="gogoNext" style="display:none">Niveau suivant : plus difficile</button><button class="btn btn-soft full" id="gogoQuit">Retour à l’accueil de Duo à gogo</button></div></div></section>
+      <section class="screen" id="questsScreen">
+         <div class="backline"><button class="iconbtn" data-home>← Menu</button><span class="kicker">Quêtes &
+               récompenses</span></div>
+         <div class="panel">
+            <div class="kicker">+ points de quête !</div>
+            <h2>Progresse à ton rythme</h2>
+            <div id="questList"></div>
+            <p class="small-note">Les défis duo se valident quand deux joueurs jouent ensemble sur le même appareil.</p>
+         </div>
+      </section>
+      <section class="screen" id="reviewScreen">
+         <div class="backline"><button class="iconbtn" id="reviewBack">← Parcours</button><span class="kicker">Carnet
+               d’erreurs</span></div>
+         <div class="panel">
+            <div class="kicker">Révise pour progresser</div>
+            <h2>Les calculs à revoir</h2>
+            <div id="reviewList"></div><button class="btn btn-main full" id="reviewPractice">Refaire ces
+               calculs</button>
+         </div>
+      </section>
+      <section class="screen" id="duoGogo">
+         <div class="backline"><button class="iconbtn" data-home>← Menu</button><span class="kicker">Défi
+               chronométré</span></div>
+         <div class="panel" id="gogoGamePanel">
+            <div class="kicker">DUO À GOGO</div>
+            <h2 id="gogoTitle">Retrouve les bonnes paires !</h2>
+            <div id="gogoSetupControls">
+               <p class="gogo-intro">Associe les énoncés à leurs bonnes réponses avant la fin du chronomètre. Choisis
+                  ton type d’exercice, puis reprends ton niveau actuel ou rejoue un niveau déjà réussi pour battre ton
+                  temps. Chaque victoire débloque un niveau plus difficile.</p>
+               <h3>Choisis ton type d’exercice</h3>
+               <div id="gogoMathModes" class="mode-grid math-mode-grid"></div>
+               <h3>Choisis ton niveau</h3>
+               <p class="small-note">Les niveaux déjà débloqués restent accessibles pour améliorer ton record.</p>
+               <div id="gogoLevelList" class="gogo-level-list"></div>
+            </div>
+            <div class="gogo-head">
+               <div class="gogo-progress"><i id="gogoProgressFill"></i><b id="gogoStar1">★</b><b id="gogoStar2">★</b><b
+                     id="gogoStar3">★</b></div><strong id="gogoTime">90</strong>
+            </div>
+            <div class="duogogo-stats"><span>🧩 <b id="gogoScore">0</b>/<b id="gogoTarget">24</b> paires</span><span>⏱️
+                  <b id="gogoDifficulty">Débutant</b></span><button class="btn btn-soft gogo-pause-btn" id="gogoPause"
+                  hidden>Ⅱ Interrompre</button></div>
+            <div id="gogoPausePanel" class="gogo-pause-panel" hidden>
+               <h3>⏸️ Partie en pause</h3>
+               <p>Ton plateau et ton temps sont conservés.</p><button class="btn btn-main full"
+                  id="gogoResume">Reprendre la partie</button><button class="btn btn-soft full"
+                  id="gogoChangePaused">Changer d’exercice</button><button class="btn btn-soft full"
+                  id="gogoStopPaused">Retour à l’accueil de Duo à gogo</button>
+            </div>
+            <div class="strategy-tip gogo-tip">Astuce : ×10 ajoute un zéro ; ×5, c’est ×10 puis la moitié. Repère les
+               tables pour aller vite !</div>
+            <div id="gogoBoard" class="gogo-board"></div>
+            <div id="gogoFeedback" class="feedback"></div><button class="btn btn-main full" id="gogoStart">Lancer le
+               défi</button>
+         </div>
+         <div id="gogoResultPanel" class="gogo-result-panel" hidden>
+            <div id="gogoResultContent"></div>
+            <div class="gogo-result-actions" id="gogoResultActions"><button class="btn btn-main full"
+                  id="gogoImprove">Réessayer ce niveau</button><button class="btn btn-soft full" id="gogoNext"
+                  style="display:none">Niveau suivant : plus difficile</button><button class="btn btn-soft full"
+                  id="gogoQuit">Retour à l’accueil de Duo à gogo</button></div>
+         </div>
+      </section>
       <section class="screen" id="profileScreen">
-         <div class="backline"><button class="iconbtn" data-home>← Menu</button><span class="kicker">Espace joueur</span></div>
+         <div class="backline"><button class="iconbtn" data-home>← Menu</button><span class="kicker">Espace
+               joueur</span></div>
          <div class="panel profile-hero">
-            <div class="profile-avatar-large" id="profileAvatarPreview"><img src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar"></div>
-            <div><div class="kicker">MON PROFIL MATHRUSH</div><h2 id="profileDisplayName">Super calculateur</h2><p class="small-note">Personnalise ton personnage et suis tes progrès.</p></div>
+            <div class="profile-avatar-large" id="profileAvatarPreview"><img
+                  src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt="Avatar"></div>
+            <div>
+               <div class="kicker">MON PROFIL MATHRUSH</div>
+               <h2 id="profileDisplayName">Super calculateur</h2>
+               <p class="small-note">Personnalise ton personnage et suis tes progrès.</p>
+            </div>
          </div>
          <div class="panel section-gap">
             <label class="small-note" for="profileName">Ton pseudo</label>
             <input class="field" id="profileName" maxlength="18" placeholder="Ex. CalculMan">
             <button class="btn btn-main full" id="saveProfile">Enregistrer mon profil</button>
             <div class="profile-avatar-controls">
-               <button class="btn btn-soft full" id="toggleAvatarChoices" type="button" aria-expanded="false" aria-controls="avatarChoicesPanel">Afficher le choix de l’avatar</button>
+               <button class="btn btn-soft full" id="toggleAvatarChoices" type="button" aria-expanded="false"
+                  aria-controls="avatarChoicesPanel">Afficher le choix de l’avatar</button>
                <div id="avatarChoicesPanel" hidden>
                   <button class="btn btn-soft full" id="chooseAvatar" type="button">Ajouter mon avatar perso</button>
                   <input id="avatarFile" type="file" accept="image/*" hidden>
@@ -104,7 +226,8 @@
                <div><b id="profileLessons">0</b><small>Leçons terminées</small></div>
                <div><b id="profileLevel">1</b><small>Niveau actuel</small></div>
                <div><b id="profileErrors">0</b><small>Erreurs à revoir</small></div>
-               <div><b id="profileStreak">0</b><small>Meilleure série</small></div><div><b id="profileSpeed">—</b><small>Rapidité moyenne / réponse</small></div>
+               <div><b id="profileStreak">0</b><small>Meilleure série</small></div>
+               <div><b id="profileSpeed">—</b><small>Rapidité moyenne / réponse</small></div>
                <div><b id="profileGogo">0</b><small>Record Duo à gogo</small></div>
                <div><b id="profileDuelsPlayed">0</b><small>Défis joués</small></div>
                <div><b id="profileDuelsWon">0</b><small>Défis gagnés</small></div>
@@ -113,15 +236,20 @@
             </div>
          </div>
          <div class="panel section-gap">
-            <h3>Mes trophées</h3><div id="profileBadges" class="profile-badges"></div>
+            <h3>Mes trophées</h3>
+            <div id="profileBadges" class="profile-badges"></div>
          </div>
          <div class="panel section-gap platform-auth-card" id="platformAccountPanel">
             <h3>🔐 Mon compte Jeux Créamaxx</h3>
-            <p class="small-note">Le même compte, le même profil et les mêmes amis dans les trois jeux.</p><p class="small-note">Identifiant joueur : <b id="platformLocalPlayerId">—</b></p>
+            <p class="small-note">Le même compte, le même profil et les mêmes amis dans les trois jeux.</p>
+            <p class="small-note">Identifiant joueur : <b id="platformLocalPlayerId">—</b></p>
             <div id="platformLoginFields">
-               <input class="field platform-field" id="platformEmail" type="email" autocomplete="email" placeholder="Adresse e-mail">
-               <input class="field platform-field" id="platformPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
-               <div class="platform-actions"><button type="button" id="platformSignIn">Se connecter</button><button type="button" class="secondary" id="platformSignUp">Créer un compte</button></div>
+               <input class="field platform-field" id="platformEmail" type="email" autocomplete="email"
+                  placeholder="Adresse e-mail">
+               <input class="field platform-field" id="platformPassword" type="password" autocomplete="current-password"
+                  placeholder="Mot de passe">
+               <div class="platform-actions"><button type="button" id="platformSignIn">Se connecter</button><button
+                     type="button" class="secondary" id="platformSignUp">Créer un compte</button></div>
             </div>
             <div class="platform-oauth-divider"><span>ou continuer avec</span></div>
             <div class="platform-oauth-grid platform-oauth-grid--active">
@@ -132,18 +260,28 @@
             <button type="button" id="platformSignOut" class="btn btn-soft full" hidden>Se déconnecter</button>
             <p class="platform-status" id="platformAuthStatus" role="status">Vérification de la connexion…</p>
             <div id="platformFriendsPanel" hidden>
-               <h4>Mon code ami</h4><p class="platform-code" id="platformFriendCode">—</p>
+               <h4>Mon code ami</h4>
+               <p class="platform-code" id="platformFriendCode">—</p>
                <button type="button" class="btn btn-soft" id="platformCopyCode">Copier mon code</button>
-               <h4>Ajouter un ami</h4><input class="field platform-field" id="platformFriendInput" maxlength="12" placeholder="Code ami">
+               <h4>Ajouter un ami</h4><input class="field platform-field" id="platformFriendInput" maxlength="12"
+                  placeholder="Code ami">
                <button type="button" class="btn btn-main full" id="platformAddFriend">Envoyer une demande</button>
                <h4>Inviter un ami par e-mail</h4>
                <div class="platform-friend-invite">
-                  <input class="field platform-field" id="mathrushInviteEmail" type="email" autocomplete="email" placeholder="Adresse e-mail de ton ami">
-                  <button type="button" class="btn btn-main" data-invite-friend="mathrushInviteEmail">Envoyer l’invitation</button>
+                  <input class="field platform-field" id="mathrushInviteEmail" type="email" autocomplete="email"
+                     placeholder="Adresse e-mail de ton ami">
+                  <button type="button" class="btn btn-main" data-invite-friend="mathrushInviteEmail">Envoyer
+                     l’invitation</button>
                </div>
                <p class="small-note">Ton ami pourra rejoindre Jeux Créamaxx et envoyer/recevoir une demande d’ami.</p>
-               <h4>Mes amis</h4><div id="platformFriendsList"><p class="platform-muted">Chargement…</p></div>
-               <h4>Demandes reçues</h4><div id="platformFriendRequests"><p class="platform-muted">Chargement…</p></div>
+               <h4>Mes amis</h4>
+               <div id="platformFriendsList">
+                  <p class="platform-muted">Chargement…</p>
+               </div>
+               <h4>Demandes reçues</h4>
+               <div id="platformFriendRequests">
+                  <p class="platform-muted">Chargement…</p>
+               </div>
             </div>
          </div>
          <div class="panel section-gap">
@@ -158,16 +296,27 @@
             <div class="kicker">Défi à deux</div>
             <h2>Choisis le mode et la difficulté</h2>
             <label class="small-note" for="duelPlayMode">Mode de jeu</label>
-            <select class="field" id="duelPlayMode"><option value="online" selected>En ligne</option><option value="local">Même appareil</option></select>
+            <select class="field" id="duelPlayMode">
+               <option value="online" selected>En ligne</option>
+               <option value="local">Même appareil</option>
+            </select>
             <label class="small-note" for="duelAdvanceRule">On passe à la question suivante :</label>
-            <select class="field" id="duelAdvanceRule"><option value="firstCorrect" selected>Dès la première bonne réponse trouvée</option><option value="allAnswered">Après la réponse des deux joueurs</option><option value="turns">Chacun son tour</option></select>
+            <select class="field" id="duelAdvanceRule">
+               <option value="firstCorrect" selected>Dès la première bonne réponse trouvée</option>
+               <option value="allAnswered">Après la réponse des deux joueurs</option>
+               <option value="turns">Chacun son tour</option>
+            </select>
             <p>Affrontez-vous sur 10 manches de calcul mental. Le créateur choisit le niveau pour les deux joueurs.</p>
             <div class="mode-grid math-mode-grid" id="duelMathModes"></div>
             <div id="localDuelSetup" style="display:none">
                <label class="small-note" for="localDuelOpponent">Pseudo du deuxième joueur</label>
                <input class="field" id="localDuelOpponent" maxlength="18" value="Joueur 2">
                <label class="small-note" for="localDuelRule">On passe à la question suivante :</label>
-               <select class="field" id="localDuelRule"><option value="firstCorrect" selected>Dès la première bonne réponse trouvée</option><option value="allAnswered">Après la réponse des deux joueurs</option><option value="turns">Chacun son tour</option></select>
+               <select class="field" id="localDuelRule">
+                  <option value="firstCorrect" selected>Dès la première bonne réponse trouvée</option>
+                  <option value="allAnswered">Après la réponse des deux joueurs</option>
+                  <option value="turns">Chacun son tour</option>
+               </select>
                <button class="btn btn-main full" id="startLocalDuel" type="button">Lancer le défi</button>
             </div>
             <label class="small-note" style="display:block;text-align:left;margin:10px 0 0">Difficulté</label>
@@ -180,15 +329,16 @@
                <option value="5">Expert</option>
             </select>
             <div id="onlineDuelSetup">
-            <button class="btn btn-main full" id="createRoom">Créer un salon</button>
-            <div class="small-note">Ou rejoins un ami avec son code</div><input class="field" id="joinCode"
-               placeholder="Code du salon" autocomplete="off"><button class="btn btn-soft full" id="joinRoom">Rejoindre
-               le duel</button>
-            <div class="status" id="networkStatus">En attente de connexion.</div>
-            <div class="section-gap">
-               <h3>Mes amis</h3>
-               <div id="friendsList" class="status">Aucun ami enregistré pour le moment.</div>
-            </div>
+               <button class="btn btn-main full" id="createRoom">Créer un salon</button>
+               <div class="small-note">Ou rejoins un ami avec son code</div><input class="field" id="joinCode"
+                  placeholder="Code du salon" autocomplete="off"><button class="btn btn-soft full"
+                  id="joinRoom">Rejoindre
+                  le duel</button>
+               <div class="status" id="networkStatus">En attente de connexion.</div>
+               <div class="section-gap">
+                  <h3>Mes amis</h3>
+                  <div id="friendsList" class="status">Aucun ami enregistré pour le moment.</div>
+               </div>
             </div>
          </div>
       </section>
@@ -198,7 +348,11 @@
                id="duelRoundLabel">Manche 0 / 10</span></div>
          <div class="panel">
             <div class="kicker">Duel en direct</div>
-            <div class="duel-score"><span><img id="duelMyAvatar" src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt=""><b id="duelMyName">Toi</b> : <b id="myScore">0</b></span><span><img id="duelOpponentAvatar" src="../assets/avatar/3d-rendering-cartoon-man-beach.jpg" alt=""><b id="duelOpponentName">Adversaire</b> : <b id="opScore">0</b></span></div>
+            <div class="duel-score"><span><img id="duelMyAvatar"
+                     src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg" alt=""><b id="duelMyName">Toi</b> : <b
+                     id="myScore">0</b></span><span><img id="duelOpponentAvatar"
+                     src="../assets/avatar/3d-rendering-cartoon-man-beach.jpg" alt=""><b
+                     id="duelOpponentName">Adversaire</b> : <b id="opScore">0</b></span></div>
             <div class="countdown" id="duelCountdown">3</div>
             <div id="duelQuestion"></div>
             <div class="feedback" id="duelFeedback"></div>
@@ -208,15 +362,45 @@
                   id="rematch">Revanche</button><button class="btn btn-soft" id="addFriend">Ajouter en
                   ami</button><button class="btn btn-soft" id="abandon">Abandonner</button><button class="btn btn-dark"
                   id="duelMenu">Menu</button></div>
-            <button class="btn btn-main full" id="localDuelNext" type="button" style="display:none">Joueur suivant</button>
+            <button class="btn btn-main full" id="localDuelNext" type="button" style="display:none">Joueur
+               suivant</button>
          </div>
       </section>
       <section class="screen" id="localMath">
-         <div class="backline"><button class="iconbtn" id="localBack">← Menu</button><span class="kicker">MathRush · Multijoueur en ligne</span></div>
-         <div class="panel" id="mathRoomSetup"><div class="kicker">3 à 8 joueurs</div><h2>Rejoins un salon</h2><label class="small-note" for="mathOnlineName">Ton pseudo</label><input class="field" id="mathOnlineName" maxlength="18" placeholder="Ton pseudo"><h3>Type d’exercices</h3>
+         <div class="backline"><button class="iconbtn" id="localBack">← Menu</button><span class="kicker">MathRush ·
+               Multijoueur en ligne</span></div>
+         <div class="panel" id="mathRoomSetup">
+            <div class="kicker">3 à 8 joueurs</div>
+            <h2>Rejoins un salon</h2><label class="small-note" for="mathOnlineName">Ton pseudo</label><input
+               class="field" id="mathOnlineName" maxlength="18" placeholder="Ton pseudo">
+            <h3>Type d’exercices</h3>
             <div class="mode-grid math-mode-grid" id="mathRoomModes"></div>
-            <label class="small-note">Organisation</label><select class="field" id="mathTeamMode"><option value="free">Chacun pour soi</option><option value="teams">En équipes (scores individuels affichés)</option></select><label class="small-note" for="mathAdvanceRuleMulti">On passe à la question suivante :</label><select class="field" id="mathAdvanceRuleMulti"><option value="firstCorrect" selected>Dès la première bonne réponse trouvée</option><option value="allAnswered">Après la réponse des deux joueurs</option><option value="turns">Chacun son tour</option></select><button class="btn btn-main full" id="mathCreateRoom">Créer un salon</button><label class="small-note" for="mathJoinCode">Code du salon</label><input class="field" id="mathJoinCode" placeholder="Code communiqué par l’hôte" autocomplete="off"><button class="btn btn-soft full" id="mathJoinRoom">Rejoindre</button><div class="status" id="mathRoomStatus">Un salon démarre à partir de 3 joueurs.</div><div class="status" id="mathRoomRoster" style="display:none"></div><button class="btn btn-main full" id="mathHostStart" style="display:none" disabled>Démarrer la partie</button></div>
-         <div class="panel" id="mathLocalPlay" style="display:none"><div class="kicker" id="mathTurn"></div><h2 id="mathLocalQuestion"></h2><div id="mathLocalVisual"></div><div id="mathLocalOptions" class="choices"></div><div class="feedback" id="mathLocalFeedback"></div><div id="mathLocalScores" class="status"></div><button class="btn btn-soft full" id="mathNextLocal" style="display:none">Joueur suivant</button><div id="mathPodiumResult" class="podium-result" style="display:none" aria-live="polite"></div></div>
+            <label class="small-note">Organisation</label><select class="field" id="mathTeamMode">
+               <option value="free">Chacun pour soi</option>
+               <option value="teams">En équipes (scores individuels affichés)</option>
+            </select><label class="small-note" for="mathAdvanceRuleMulti">On passe à la question suivante
+               :</label><select class="field" id="mathAdvanceRuleMulti">
+               <option value="firstCorrect" selected>Dès la première bonne réponse trouvée</option>
+               <option value="allAnswered">Après la réponse des deux joueurs</option>
+               <option value="turns">Chacun son tour</option>
+            </select><button class="btn btn-main full" id="mathCreateRoom">Créer un salon</button><label
+               class="small-note" for="mathJoinCode">Code du salon</label><input class="field" id="mathJoinCode"
+               placeholder="Code communiqué par l’hôte" autocomplete="off"><button class="btn btn-soft full"
+               id="mathJoinRoom">Rejoindre</button>
+            <div class="status" id="mathRoomStatus">Un salon démarre à partir de 3 joueurs.</div>
+            <div class="status" id="mathRoomRoster" style="display:none"></div><button class="btn btn-main full"
+               id="mathHostStart" style="display:none" disabled>Démarrer la partie</button>
+         </div>
+         <div class="panel" id="mathLocalPlay" style="display:none">
+            <div class="kicker" id="mathTurn"></div>
+            <h2 id="mathLocalQuestion"></h2>
+            <div id="mathLocalVisual"></div>
+            <div id="mathLocalOptions" class="choices"></div>
+            <div class="feedback" id="mathLocalFeedback"></div>
+            <div id="mathLocalScores" class="status"></div><button class="btn btn-soft full" id="mathNextLocal"
+               style="display:none">Joueur suivant</button>
+            <div id="mathPodiumResult" class="podium-result" style="display:none" aria-live="polite"></div>
+         </div>
       </section>
    </div>
    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
