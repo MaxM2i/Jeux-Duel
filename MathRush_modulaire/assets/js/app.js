@@ -736,9 +736,9 @@
             const cell=(index,cls='touch-cell')=>editable?`<button type="button" class="${cls} ${index<filled?'on':''}" data-touch-index="${index}" aria-label="Élément ${index+1}"></button>`:`<i class="${cls} ${index<filled?'on':''}"></i>`;
             let visual='';
             if(kind==='square-100'){
-               visual=`<div class="touch-units touch-units-100" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-100" style="z-index:${units-u};transform:translate(${u*12}px,${u*12}px)" aria-label="Carré 100 numéro ${u+1}">${Array.from({length:100},(_,i)=>cell(u*100+i)).join('')}</div>`).join('')}</div>`;
+               visual=`<div class="touch-units touch-units-100" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-100" style="--unit-index:${u};margin-top:${u*5}px" aria-label="Carré 100 numéro ${u+1}">${Array.from({length:100},(_,i)=>cell(u*100+i)).join('')}</div>`).join('')}</div>`;
             }else if(kind==='square-bar'){
-               visual=`<div class="touch-units touch-units-bar" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-bar" style="z-index:${units-u};transform:translate(${u*12}px,${u*12}px)" aria-label="Barre de dix numéro ${u+1}">${Array.from({length:10},(_,i)=>cell(u*10+i,'touch-bar-cell')).join('')}</div>`).join('')}</div>`;
+               visual=`<div class="touch-units touch-units-bar" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-bar" style="--unit-index:${u};margin-top:${u*5}px" aria-label="Barre de dix numéro ${u+1}">${Array.from({length:10},(_,i)=>cell(u*10+i,'touch-bar-cell')).join('')}</div>`).join('')}</div>`;
             }else if(kind==='square-9'){
                visual=`<div class="touch-square-9" data-touch-kind="cells">${Array.from({length:9},(_,i)=>cell(i)).join('')}</div>`;
             }else{
@@ -746,7 +746,7 @@
                visual=`<div class="touch-pie-stack" data-touch-kind="pie">${Array.from({length:units},(_,u)=>{const start=u*parts,n=Math.max(0,Math.min(parts,filled-start));const stops=Array.from({length:parts},(_,i)=>`${i<n?'var(--touch-fill,#20a9e9)':'var(--touch-empty,#ffffff)'} ${i/parts*100}% ${(i+1)/parts*100}%`).join(',');const separators=Array.from({length:parts},(_,i)=>`<line x1="50" y1="50" x2="50" y2="3" transform="rotate(${i*360/parts} 50 50)" />`).join('');return `<div class="touch-pie" data-pie-unit="${u}" data-parts="${parts}" style="--touch-parts:${parts};background-image:conic-gradient(${stops})"><svg class="touch-pie-segment-lines" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5"/><g>${separators}</g></svg><span>${u+1}</span></div>`;}).join('')}</div>`;
             }
             const countText=editable?`0 / ${total} · ${unitLabel}`:'Combien d’unités sont représentées ?';
-            return `<section class="touch-model" style="${designStyle}--touch-size:${size/100}" data-touch-model="${kind}" data-unit-size="${unitSize}" data-unit-label="${escapeHtml(unitLabel)}" data-touch-layout="${design.layout||'auto'}"><small>${title} · ${editable?'glisse le doigt pour remplir':'modèle déjà rempli'}</small>${ex.contentSlot==='inside'?`<div class="touch-visual-wrap">${visual}${content}</div>`:ex.contentSlot==='hidden'?visual:content+visual}<div class="touch-count" aria-live="polite">${countText}</div></section>`;
+            return `<section class="touch-model" style="${designStyle}--touch-size:${size/100}" data-touch-model="${kind}" data-unit-size="${unitSize}" data-unit-label="${escapeHtml(unitLabel)}" data-touch-layout="${design.layout||'auto'}"><small>${title} · ${editable?'glisse le doigt pour remplir':'modèle déjà rempli'}</small>${!editable&&ex.contentSlot==='inside'?`<div class="touch-visual-wrap">${visual}${content}</div>`:ex.contentSlot==='hidden'?visual:content+visual}<div class="touch-count" aria-live="polite">${countText}</div></section>`;
          }
          function bindTouchModel(host, onCount){
             const model=host.querySelector('[data-touch-model]');if(!model)return;

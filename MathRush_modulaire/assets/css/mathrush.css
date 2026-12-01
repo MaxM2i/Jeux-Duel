@@ -1668,3 +1668,29 @@
 .factor-tree-visual .tree-equation{font-size:11px;font-weight:850;color:#64748b;background:#f8fafc;border-radius:8px;padding:3px 7px;}
 .factor-tree-visual.tree-division .tree-equation{color:#1d4ed8;}
 .factor-tree-visual.tree-combined .tree-equation{color:#0f766e;}
+
+
+/* Accessibilité des modèles à remplir : aucune unité interactive ne se superpose.
+   Chaque carré/barre conserve sa propre surface tactile entièrement accessible. */
+.touch-units-100,.touch-units-bar {
+  display:flex !important; flex-wrap:wrap !important; align-items:flex-start;
+  justify-content:center; gap:12px 14px; position:relative; padding:0;
+  overflow:visible; touch-action:pan-y;
+}
+.touch-units-100 > .touch-square-100,.touch-units-bar > .touch-square-bar {
+  position:relative !important; grid-area:auto !important; z-index:auto !important;
+  flex:0 0 auto; transform:none !important; margin-left:0;
+}
+.touch-model[data-touch-layout="stack"] .touch-units-100,
+.touch-model[data-touch-layout="stack"] .touch-units-bar {
+  display:flex !important; flex-wrap:wrap !important;
+}
+.touch-model[data-touch-layout="row"] .touch-units,
+.touch-model[data-touch-layout="row"] .touch-pie-stack {
+  flex-wrap:wrap !important; overflow:visible !important;
+}
+/* Le texte d'une consigne ne masque jamais les cellules à toucher. */
+.touch-visual-wrap { position:static; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:10px; max-width:100%; }
+.touch-visual-wrap > .touch-content { position:static; max-width:100%;
+  pointer-events:auto; background:transparent; box-shadow:none; }

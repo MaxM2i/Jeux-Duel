@@ -354,3 +354,14 @@ assert.equal(context.window.MathRushConfig.GAME_RULES.NEAR_ANSWER_BASE_POINTS,60
 assert.equal(context.window.MathRushConfig.GAME_RULES.RESCUE_POINT_COST,50);
 assert.equal(context.window.MathRushConfig.GAME_RULES.SPEED_BONUS_MAX,50);
 assert.ok(cssSource.includes('max-width:205px') && cssSource.includes('width:min(100%,130px)'), 'réduction du graphique de coordonnées absente');
+
+
+// Régression tactile : aucune unité à remplir ne doit être superposée à une autre.
+{
+  const app=fs.readFileSync(`${__dirname}/../assets/js/app.js`,'utf8');
+  const css=fs.readFileSync(`${__dirname}/../assets/css/mathrush.css`,'utf8');
+  assert.ok(app.includes('margin-top:${u*5}px'),'décalage visuel des unités sans superposition absent');
+  assert.ok(!app.includes('transform:translate(${u*12}px,${u*12}px)'),'ancienne superposition des carrés/barres encore présente');
+  assert.ok(css.includes('.touch-units-100,.touch-units-bar')&&css.includes('flex-wrap:wrap !important'),'les unités doivent être disposées sans recouvrement');
+  assert.ok(css.includes('.touch-visual-wrap > .touch-content { position:static'),'le contenu ne doit pas recouvrir les zones tactiles');
+}
