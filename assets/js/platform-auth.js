@@ -59,6 +59,21 @@
     if (!result.error) window.dispatchEvent(new CustomEvent('jeux-profile-synced', { detail: { user } }));
     return result;
   }
+  async function signInWithProvider(provider) {
+    if (!client) throw new Error('Supabase indisponible.');
+    const allowed = ['google','facebook','apple','azure','discord','github','gitlab','bitbucket','linkedin_oidc','notion','slack_oidc','spotify','twitch','twitter','zoom','figma','kakao','workos','snapchat','keycloak'];
+    if (!allowed.includes(provider)) throw new Error('Fournisseur de connexion non pris en charge.');
+    const redirect = new URL(location.href); redirect.search = ''; redirect.hash = '';
+    const { data, error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo: redirect.toString() } });
+    if (error) throw error; return data;
+  }
+  async function inviteFriendByEmail(email) {
+    if (!client) throw new Error('Supabase indisponible.');
+    const clean = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) throw new Error('Saisis une adresse e-mail valide.');
+    const { data, error } = await client.functions.invoke('invite-friend', { body: { email: clean } });
+    if (error) throw error; if (data?.error) throw new Error(data.error); return data;
+  }
   async function signUp(email, password) {
     if (!client) throw new Error('Supabase n’est pas configuré.');
     const redirect = new URL(location.href);
@@ -141,11 +156,26 @@
     } catch (error) { setStatus(error.message || 'Impossible de charger les amis.'); }
   }
   function setStatus(message) {
-    const node = document.getElementById('platformAuthStatus');
+    const node = document.getElementById('platformAuthStatus') || document.getElementById('accountStatus') || document.getElementById('profileAuthStatus') || document.getElementById('friendsStatus');
     if (node) node.textContent = message;
   }
   function mountUI() {
     const $ = id => document.getElementById(id);
+    document.querySelectorAll('[data-oauth-provider]').forEach(button => button.addEventListener('click', async () => {
+      try { await signInWithProvider(button.dataset.oauthProvider); } catch (error) { setStatus(error.message || 'Connexion externe impossible.'); }
+    }));
+    document.querySelectorAll('[data-oauth-select]').forEach(button => button.addEventListener('click', async () => {
+      const select = document.getElementById(button.dataset.oauthSelect);
+      if (!select?.value) { setStatus('Choisis un fournisseur de connexion.'); return; }
+      try { button.disabled = true; await signInWithProvider(select.value); }
+      catch (error) { setStatus(error.message || 'Connexion externe impossible.'); }
+      finally { button.disabled = false; }
+    }));
+    document.querySelectorAll('[data-invite-friend]').forEach(button => button.addEventListener('click', async () => {
+      const input = document.getElementById(button.dataset.inviteFriend);
+      try { button.disabled = true; const result = await inviteFriendByEmail(input?.value); if (input) input.value = ''; setStatus(result?.message || 'Invitation envoyée.'); }
+      catch (error) { setStatus(error.message || 'Impossible d’envoyer l’invitation.'); } finally { button.disabled = false; }
+    }));
     $('platformSignUp')?.addEventListener('click', async () => {
       try {
         const { data, error } = await signUp($('platformEmail')?.value, $('platformPassword')?.value);
@@ -181,7 +211,7 @@
   window.JeuxPlatform = {
     client,
     get ready() { return !!client; },
-    getUser, signUp, syncProfile, loadFriends, renderFriends,
+    getUser, signUp, signInWithProvider, inviteFriendByEmail, syncProfile, loadFriends, renderFriends,
     avatarUrl, profileKey, refresh: refreshSharedUI,
     readProfile, writeProfile
   };

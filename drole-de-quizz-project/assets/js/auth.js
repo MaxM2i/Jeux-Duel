@@ -16,7 +16,7 @@
     if (session) { sync(); window.dispatchEvent(new CustomEvent("dq-auth-changed", { detail: { user: session.user } })); }
     else { window.dispatchEvent(new CustomEvent("dq-auth-changed", { detail: { user: null } })); }
   }
-  $("signUp").onclick = async () => { if (!client) return refresh(); const { error } = await client.auth.signUp({ email: $("accountEmail").value.trim(), password: $("accountPassword").value, options: { emailRedirectTo: (() => { const u = new URL(location.href); u.search = ""; u.hash = ""; return u.toString(); })() } }); $("accountStatus").textContent = error ? error.message : "Compte créé. Confirme ton adresse e-mail." };
+  $("signUp").onclick = async () => { if (!client) return refresh(); try { const result = window.JeuxPlatform ? await window.JeuxPlatform.signUp($("accountEmail").value.trim(), $("accountPassword").value) : await client.auth.signUp({ email: $("accountEmail").value.trim(), password: $("accountPassword").value, options: { emailRedirectTo: location.href.split('#')[0].split('?')[0] } }); if (result.error) throw result.error; $("accountStatus").textContent = result.data?.session ? "Compte créé et connecté." : "Compte créé. Consulte tes e-mails pour confirmer ton adresse."; } catch (error) { $("accountStatus").textContent = error.message; } };
   $("signIn").onclick = async () => { if (!client) return refresh(); const { error } = await client.auth.signInWithPassword({ email: $("accountEmail").value, password: $("accountPassword").value }); $("accountStatus").textContent = error ? error.message : "Connexion réussie."; refresh() };
   $("signOut").onclick = async () => { if (client) await client.auth.signOut(); refresh() };
   if (client) client.auth.onAuthStateChange(() => { setTimeout(refresh, 0) });
