@@ -115,10 +115,18 @@
       while (opts.length < 4) opts.push(ans + opts.length + 2);
       return tag({type:'exponent', mode, base, exponent, result, questionKind, ans, prompt, opts:opts.slice(0,4), contentLabel, expression:`${base}^${exponent}`});
     }
-    if (selectedModel?.type === 'touchModel') {
+    if (selectedModel?.type === 'touchEquivalent') {
+      const presentation = presentationId || 'blue-blocks';
+      const max = presentation === 'square-100' ? 100 : presentation === 'square-bar' ? 10 : presentation === 'pie-chart' ? Math.max(2,Math.min(8,Number(presentationDesign.pieParts)||5)) : 12;
+      const answer = rand(1,max);
+      const distractor = answer === max ? answer-1 : answer+1;
+      const label = mode === 'fractions' ? `${answer}/${max}` : mode === 'percentages' ? `${Math.round(answer/max*100)}%` : mode === 'exponents' ? `${answer}` : `${answer}`;
+      return tag({type:'touchEquivalent',mode,ans:answer,opts:shuffle([answer,distractor]),touchTarget:answer,touchDenominator:max,touchParts:presentation==='pie-chart'?max:undefined,presentationId:presentation,contentLabel:label,prompt:`Quel modèle représente ${label} ?`,answerLabel:label,contentSlot:'above'});
+    }
+    if (['touchModel','touchFillQuestion'].includes(selectedModel?.type)) {
       const model = presentationId || 'square-100';
       const interaction=selectedModel?.touchInteraction||'random';
-      const fillMode = interaction==='fill' ? true : interaction==='read' ? false : rand(0,1)===0;
+      const fillMode = selectedModel?.type==='touchFillQuestion' ? true : interaction==='fill' ? true : interaction==='read' ? false : rand(0,1)===0;
       let target, denominator, label, prompt, unit, contentLabel;
       const pieParts=Math.max(2,Math.min(8,Number(presentationDesign.pieParts||selectedModel?.design?.pieParts)||rand(2,8)));
       const capacity=model==='square-100'?200:model==='square-bar'?20:model==='pie-chart'?pieParts:8;
@@ -211,7 +219,7 @@
       }
       const displayOpts = shuffle([target, ...distractors]).slice(0,4);
       const opts = displayOpts;
-      return tag({type:'touchModel',mode,ans:numericAnswer,opts,displayOpts:opts.map(formatTouchValue),touchTarget:target,touchScale:unit,touchDenominator:denominator,touchMode:fillMode?'fill':'read',touchInteraction:interaction,presentationId:model,touchParts:model==='pie-chart'?denominator:undefined,touchUnitSize:model==='square-100'?100:model==='square-bar'?10:model==='pie-chart'?denominator:9,contentLabel,answerLabel:answerText,prompt,label,expression:contentLabel,contentSlot:fillMode?(selectedModel?.contentSlot||'above'):'hidden'});
+      return tag({type:selectedModel.type,mode,ans:numericAnswer,opts,displayOpts:opts.map(formatTouchValue),touchTarget:target,touchScale:unit,touchDenominator:denominator,touchMode:fillMode?'fill':'read',touchInteraction:interaction,presentationId:model,touchParts:model==='pie-chart'?denominator:undefined,touchUnitSize:model==='square-100'?100:model==='square-bar'?10:model==='pie-chart'?denominator:9,contentLabel,answerLabel:answerText,prompt,label,expression:contentLabel,contentSlot:fillMode?(selectedModel?.contentSlot||'above'):'hidden'});
     }
 
     // Variantes visuelles dédiées : elles sont réellement tirées dans les modes compatibles.

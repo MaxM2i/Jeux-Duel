@@ -69,3 +69,16 @@ Avec Node.js installé, exécuter `npm test` à la racine pour vérifier les gé
 
 ## Compte commun Jeux-Duel
 Depuis **Mon profil**, tu peux créer un compte ou te connecter au même compte Supabase que Drôle de quizz et Réponse-Moi, consulter ton code ami, envoyer des demandes et gérer tes amis. Le profil local utilise `player_profile_v1`. Les avatars sont centralisés dans `../assets/avatar/`. Le parcours, le labo et les règles de jeu restent dans les fichiers propres à MathRush. Voir `../README-PLATEFORME.md` pour les réglages de publication.
+
+
+## Galerie des écrans (`ecrans.html`)
+
+Ouvrir `ecrans.html` à la racine pour parcourir les variantes par catégorie.
+La galerie utilise le catalogue de `config.js` et les générateurs de `exercises.js`.
+Chaque combinaison catégorie/modèle/interaction peut être validée ou retirée ; les décisions restent dans le navigateur et peuvent être exportées en JSON.
+
+Deux présentations supplémentaires sont disponibles dans le jeu en solo :
+- `touch-equivalence-choices` : une valeur à identifier puis deux choix de représentations (blocs simples, carré 100, carré barré ou camembert).
+- `touch-fill-question` : consigne compacte en haut et modèle tactile à remplir occupant la zone principale.
+
+Les deux présentations sont volontairement limitées au mode Solo dans cette version, le rendu des modes Défi/Multijoueur existants n'ayant pas encore été adapté à ces deux nouveaux types.

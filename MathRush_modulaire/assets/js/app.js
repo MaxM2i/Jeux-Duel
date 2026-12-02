@@ -229,7 +229,19 @@
             const q = $('soloQuestion');
             const priorTip=document.getElementById('soloStrategy');if(priorTip)priorTip.remove();if(exercise.op){const tip=document.createElement('div');tip.id='soloStrategy';tip.className='strategy-tip';tip.textContent=mathStrategy(exercise.a,exercise.b,exercise.op);q.before(tip);}
             if(exercise.type==='pairmatch'){renderSoloPairs(q);return;}
-            if(exercise.type==='touchModel'){
+            if(exercise.type==='touchEquivalent'){
+               const kind=exercise.presentationId||'blue-blocks';
+               const max=kind==='square-100'?100:kind==='square-bar'?10:kind==='pie-chart'?(exercise.touchParts||5):12;
+               const visual=count=>{
+                 const n=Math.max(0,Math.min(100,Number(count)||0));
+                 if(kind==='square-100')return `<span class="eq-square100">${Array.from({length:100},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+                 if(kind==='square-bar')return `<span class="eq-squarebar">${Array.from({length:10},(_,i)=>`<i class="${i<Math.min(10,n)?'on':''}"></i>`).join('')}</span>`;
+                 if(kind==='pie-chart'){const parts=exercise.touchParts||5,filled=Math.min(parts,Math.round(n/max*parts));return `<span class="eq-pie" style="--parts:${parts};--filled:${filled};background:conic-gradient(#2588ed 0 ${filled/parts*100}%,#fff ${filled/parts*100}% 100%)"></span>`;}
+                 return `<span class="eq-blueblocks">${Array.from({length:Math.min(12,n)},()=>'<i></i>').join('')}</span>`;
+               };
+               q.innerHTML=`<div class="visual-prompt"><small>${escapeHtml(exercise.prompt)}</small><div class="equivalent-visual-choices">${exercise.opts.map(n=>`<button class="choice equivalent-visual-choice" data-v="${n}">${visual(n)}<b>${kind==='pie-chart'?`${Math.round(n/max*100)}%`:kind==='square-100'?`${n}/100`:kind==='square-bar'?`${n}/10`:n}</b></button>`).join('')}</div></div>`;
+               q.querySelectorAll('.equivalent-visual-choice').forEach(b=>b.onclick=()=>selectSolo(Number(b.dataset.v),b));
+            } else if(exercise.type==='touchModel' || exercise.type==='touchFillQuestion'){
                const filling=exercise.touchMode==='fill';
                q.innerHTML=`<div class="visual-prompt"><small>${escapeHtml(exercise.prompt)}</small>${touchModelHtml(exercise,filling)}</div>`;
                if(filling){choice=0;$('soloValidate').disabled=true;bindTouchModel(q,count=>{if(locked)return;choice=count;$('soloValidate').disabled=count===0;});}

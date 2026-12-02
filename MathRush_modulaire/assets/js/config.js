@@ -75,7 +75,7 @@
     {id:'combined',label:'Multiplications et divisions combinées',description:'Branches descendantes et remontées possibles dans le même arbre.'}
   ];
   const PRESENTATION_COMPATIBILITY = {
-    'basic-operation':['choice','cursor','table','boxes','missing-boxes','horizontal-operation','vertical-operation','square-100','square-bar','pie-chart','square-9'],
+    'basic-operation':['choice','cursor','table','blue-blocks','boxes','missing-boxes','horizontal-operation','vertical-operation','square-100','square-bar','pie-chart','square-9'],
     'multi-step-operation':['choice','table','boxes','missing-boxes','horizontal-operation','vertical-operation','square-100','square-bar','pie-chart','square-9'],
     'rounded-number':['choice','cursor','table','boxes','missing-boxes','blue-blocks'],
     'point-read':['choice','coordinate-grid','boxes','table'], 'point-place':['coordinate-grid','cursor','table'],
@@ -83,17 +83,17 @@
     'ratio-proportion':['table','boxes','blue-blocks','blue-white-grid','symbols','model-grid','square-100','square-bar','pie-chart','square-9'],
     'common-multiple':['choice','cursor','table','boxes','missing-boxes','factor-tree'],
     'common-divisor':['choice','cursor','table','boxes','missing-boxes','factor-tree'],
-    'multiplication-product':['choice','cursor','table','boxes','missing-boxes','factor-tree','vertical-operation','square-100','square-bar','pie-chart','square-9'],
+    'multiplication-product':['choice','cursor','table','blue-blocks','boxes','missing-boxes','factor-tree','vertical-operation','square-100','square-bar','pie-chart','square-9'],
     'exact-division':['choice','cursor','table','boxes','missing-boxes','factor-tree','vertical-operation','square-100','square-bar','pie-chart','square-9'],
     'factor-decomposition':['factor-tree','boxes','table'],
     'equivalent-expression':['choice','equivalent','boxes','table'],
     'missing-elements':['boxes','missing-boxes','table','cursor','equivalent'],
-    'power-operation':['choice','boxes','table','horizontal-operation','vertical-operation','square-100','square-bar','pie-chart','square-9'],
-    'fraction-of':['choice','table','boxes','missing-boxes','square-100','square-bar','pie-chart','square-9'],
+    'power-operation':['choice','boxes','table','blue-blocks','horizontal-operation','vertical-operation','square-100','square-bar','pie-chart','square-9'],
+    'fraction-of':['choice','table','boxes','missing-boxes','blue-blocks','square-100','square-bar','pie-chart','square-9'],
     'fraction-equivalence':['choice','table','boxes','square-100','square-bar','pie-chart','square-9'],
     'fraction-operation':['choice','table','boxes','square-100','square-bar','pie-chart','square-9'],
-    'decimal-value':['choice','table','boxes','square-100','square-bar','pie-chart'],
-    'number-value':['choice','table','boxes','square-100','square-bar','pie-chart','square-9'],
+    'decimal-value':['choice','table','boxes','blue-blocks','square-100','square-bar','pie-chart'],
+    'number-value':['choice','table','boxes','blue-blocks','square-100','square-bar','pie-chart','square-9'],
     'percentage-of':['choice','cursor','table','boxes','missing-boxes','blue-blocks','blue-white-grid','symbols','square-100','square-bar','pie-chart']
   };
 
@@ -119,7 +119,9 @@
     { id:'factor-gap', label:'Facteurs manquants', type:'factors', modes:['common-multiples','multiplication-division'], playModes:['solo','duel','multiplayer','gogo'], enabled:true, weight:2, difficultyMin:0, difficultyMax:6, numberMin:2, numberMax:1000, description:'Retrouver un facteur dans un produit.' , categoryIds:["quick", "common-multiples", "multiplication-division"], contentIds:["factor-decomposition", "missing-elements"], presentationIds:["factor-tree", "boxes"]},
     { id:'equation-target', label:'Expression équivalente', type:'equation', modes:['complex','quick'], playModes:['solo','duel','multiplayer','gogo'], enabled:true, weight:2, difficultyMin:0, difficultyMax:6, numberMin:2, numberMax:1000, description:'Choisir une expression qui atteint une cible.' , categoryIds:["quick", "complex", "multiplication-division"], contentIds:["equivalent-expression"], presentationIds:["equivalent", "choice"]},
     { id:'exponents', label:'Puissances et exposants', type:'exponent', modes:['exponents','mixed'], playModes:['solo','duel','multiplayer','gogo'], enabled:true, weight:5, difficultyMin:0, difficultyMax:6, numberMin:2, numberMax:100, description:'Calculer une puissance et retrouver éventuellement sa base ou son exposant.', categoryIds:['exponents'], contentIds:['power-operation'], presentationIds:['choice','boxes','table','horizontal-operation']},
-    { id:'fraction-touch-models', label:'Fractions et modèles tactiles', type:'touchModel', modes:['fractions','percentages','quick','complex','multiplication-division','exponents','mixed'], playModes:['solo','duel','multiplayer','gogo'], enabled:true, weight:5, difficultyMin:0, difficultyMax:6, numberMin:1, numberMax:100, description:'Représenter ou lire une fraction, un pourcentage ou une valeur décimale avec un modèle tactile.', categoryIds:['fractions','percentages','quick','complex','multiplication-division','exponents'], contentIds:['fraction-of','fraction-equivalence','fraction-operation','decimal-value','percentage-of','ratio-proportion','number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'], presentationIds:['square-100','square-bar','pie-chart','square-9'], contentTemplate:'{contentLabel}', contentSlot:'above', touchInteraction:'random'}
+    { id:'fraction-touch-models', label:'Fractions et modèles tactiles', type:'touchModel', modes:['fractions','percentages','quick','complex','multiplication-division','exponents','mixed'], playModes:['solo','duel','multiplayer','gogo'], enabled:true, weight:5, difficultyMin:0, difficultyMax:6, numberMin:1, numberMax:100, description:'Représenter ou lire une fraction, un pourcentage ou une valeur décimale avec un modèle tactile.', categoryIds:['fractions','percentages','quick','complex','multiplication-division','exponents'], contentIds:['fraction-of','fraction-equivalence','fraction-operation','decimal-value','percentage-of','ratio-proportion','number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'], presentationIds:['square-100','square-bar','pie-chart','square-9'], contentTemplate:'{contentLabel}', contentSlot:'above', touchInteraction:'random'},
+    { id:'touch-equivalence-choices', label:'Équivalence chiffre et blocs bleus', type:'touchEquivalent', modes:['quick','complex','percentages','fractions','multiplication-division','exponents','mixed'], playModes:['solo'], enabled:true, weight:3, difficultyMin:0, difficultyMax:6, numberMin:1, numberMax:100, description:'Lire un nombre puis choisir sa représentation parmi deux modèles bleus.', categoryIds:['quick','complex','percentages','fractions','multiplication-division','exponents'], contentIds:['number-value','decimal-value','percentage-of','fraction-of','basic-operation','multiplication-product','power-operation'], presentationIds:['blue-blocks','square-100','square-bar','pie-chart'], touchInteraction:'read'},
+    { id:'touch-fill-question', label:'Question compacte et modèle tactile à remplir', type:'touchFillQuestion', modes:['percentages','fractions','quick','complex','multiplication-division','exponents','mixed'], playModes:['solo'], enabled:true, weight:3, difficultyMin:0, difficultyMax:6, numberMin:1, numberMax:100, description:'Petite consigne en haut, grand modèle tactile à remplir.', categoryIds:['percentages','fractions','quick','complex','multiplication-division','exponents'], contentIds:['percentage-of','ratio-proportion','fraction-of','fraction-operation','decimal-value','number-value'], presentationIds:['square-100','square-bar','pie-chart'], contentTemplate:'{contentLabel}', contentSlot:'hidden', touchInteraction:'fill', design:{size:125,gap:3,layout:'auto'}}
   ];
 
   // Modèle de curseur actif : remplace cet objet par le code exporté depuis exercise-lab.html.

@@ -102,6 +102,30 @@ for (const [id,mode,type] of specialModels) {
   touch.weight=snapshot.weight;touch.categoryIds=snapshot.categoryIds;touch.modes=snapshot.modes;touch.contentIds=snapshot.contentIds;touch.presentationIds=snapshot.presentationIds;touch.touchInteraction=snapshot.touchInteraction;touch.design=snapshot.design;
 }
 
+// Nouveaux écrans : équivalence chiffre/blocs et consigne compacte avec modèle à remplir.
+{
+  const weights=modelCatalog.map(model=>model.weight);
+  const eq=modelCatalog.find(model=>model.id==='touch-equivalence-choices');
+  const fill=modelCatalog.find(model=>model.id==='touch-fill-question');
+  for(const [model,category,expected] of [[eq,'quick','touchEquivalent'],[eq,'fractions','touchEquivalent'],[fill,'percentages','touchFillQuestion'],[fill,'fractions','touchFillQuestion'],[fill,'exponents','touchFillQuestion']]){
+    modelCatalog.forEach(item=>{item.weight=item.id===model.id?1:0;});
+    for(let i=0;i<80;i++){
+      const ex=context.window.MathRushExercises.createSoloExercise(category,2,rand,shuffle,'solo');
+      assert.equal(ex.type,expected,`nouveau modèle absent : ${model.id}/${category}`);
+      assert.ok(ex.presentationId,'présentation visuelle manquante');
+      if(expected==='touchEquivalent'){
+        assert.ok(ex.opts.includes(ex.ans),'la valeur correcte doit être proposée dans les choix visuels');
+        assert.equal(ex.opts.length,2,'l’équivalence doit proposer deux modèles');
+      }else{
+        assert.equal(ex.touchMode,'fill','le modèle dédié doit être à remplir');
+        assert.ok(ex.touchTarget>0,'la cible à représenter doit être positive');
+        assert.equal(ex.contentSlot,'hidden','la petite consigne ne doit pas être répétée dans le visuel');
+      }
+    }
+  }
+  modelCatalog.forEach((model,index)=>{model.weight=weights[index];});
+}
+
 // Les autorisations définies dans le Labo doivent réellement filtrer catégories, contenus et modes.
 {
   const touch=modelCatalog.find(model=>model.id==='fraction-touch-models'),weights=modelCatalog.map(model=>model.weight),rules=context.window.MathRushConfig.PRESENTATION_RULES;
