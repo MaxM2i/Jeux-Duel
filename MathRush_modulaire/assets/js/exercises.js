@@ -203,7 +203,7 @@
         else if (categoryId === 'fractions') { label = `Représente ${target}/${denominator}`; contentLabel = `${target}/${denominator}`; }
         else { label = `Représente ${target*10}%`; contentLabel = `${target*10}%`; }
       } else {
-        denominator = 9; target = rand(1,8); unit = 1;
+        denominator = 9; target = rand(1,9); unit = 1;
         label = categoryId === 'fractions' ? `Représente ${target}/9` : `Quelle fraction du carré est bleue ?`;
         contentLabel = `${target}/9`;
       }
@@ -416,7 +416,7 @@
           {cells:[targetKind==='operator'?`${a} ? ${b}`:targetKind==='operand'?`? ${op} ${b}`:`${a} ${op} ${b}`,'?']}
         ];
         tableHeaders=['Calcul / donnée','Étape'];
-        prompt='Lis les éléments du tableau et trouve la valeur demandée.';
+        prompt='Trouve la valeur demandée.';
       } else if(mode==='multiplication-division'){
         if(contentId==='exact-division'){
           const divisor=rand(2,Math.min(9,max));
@@ -427,7 +427,7 @@
             {cells:[`${divisor*q[1]} ÷ ${divisor}`,String(q[1])]},
             {cells:[targetKind==='operator'?`${divisor*q[2]} ? ${divisor}`:targetKind==='operand'?`? ÷ ${divisor}`:`${divisor*q[2]} ÷ ${divisor}`,'?']}
           ];
-          prompt='Les quotients suivent une suite logique : complète le tableau.';
+          prompt='Complète le tableau.';
         } else {
           const bMul=rand(2,Math.min(12,max));
           const hiA=Math.max(2,Math.floor(max/bMul));
@@ -440,7 +440,7 @@
             {cells:[`${as[1]} × ${bMul}`,String(as[1]*bMul)]},
             {cells:[targetKind==='operator'?`${as[2]} ? ${bMul}`:targetKind==='operand'?`? × ${bMul}`:`${as[2]} × ${bMul}`,'?']}
           ];
-          prompt='Les facteurs suivent une suite logique : complète le tableau.';
+          prompt='Complète le tableau.';
         }
         tableHeaders=['Calcul','Résultat'];
       } else {
@@ -448,7 +448,7 @@
         const as=makeSuite(),bs=makeSuite();
         const calc=(a,b)=>op==='+'?a+b:op==='−'?Math.abs(a-b):a*b;
         let c=0,suffix='';
-        if(mode==='complex'){c=rand(1,9);suffix=` puis + ${c}`;}
+        if(mode==='complex'){c=rand(1,9);suffix=` + ${c}`;}
         const res=as.map((a,i)=>calc(a,bs[i])+c);
         ans=res[2];
         if(targetKind==='operand')ans=as[2];
@@ -458,7 +458,7 @@
           {cells:[`${as[1]} ${op} ${bs[1]}${suffix}`,String(res[1])]},
           {cells:[targetKind==='operator'?`${as[2]} ? ${bs[2]}${suffix}`:targetKind==='operand'?`? ${op} ${bs[2]}${suffix}`:`${as[2]} ${op} ${bs[2]}${suffix}`,'?']}
         ];
-        prompt='Chaque ligne suit la même règle et les nombres progressent en suite logique : complète le tableau.';
+        prompt='Complète le tableau.';
         tableHeaders=['Calcul','Résultat'];
       }
     }
