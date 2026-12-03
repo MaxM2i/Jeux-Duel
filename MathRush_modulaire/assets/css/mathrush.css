@@ -10,8 +10,7 @@
          --line: #e4e9f4;
          --green: #159b68;
          --orange: #d88716;
-         --red: #cf4353;
-         --panel: #ffffff;
+         --red: #cf4353
       }
 
       * {
@@ -1715,3 +1714,8 @@
 
 .preview-choice-grid.vertical{grid-template-columns:1fr}
 .touch-fill-prompt>small{display:block;background:#edf3ff;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px}
+
+/* Les représentations de valeurs supérieures à 100 empilent autant de modèles que nécessaire. */
+.eq-square100-stack,.eq-squarebar-stack{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}
+.eq-square100-stack .eq-square100,.eq-squarebar-stack .eq-squarebar{flex:0 0 auto}
+.eq-squarebar-stack .eq-squarebar{height:88px}

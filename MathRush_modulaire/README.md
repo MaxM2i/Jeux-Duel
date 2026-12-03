@@ -89,3 +89,13 @@ Les deux présentations sont volontairement limitées au mode Solo dans cette ve
 - `ecrans.html` présente les modèles actifs du catalogue par catégorie, avec des exercices réellement générés par `exercises.js`. Les variantes peuvent être validées, retirées ou régénérées.
 - `ecrans_par_categories.html` présente les écrans générés par catégorie, un écran par modèle réellement générable dans cette catégorie.
 - Les deux pages chargent `assets/js/gallery-player.js` et `assets/css/mathrush.css` : consignes, visuels et interactions suivent les composants du mode Solo. Les réponses se sélectionnent/saisissent, puis se valident ; les modèles tactiles acceptent le toucher et le glissement. La galerie ne modifie pas la progression du joueur.
+
+
+### Correctifs des modèles tactiles et des galeries (3 décembre 2026)
+
+- Carré 100 en remplissage : limite de 55 cases maximum. En lecture, il peut afficher jusqu'à 200 unités en empilant deux carrés de 100.
+- Carré barré : 10 barres par carré, 10 unités par barre, avec empilement de plusieurs carrés jusqu'à 200 unités.
+- Camembert strictement réservé à la catégorie Fractions, avec 2 à 8 parts.
+- Les choix visuels Carré 100 et Carré barré affichent autant de modèles superposés que nécessaire ; les choix en blocs bleus n'affichent plus de résultat chiffré sous les blocs.
+- Correction du caractère « undefined » dans les consignes de puissances.
+- `ecrans.html` conserve un sélecteur d'interactions (natif, clavier, choix en grille, curseur étagé/libre et disposition Duo). `ecrans_par_categories.html` continue d'afficher les exercices réels par catégorie.
