@@ -64,8 +64,8 @@ for (const [id,mode,type] of specialModels) {
   assert.equal(ex.type, type, `modèle ${id} non utilisé dans le générateur`);
   if (type === 'factorTree') { assert.equal(ex.total, ex.ans * ex.right, 'arbre de facteurs incohérent'); assert.equal(ex.ans,ex.lowerA*ex.lowerB,'branche inférieure incohérente'); }
   if (type === 'ppcmChoice') assert.equal(ex.ans, context.window.MathRushExercises.lcm(ex.a, ex.b), 'PPCM incorrect');
-  if (type === 'roundingTable') { assert.equal(ex.ans, ex.rows[2].rounded, 'tableau d’arrondis incohérent'); assert.ok(ex.rows.every(row=>row.expression&&row.difference===row.number-row.fixed), 'calculs du tableau incohérents'); }
-  if (type === 'baseTen') { assert.ok(Number.isInteger(ex.ans)&&ex.ans>=1&&ex.ans<=30,'nombre cible des blocs invalide'); assert.equal(ex.opts.length,2,'le modèle doit proposer exactement deux cartes'); assert.ok(ex.opts.includes(ex.ans),'la bonne quantité doit être proposée'); assert.equal(new Set(ex.opts).size,2,'les deux quantités doivent être différentes'); assert.ok(ex.opts.every(n=>Number.isInteger(n)&&n>0&&n<=32),'quantité de blocs invalide'); }
+  if (type === 'roundingTable') { assert.ok(ex.targetRow>=0&&ex.targetRow<ex.rows.length,'ligne cible aléatoire invalide'); assert.equal(ex.ans, ex.rows[ex.targetRow].rounded, 'tableau d’arrondis incohérent'); assert.ok(ex.rows.every(row=>row.expression&&row.difference===row.number-row.fixed), 'calculs du tableau incohérents'); }
+  if (type === 'baseTen') { assert.ok(Number.isInteger(ex.ans)&&ex.ans>=1&&ex.ans<=30,'nombre cible des blocs invalide'); assert.equal(ex.opts.length,2,'le modèle doit proposer exactement deux cartes'); assert.ok(ex.opts.includes(ex.ans),'la bonne quantité doit être proposée'); assert.equal(new Set(ex.opts).size,2,'les deux quantités doivent être différentes'); assert.ok(ex.opts.every(n=>Number.isInteger(n)&&n>0&&n<=ex.numberMax),'quantité de blocs hors maximum configuré'); }
   if (type === 'baseTen') { for(let rank=0;rank<=6;rank++){const sample=context.window.MathRushExercises.createSoloExercise('rounding',rank,rand,shuffle,'solo');assert.equal(sample.type,'baseTen');assert.equal(sample.opts.length,2);assert.ok(sample.opts.includes(sample.ans));} }
   if (type === 'baseTenRounding') assert.equal(ex.ans,Math.round(ex.number/100)*100,'arrondi visuel en blocs incorrect');
   if (type === 'commonSlider') assert.equal(ex.ans,Number(ex.expression.split(' × ').reduce((a,b)=>Number(a)*Number(b),1)),'expression du curseur incorrecte');
@@ -113,6 +113,7 @@ for (const [id,mode,type] of specialModels) {
       const ex=context.window.MathRushExercises.createSoloExercise(category,2,rand,shuffle,'solo');
       assert.equal(ex.type,expected,`nouveau modèle absent : ${model.id}/${category}`);
       assert.ok(ex.presentationId,'présentation visuelle manquante');
+      if (ex.presentationId === 'pie-chart') { assert.equal(category,'fractions','camembert réservé aux fractions'); assert.ok(ex.touchParts>=2&&ex.touchParts<=8,'camembert limité à 8 parts'); }
       if(expected==='touchEquivalent'){
         assert.ok(ex.opts.includes(ex.ans),'la valeur correcte doit être proposée dans les choix visuels');
         assert.equal(ex.opts.length,2,'l’équivalence doit proposer deux modèles');
@@ -122,6 +123,22 @@ for (const [id,mode,type] of specialModels) {
         assert.equal(ex.contentSlot,'hidden','la petite consigne ne doit pas être répétée dans le visuel');
       }
     }
+  }
+  // Camembert : uniquement une fraction simple à remplir, jamais un pourcentage ou une valeur entière.
+  modelCatalog.forEach(item=>{item.weight=item.id===fill.id?1:0;});
+  fill.presentationIds=['pie-chart'];fill.contentIds=['fraction-of'];
+  for(let i=0;i<80;i++){
+    const ex=context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo');
+    assert.equal(ex.presentationId,'pie-chart');assert.equal(ex.contentId,'fraction-of');
+    assert.ok(ex.touchParts>=2&&ex.touchParts<=8);assert.ok(ex.touchTarget>0&&ex.touchTarget<ex.touchParts);
+    assert.match(ex.prompt,/Représente \d+\/\d+/,'consigne du camembert au format fraction attendue');
+  }
+  // Carré barré : dix barres de dix cases, pour un total de 100.
+  fill.presentationIds=['square-bar'];fill.contentIds=['percentage-of'];
+  for(let i=0;i<80;i++){
+    const ex=context.window.MathRushExercises.createSoloExercise('percentages',2,rand,shuffle,'solo');
+    assert.equal(ex.presentationId,'square-bar');assert.equal(ex.touchDenominator,100);
+    assert.ok(ex.touchTarget>50&&ex.touchTarget<=100,'le carré barré privilégie les valeurs supérieures à 50/100');
   }
   modelCatalog.forEach((model,index)=>{model.weight=weights[index];});
 }
@@ -135,8 +152,8 @@ for (const [id,mode,type] of specialModels) {
   touch.categoryIds=['fractions','percentages'];touch.modes=['fractions','percentages'];touch.contentIds=['fraction-operation','percentage-of'];touch.presentationIds=['pie-chart'];
   rules['pie-chart']={categories:['percentages'],contents:['percentage-of'],playModes:['solo']};
   assert.throws(()=>context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo'),'aucun modèle autorisé ne doit pouvoir générer une présentation interdite');
-  const allowed=context.window.MathRushExercises.createSoloExercise('percentages',2,rand,shuffle,'solo');
-  assert.equal(allowed.type,'touchModel');assert.equal(allowed.presentationId,'pie-chart');assert.equal(allowed.contentId,'percentage-of');
+  const percentagePie=context.window.MathRushExercises.createSoloExercise('percentages',2,rand,shuffle,'solo');
+  assert.notEqual(percentagePie.presentationId,'pie-chart','le camembert est réservé aux fractions');
   const duelDenied=context.window.MathRushExercises.createSoloExercise('percentages',2,rand,shuffle,'duel');
   assert.notEqual(duelDenied.presentationId,'pie-chart','un mode de jeu interdit ne doit pas utiliser la présentation');
   if(previous)rules['pie-chart']=previous;else delete rules['pie-chart'];
@@ -197,7 +214,7 @@ modelCatalog.forEach((model,index)=>{model.weight=previousWeights[index];});
 {
   const weights=modelCatalog.map(model=>model.weight),touch=modelCatalog.find(model=>model.id==='fraction-touch-models');
   modelCatalog.forEach(model=>{model.weight=model.id===touch.id?1:0;});
-  const cases=[['fractions','square-100','fraction-of',1,200],['fractions','square-bar','fraction-of',1,20],['fractions','pie-chart','fraction-of',1,8],['fractions','square-9','fraction-of',1,8],['fractions','square-9','fraction-operation',2,8],['percentages','square-100','percentage-of',1,200],['percentages','square-bar','percentage-of',1,20],['percentages','pie-chart','percentage-of',1,8]];
+  const cases=[['fractions','square-100','fraction-of',1,200],['fractions','square-bar','fraction-of',51,100],['fractions','pie-chart','fraction-of',1,8],['fractions','square-9','fraction-of',1,8],['fractions','square-9','fraction-operation',2,8],['percentages','square-100','percentage-of',1,200],['percentages','square-bar','percentage-of',51,100]];
   for(const [category,presentation,content,min,max] of cases){
     touch.presentationIds=[presentation];touch.contentIds=[content];
     const ex=context.window.MathRushExercises.createSoloExercise(category,2,rand,shuffle,'solo');
@@ -208,13 +225,13 @@ modelCatalog.forEach((model,index)=>{model.weight=previousWeights[index];});
   touch.presentationIds=['square-bar'];
   const maxRand=(min,max)=>max;
   const barMulti=context.window.MathRushExercises.createSoloExercise('quick',2,maxRand,shuffle,'solo');
-  assert.equal(barMulti.touchTarget,20,'Carré barré doit pouvoir représenter 200 %');
+  assert.equal(barMulti.touchTarget,100,'Carré barré doit représenter un tout de 100 unités');
   touch.presentationIds=['square-100'];
   const squareMulti=context.window.MathRushExercises.createSoloExercise('quick',2,maxRand,shuffle,'solo');
   assert.equal(squareMulti.touchTarget,200,'Carré 100 doit pouvoir représenter 200 %');
   touch.presentationIds=['pie-chart'];
   const pieParts=context.window.MathRushExercises.createSoloExercise('quick',2,maxRand,shuffle,'solo');
-  assert.ok(pieParts.touchParts>=2&&pieParts.touchParts<=8,'camembert réglable de 2 à 8 parts');
+  assert.notEqual(pieParts.presentationId,'pie-chart','camembert réservé aux fractions');
   touch.touchInteraction='random';
   // Fraction équivalente et opération : le résultat doit correspondre à la quantité dessinée.
   touch.presentationIds=['square-9'];touch.contentIds=['fraction-equivalence'];
@@ -229,10 +246,10 @@ modelCatalog.forEach((model,index)=>{model.weight=previousWeights[index];});
   const decimal=context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo');assert.ok(decimal.touchTarget>=50&&decimal.touchTarget<=200,'Carré 100 décimal doit pouvoir dépasser une unité à partir de 0,5');
   touch.presentationIds=['square-9'];touch.contentIds=['fraction-of'];touch.touchInteraction='fill';assert.equal(context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo').touchMode,'fill','mode tactile remplir non configurable');touch.touchInteraction='read';assert.equal(context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo').touchMode,'read','mode tactile prérempli non configurable');touch.touchInteraction='random';
   // Un modèle tactile accepte également un nombre ou une opération simple sans changer son renderer.
-  for(const presentation of ['square-100','square-bar','pie-chart','square-9']){
+  for(const presentation of ['square-100','square-bar','square-9']){
     touch.presentationIds=[presentation];touch.contentIds=['basic-operation'];
     const ex=context.window.MathRushExercises.createSoloExercise('quick',2,rand,shuffle,'solo');
-    assert.equal(ex.type,'touchModel');assert.equal(ex.presentationId,presentation);assert.ok(ex.contentLabel.match(/^\d+ [ +−×] \d+$/),'le modèle doit pouvoir afficher une opération');assert.ok(ex.ans>=1&&ex.ans<=(presentation==='square-100'?200:presentation==='square-bar'?20:8));
+    assert.equal(ex.type,'touchModel');assert.equal(ex.presentationId,presentation);assert.ok(ex.contentLabel.match(/^\d+ [ +−×] \d+$/),'le modèle doit pouvoir afficher une opération');assert.ok(ex.ans>=1&&ex.ans<=(presentation==='square-100'?200:presentation==='square-bar'?100:8));
     const m=ex.contentLabel.match(/^(\d+) ([+−×]) (\d+)$/),a=Number(m[1]),b=Number(m[3]),expected=m[2]==='+'?a+b:m[2]==='−'?a-b:a*b;assert.equal(ex.ans,expected,'le résultat de l’opération affichée doit correspondre au remplissage');
   }
   modelCatalog.forEach((model,index)=>{model.weight=weights[index];});

@@ -1546,7 +1546,9 @@
 .rounding-table>div+div{border-top:2px solid #e2e2e2}
 .rounding-table b,.rounding-table span{padding:14px 8px;text-align:center;font-size:20px;font-weight:850}
 .rounding-table b+ b,.rounding-table span+span{border-left:2px solid #e2e2e2}
-.rounding-table>div:last-child span:last-child{background:#e0f4ff;color:#169ed8}
+.rounding-table>div.target-row span.missing-cell{background:#e0f4ff;color:#169ed8;border:2px dashed #169ed8;border-radius:8px}
+.rounding-table>div.target-row{background:#f7fbff}
+.rounding-table>div.target-row span{transition:background .15s ease}
 .base-ten-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px auto;max-width:520px}
 .base-ten-board>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 5px;border:2px solid #e4e4e4;border-radius:16px;min-height:125px}
 .base-ten-board strong{font-size:22px}.base-ten-board span{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;min-height:54px;max-width:100%}.base-ten-board small{color:#68758b;font-weight:800}
@@ -1702,7 +1704,7 @@
 .eq-square100{width:min(100%,150px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:3px;background:#dfe6f0;border-radius:8px}
 .eq-square100 i{background:#fff;border:1px solid #cbd5e1;border-radius:1px}
 .eq-square100 i.on{background:#2588ed;border-color:#1769c7}
-.eq-squarebar{width:min(100%,150px);height:105px;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;align-items:stretch}
+.eq-squarebar{width:min(100%,150px);height:105px;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,minmax(0,1fr));grid-auto-flow:column;gap:2px;align-items:stretch}
 .eq-squarebar i{background:#fff;border:1px solid #aebbd0;border-radius:3px}
 .eq-squarebar i.on{background:#2588ed}
 .eq-pie{width:112px;aspect-ratio:1;border-radius:50%;border:2px solid #52647e;background:conic-gradient(#2588ed 0 calc(var(--filled)/var(--parts)*100%),#fff calc(var(--filled)/var(--parts)*100%) 100%);position:relative}
@@ -1714,3 +1716,10 @@
 
 .preview-choice-grid.vertical{grid-template-columns:1fr}
 .touch-fill-prompt>small{display:block;background:#edf3ff;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px}
+
+/* Carré barré : 10 barres verticales de 10 cases, soit 100 unités. */
+.touch-units-bar{display:flex!important;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:3px;width:min(88vw,360px);padding:0 2px 8px;overflow:visible}
+.touch-units-bar>.touch-square-bar{width:auto;min-width:0;flex:1;height:clamp(125px,34vw,190px);display:grid;grid-template-columns:1fr;grid-template-rows:repeat(10,minmax(0,1fr));gap:2px;padding:3px;margin:0!important;border-radius:7px}
+.touch-units-bar .touch-bar-cell{min-height:0;width:100%;border:1px solid rgba(20,60,100,.12);border-radius:2px}
+.touch-units-bar .touch-bar-cell:first-child,.touch-units-bar .touch-bar-cell:last-child{border-radius:2px}
+@media(max-width:420px){.touch-units-bar{width:90vw;gap:2px}.touch-units-bar>.touch-square-bar{height:clamp(110px,35vw,145px);padding:2px;gap:1px}}
