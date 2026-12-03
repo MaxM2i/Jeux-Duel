@@ -83,9 +83,9 @@ Deux présentations supplémentaires sont disponibles dans le jeu en solo :
 
 Les deux présentations sont volontairement limitées au mode Solo dans cette version, le rendu des modes Défi/Multijoueur existants n'ayant pas encore été adapté à ces deux nouveaux types.
 
-## Galeries d'écrans
 
-- `ecrans.html` : galerie des variantes issues du catalogue et des générateurs réels.
-- `ecrans_par_categories.html` : même galerie dynamique, regroupée par catégorie et utilisant également `assets/css/mathrush.css`.
+## Galeries interactives des écrans
 
-Les modèles tactiles : le camembert est réservé aux fractions simples avec 2 à 8 parts ; le carré barré représente 100 unités avec 10 barres de 10 cases et sert en priorité aux valeurs supérieures à 50/100. Les tableaux peuvent désigner une ligne cible aléatoire.
+- `ecrans.html` présente les modèles actifs du catalogue par catégorie, avec des exercices réellement générés par `exercises.js`. Les variantes peuvent être validées, retirées ou régénérées.
+- `ecrans_par_categories.html` présente les écrans générés par catégorie, un écran par modèle réellement générable dans cette catégorie.
+- Les deux pages chargent `assets/js/gallery-player.js` et `assets/css/mathrush.css` : consignes, visuels et interactions suivent les composants du mode Solo. Les réponses se sélectionnent/saisissent, puis se valident ; les modèles tactiles acceptent le toucher et le glissement. La galerie ne modifie pas la progression du joueur.

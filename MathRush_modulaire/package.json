@@ -4,6 +4,7 @@
   "private": true,
   "description": "MathRush — jeu de maths modulaire",
   "scripts": {
-    "test": "node tests/smoke-tests.js"
+    "test": "node tests/smoke-tests.js",
+    "test:gallery": "node tests/gallery-tests.js"
   }
 }

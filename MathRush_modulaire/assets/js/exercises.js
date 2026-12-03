@@ -85,19 +85,14 @@
     const categoryId = mode;
     const compatibleContents = (selectedModel?.contentIds || []).filter(id => {
       const item = (window.MathRushConfig.CONTENT_GENERATORS || []).find(x => x.id === id);
-      if (!item || !item.categories.includes(categoryId)) return false;
-      // Le camembert est uniquement un modèle de fraction simple (dénominateur 2 à 8).
-      if (['touchFillQuestion','touchEquivalent'].includes(selectedModel?.type) && categoryId === 'fractions' && id === 'fraction-of') return true;
-      if (selectedModel?.type === 'touchFillQuestion' && categoryId === 'fractions') return false;
-      return !selectedModel?.presentationIds?.length || selectedModel.presentationIds.some(p =>
-        (window.MathRushConfig.PRESENTATION_COMPATIBILITY?.[id] || selectedModel.presentationIds).includes(p) && presentationAllowed(p, id));
+      return item && item.categories.includes(categoryId) && (!selectedModel?.presentationIds?.length || selectedModel.presentationIds.some(p =>
+        (window.MathRushConfig.PRESENTATION_COMPATIBILITY?.[id] || selectedModel.presentationIds).includes(p) && presentationAllowed(p, id)));
     });
     const contentId = compatibleContents.length ? pick(compatibleContents, rand) : null;
     const compatiblePresentations = (selectedModel?.presentationIds || []).filter(id => {
       const allowedByGenerator = (window.MathRushConfig.PRESENTATION_COMPATIBILITY?.[contentId] || selectedModel?.presentationIds || []).includes(id);
       const rules = window.MathRushConfig.PRESENTATION_RULES?.[id];
       const allowedByLab = presentationAllowed(id, contentId);
-      if (id === 'pie-chart' && (categoryId !== 'fractions' || !['fraction-of','fraction-operation'].includes(contentId))) return false;
       return allowedByGenerator && allowedByLab;
     });
     const presentationId = compatiblePresentations.length ? pick(compatiblePresentations, rand) : null;
@@ -139,8 +134,8 @@
     }
     if (selectedModel?.type === 'touchEquivalent') {
       const presentation = presentationId || 'blue-blocks';
-      const max = presentation === 'square-100' || presentation === 'square-bar' ? 100 : presentation === 'pie-chart' ? Math.max(2,Math.min(8,Number(presentationDesign.pieParts)||5)) : 12;
-      const answer = presentation === 'pie-chart' ? rand(1,max-1) : rand(1,max);
+      const max = presentation === 'square-100' ? 200 : presentation === 'square-bar' ? 20 : presentation === 'pie-chart' ? Math.max(2,Math.min(8,Number(presentationDesign.pieParts)||5)) : 12;
+      const answer = rand(1,max);
       const distractor = answer === max ? answer-rand(1,max-1) : answer+rand(1,max-1);
       const label = mode === 'fractions' ? `${answer}/${max}` : mode === 'percentages' ? `${Math.round(answer/max*100)}%` : mode === 'exponents' ? `${answer}` : `${answer}`;
       return tag({type:'touchEquivalent',mode,ans:answer,opts:shuffle([answer,distractor]),touchTarget:answer,touchDenominator:max,touchParts:presentation==='pie-chart'?max:undefined,presentationId:presentation,contentLabel:label,prompt:`Quel modèle représente ${label} ?`,answerLabel:label,contentSlot:'above'});
@@ -151,17 +146,16 @@
       const fillMode = selectedModel?.type==='touchFillQuestion' ? true : interaction==='fill' ? true : interaction==='read' ? false : rand(0,1)===0;
       let target, denominator, label, prompt, unit, contentLabel;
       const pieParts=Math.max(2,Math.min(8,Number(presentationDesign.pieParts||selectedModel?.design?.pieParts)||rand(2,8)));
-      if (model === 'pie-chart' && selectedModel?.type === 'touchFillQuestion') { denominator = pieParts; target = rand(1, denominator - 1); contentLabel = `${target}/${denominator}`; label = `Représente ${contentLabel}`; }
-      const capacity=model==='square-100'?200:model==='square-bar'?100:model==='pie-chart'?pieParts:8;
+      const capacity=model==='square-100'?200:model==='square-bar'?20:model==='pie-chart'?pieParts:8;
       if (contentId === 'ratio-proportion') {
-        denominator=model==='square-100'||model==='square-bar'?100:model==='pie-chart'?capacity:9;
-        target=rand(1,capacity);unit=model==='pie-chart'?10:1;
+        denominator=model==='square-100'?100:model==='square-bar'?10:model==='pie-chart'?capacity:9;
+        target=rand(1,capacity);unit=model==='square-bar'||model==='pie-chart'?10:1;
         const part=target;
         const whole=model==='square-100'?100:model==='square-bar'?10:model==='pie-chart'?denominator:9;
         contentLabel=`${part}:${whole-part}`;label=`Représente le rapport ${contentLabel}`;
       } else if (['number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'].includes(contentId)) {
-        denominator=model==='square-100'||model==='square-bar'?100:model==='pie-chart'?capacity:9;unit=model==='pie-chart'?10:1;
-        if(contentId==='number-value'){target=model==='square-bar'?rand(51,100):rand(1,capacity);contentLabel=String(target);label=`Représente le nombre ${target}`;}
+        denominator=model==='square-100'?100:model==='square-bar'?10:model==='pie-chart'?capacity:9;unit=model==='square-bar'||model==='pie-chart'?10:1;
+        if(contentId==='number-value'){target=rand(1,capacity);contentLabel=String(target);label=`Représente le nombre ${target}`;}
         else if(contentId==='basic-operation'){
           const op=pick(['+','−','×'],rand);let a,b;
           if(op==='+'){a=rand(1,Math.max(1,capacity-1));b=rand(1,Math.max(1,capacity-a));target=a+b;}
@@ -179,20 +173,18 @@
           const base=rand(1,capacity>=9?3:2),maxExp=Math.max(2,Math.floor(Math.log(capacity)/Math.log(base))),exp=rand(1,maxExp);target=Math.pow(base,exp);contentLabel=`${base}${tabexponentRendu[exp]}`;label=`Calcule ${base}${tabexponentRendu[exp]}`;
         }
       } else if (contentId === 'fraction-equivalence') {
-        denominator=model==='square-100'||model==='square-bar'?100:model==='pie-chart'?capacity:9;
-        const sourceDenominator=model==='square-100'||model==='square-bar'?10:model==='pie-chart'?(denominator%2===0?denominator/2:denominator):3;
+        denominator=model==='square-100'?100:model==='square-bar'?10:model==='pie-chart'?capacity:9;
+        const sourceDenominator=model==='square-100'?10:model==='square-bar'?2:model==='pie-chart'?(denominator%2===0?denominator/2:denominator):3;
         const factor=denominator/sourceDenominator;
-        const sourceNumerator=rand(1,Math.max(1,Math.floor((model==='square-100'||model==='square-bar'?200:denominator)/factor)));
-        target=sourceNumerator*factor;unit=model==='pie-chart'?10:1;
+        const sourceNumerator=rand(1,Math.max(1,Math.floor((model==='square-100'?200:model==='square-bar'?20:denominator)/factor)));
+        target=sourceNumerator*factor;unit=model==='square-bar'||model==='pie-chart'?10:1;
         contentLabel=`${sourceNumerator}/${sourceDenominator} = ?/${denominator}`;
         label=`Trouve la fraction équivalente à ${sourceNumerator}/${sourceDenominator}`;
       } else if (contentId === 'fraction-operation') {
-        denominator=model==='square-100'||model==='square-bar'?100:model==='pie-chart'?capacity:9;
-        const maxNumerator=model==='square-100'||model==='square-bar'?200:model==='square-9'?8:denominator;
-        let first,second;
-        if (model === 'pie-chart') { target=rand(2,denominator); first=rand(1,target-1); second=target-first; }
-        else { first=rand(1,Math.max(1,Math.floor(maxNumerator/2))); second=rand(1,Math.max(1,maxNumerator-first)); target=first+second; }
-        unit=model==='pie-chart'?10:1;
+        denominator=model==='square-100'?100:model==='square-bar'?10:model==='pie-chart'?capacity:9;
+        const maxNumerator=model==='square-100'?200:model==='square-bar'?20:model==='square-9'?8:denominator;
+        const first=rand(1,Math.max(1,Math.floor(maxNumerator/2))),second=rand(1,Math.max(1,maxNumerator-first));
+        target=first+second;unit=model==='square-bar'||model==='pie-chart'?10:1;
         contentLabel=`${first}/${denominator} + ${second}/${denominator}`;
         label=`Calcule ${contentLabel}`;
       } else if (model === 'square-100') {
@@ -201,13 +193,12 @@
         else if (categoryId === 'fractions') { label = `Représente ${target}/100`; contentLabel = `${target}/100`; }
         else { label = `Représente ${target}%`; contentLabel = `${target}%`; }
       } else if (model === 'square-bar') {
-        // 10 barres de 10 cases = 100 unités, comme le carré 100.
-        denominator = 100; target = rand(51,100); unit = 1;
-        if (contentId === 'decimal-value') { label = `Représente ${(target/100).toLocaleString('fr-FR')}`; contentLabel = (target/100).toLocaleString('fr-FR'); }
-        else if (categoryId === 'fractions') { label = `Représente ${target}/100`; contentLabel = `${target}/100`; }
-        else { label = `Représente ${target}%`; contentLabel = `${target}%`; }
+        denominator = 10; target = rand(1,20); unit = 10;
+        if (contentId === 'decimal-value') { label = `Représente ${(target/10).toLocaleString('fr-FR')}`; contentLabel = (target/10).toLocaleString('fr-FR'); }
+        else if (categoryId === 'fractions') { label = `Représente ${target}/10`; contentLabel = `${target}/10`; }
+        else { label = `Représente ${target*10}%`; contentLabel = `${target*10}%`; }
       } else if (model === 'pie-chart') {
-        denominator = capacity; target = rand(1,denominator-1); unit = 1;
+        denominator = capacity; target = rand(1,denominator); unit = 10;
         if (contentId === 'decimal-value') { label = `Quelle valeur est représentée ?`; contentLabel = `${(target/10).toLocaleString('fr-FR')}`; }
         else if (categoryId === 'fractions') { label = `Représente ${target}/${denominator}`; contentLabel = `${target}/${denominator}`; }
         else { label = `Représente ${target*10}%`; contentLabel = `${target*10}%`; }
@@ -222,17 +213,17 @@
         ? (fillMode ? `Calcule ${contentLabel}, puis touche la bonne quantité.` : `Observe le modèle et trouve le résultat.`)
         : contentId === 'fraction-operation'
         ? (fillMode ? `Calcule ${contentLabel}, puis touche la bonne quantité.` : `Observe le modèle et trouve le résultat.`)
-        : fillMode ? (model === 'pie-chart' ? `Représente ${contentLabel}.` : `Touche les éléments pour représenter ${contentLabel}.`) : `Observe le modèle et trouve la valeur représentée.`;
+        : fillMode ? `Touche les éléments pour représenter ${contentLabel}.` : `Observe le modèle et trouve la valeur représentée.`;
       const formatTouchValue = value => ['number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'].includes(contentId) ? String(value) : model === 'square-100'
         ? (contentId === 'decimal-value' ? (value/100).toLocaleString('fr-FR') : categoryId === 'fractions' ? `${value}/100` : `${value}%`)
         : model === 'square-bar'
-          ? (contentId === 'decimal-value' ? (value/100).toLocaleString('fr-FR') : categoryId === 'fractions' ? `${value}/100` : `${value}%`)
+          ? (contentId === 'decimal-value' ? (value/10).toLocaleString('fr-FR') : categoryId === 'fractions' ? `${value}/10` : `${value*10}%`)
           : model === 'pie-chart'
             ? (contentId === 'decimal-value' ? (value/denominator).toLocaleString('fr-FR') : categoryId === 'fractions' ? `${value}/${denominator}` : `${Math.round(value/denominator*100)}%`)
             : `${value}/9`;
       const answerText = formatTouchValue(target);
       const numericAnswer = target;
-      const maxAnswer=model==='square-100'||model==='square-bar'?100:denominator;
+      const maxAnswer=model==='square-100'?100:model==='square-bar'?10:denominator;
       // La bonne réponse est toujours réservée avant de tirer les distracteurs.
       // L'ancien shuffle(...).slice(0,4) pouvait éliminer la réponse correcte.
       const distractorPool = unique([target-1,target+1,target-2,target+2,0,maxAnswer,Math.floor(maxAnswer/2)])
@@ -245,7 +236,7 @@
       }
       const displayOpts = shuffle([target, ...distractors]).slice(0,4);
       const opts = displayOpts;
-      return tag({type:selectedModel.type,mode,ans:numericAnswer,opts,displayOpts:opts.map(formatTouchValue),touchTarget:target,touchScale:unit,touchDenominator:denominator,touchMode:fillMode?'fill':'read',touchInteraction:interaction,presentationId:model,touchParts:model==='pie-chart'?denominator:undefined,touchUnitSize:model==='square-100'||model==='square-bar'?100:model==='pie-chart'?denominator:9,contentLabel,answerLabel:answerText,prompt,label,expression:contentLabel,contentSlot:fillMode?(selectedModel?.contentSlot||'above'):'hidden'});
+      return tag({type:selectedModel.type,mode,ans:numericAnswer,opts,displayOpts:opts.map(formatTouchValue),touchTarget:target,touchScale:unit,touchDenominator:denominator,touchMode:fillMode?'fill':'read',touchInteraction:interaction,presentationId:model,touchParts:model==='pie-chart'?denominator:undefined,touchUnitSize:model==='square-100'?100:model==='square-bar'?10:model==='pie-chart'?denominator:9,contentLabel,answerLabel:answerText,prompt,label,expression:contentLabel,contentSlot:fillMode?(selectedModel?.contentSlot||'above'):'hidden'});
     }
 
     // Variantes visuelles dédiées : elles sont réellement tirées dans les modes compatibles.
@@ -287,7 +278,7 @@
       return tag({ type:'ppcmChoice', mode, a, b, ans, opts:shuffle(unique([ans, ans+a, ans+b, Math.max(1,ans-gcd(a,b))])) });
     }
    if (selectedModel?.type === 'roundingTable') {
-    let rows=[],tableHeaders=['Élément','Valeur'],ans,prompt,targetRow=null;
+    let rows=[],tableHeaders=['Élément','Valeur'],ans,prompt,targetRow;
     const tableRule=window.MathRushConfig.PRESENTATION_RULES?.table||{};
     const targetCompatibility={rounding:['result','operand'],fractions:['result','operand','fraction'],percentages:['result','operand'],exponents:['result','base','exponent'],coordinates:['result','operand'],'common-multiples':['result','operand','operator'],'multiplication-division':['result','operand','operator'],quick:['result','operand','operator'],complex:['result','operand','operator']};
     const requestedTargets=tableRule.answerTargets?.length?tableRule.answerTargets:['result'];
@@ -305,7 +296,7 @@
 
     if(mode==='rounding'){
       const unit=rank>=4?100:10;
-      const op=['+','-','×'][rand(0,3)];
+      const op=['+','-','×'][rand(0,2)];
       targetRow=rand(0,2);
       const suite=makeSuite();
       const fixed=rand(1,max);
@@ -319,7 +310,7 @@
         else{b=divisor;a=b*v;exact=a/b;}
         const rounded=Math.round(exact/unit)*unit;
         const expression=`${a} ${op} ${b}`;
-        return {a,b,op,expression,exact,rounded,number:exact,fixed:0,difference:exact,targetRow:i===targetRow,cells:[
+        return {a,b,op,expression,exact,rounded,cells:[
           i===targetRow&&targetKind==='operand'?`? ${op} ${b}`:expression,
           i===targetRow&&targetKind!=='operand'?'?':String(rounded)
         ]};
@@ -475,7 +466,7 @@
       const stringDistractors=contentId==='decimal-value'?['0,25','0,5','0,75']:mode==='fractions'&&String(ans).includes('/')?[`${Math.max(0,Number(ans.split('/')[0])-1)}/${ans.split('/')[1]}`,`1/${ans.split('/')[1]}`,`2/${ans.split('/')[1]}`]:mode==='coordinates'?['(1; 1)','(2; 2)','(3; 3)']:mode==='percentages'&&String(ans).includes(':')?['1:1','2:1','3:2']:mode==='percentages'?['0%','10%','20%']:['+','−','×','÷','1','2','3'];
       const opts=typeof ans==='number'?makeChoices(ans,step):shuffle(unique([ans,...stringDistractors]));
       const visual=mode==='coordinates'?`<div class=\"coordinate-grid\" style=\"--coord-x:${typeof ans==='string'?Number(ans.match(/\\d+/)?.[0]||3)*10:30}%;--coord-y:35%\"><i class=\"coordinate-point\"></i></div>`:undefined;
-      return tag({type:'roundingTable',mode,unit:mode==='rounding'?(rank>=4?100:10):undefined,rows,tableHeaders,ans,opts,prompt,tableContentId:contentId,targetKind,targetRow:mode==='rounding'?targetRow:rows.findIndex(row=>(row.cells||[]).some(cell=>String(cell).includes('?'))),visual});
+      return tag({type:'roundingTable',mode,unit:mode==='rounding'?(rank>=4?100:10):undefined,rows,tableHeaders,ans,opts,prompt,tableContentId:contentId,targetKind,targetRow,visual});
     }
     if (selectedModel?.type === 'baseTen') {
       // Association visuelle : le nombre cible est affiché, le joueur choisit
@@ -484,8 +475,8 @@
       const min = Math.max(1,Math.ceil(modelMin));
       const max = Math.max(min,Math.min(difficultyCap,Math.floor(modelMax)));
       const ans = rand(min,max);
-      const candidates = unique([ans-1,ans+1,ans-2,ans+2,ans===1?3:ans-3,max]).filter(n=>n>=1&&n<=max&&n!==ans);
-      const distractor = candidates.length ? pick(candidates,rand) : (ans===1?Math.min(max,2):ans-1);
+      const candidates = unique([ans-1,ans+1,ans-2,ans+2,ans===1?3:ans-3]).filter(n=>n>=1&&n<=max+2&&n!==ans);
+      const distractor = candidates.length ? pick(candidates,rand) : (ans===1?2:ans-1);
       return tag({ type:'baseTen', mode, ans, opts:shuffle([ans,distractor]), numberMin:min, numberMax:max });
     }
     if (selectedModel?.type === 'baseTenRounding') {

@@ -7,6 +7,7 @@
   <title>MathRush — Galerie des écrans de jeu</title>
   <link rel="stylesheet" href="assets/css/mathrush.css">
   <style>
+    .game-preview{background:var(--panel,#fff);border:1px solid var(--line);border-radius:16px;padding:12px;color:var(--text,#17233a)}.game-preview-top{display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:var(--muted)}.game-preview-question{padding:10px 0}.gallery-feedback{min-height:22px;text-align:center;font-weight:900;margin-top:8px}.gallery-feedback.good{color:#168b58}.gallery-feedback.bad{color:#c34854}.gallery-player-actions{display:flex;justify-content:center;margin-top:12px}.gallery-player-actions .primary-btn{min-width:130px}.gallery-player-question .question{margin:8px 0}.gallery-player-question .choices{margin-top:12px}.gallery-player-question .choice{cursor:pointer}.gallery-player-question .choice.selected{outline:3px solid var(--primary,#3478e5);background:#e8f1ff}.gallery-player-question .choice.answer-correct{border-color:#168b58}.gallery-player-question .touch-model{width:100%;max-width:430px}.game-preview-stats{display:flex;justify-content:flex-end;gap:12px;font-size:12px;font-weight:900}.game-preview-progress{height:5px;border-radius:9px;background:#e6edf7;margin:8px 0}.game-preview-progress i{display:block;width:8%;height:100%;background:#3478e5;border-radius:9px}.game-preview-counter{font-size:10px;color:var(--muted);font-weight:800}.game-preview-help{display:flex;gap:7px;margin:8px 0}.game-preview-help button,.game-preview-skip button{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:6px 9px;font-weight:800;font-size:11px}.game-preview-helptext{font-size:11px;padding:8px;background:#edf5ff;border-radius:8px}.game-preview-skip{display:flex;justify-content:flex-end;margin-top:8px}.gallery-player-question [data-fill-index]{cursor:pointer;touch-action:pan-y}.gallery-player-question .touch-pie{cursor:pointer;}
     :root {
       --gallery-bg: #f3f6fb;
       --gallery-card: #fff;
@@ -455,25 +456,11 @@
       <div>
         <div class="muted">MATHRUSH · RÉFÉRENCE VISUELLE</div>
         <h1>Galerie des écrans de jeu</h1>
-        <p class="muted">Variantes issues du catalogue actuel, complétées par des suggestions. Valide ou retire chaque
-          combinaison.</p>
+        <p class="muted">Variantes du catalogue réel. Teste les réponses directement et valide ou retire chaque combinaison.</p>
       </div>
       <div><button class="primary" id="exportBtn">Exporter les variantes validées</button></div>
     </header>
     <nav class="toolbar">
-      <label>Interaction <select id="interaction">
-          
-          <option value="four">4 cases · 2 colonnes</option>
-          <option value="fourBig">4 grosses cases · 2 colonnes</option>
-          <option value="keypad">Clavier intégré</option>
-          <option value="two">2 cases · 1 colonne</option>
-          <option value="three">3 cases · 1 colonne</option>
-          <option value="five">5 petites cases · 2 lignes</option>
-          <option value="blueTwo">2 choix de blocs bleus</option>
-          <option value="stepped">Curseur étagé contraint</option>
-          <option value="free">Curseur libre</option>
-          <option value="duo">Duo · 6 grosses cases</option>
-        </select></label>
       <label>Afficher <select id="filter">
           <option value="all">Toutes</option>
           <option value="pending">À examiner</option>
@@ -484,84 +471,31 @@
       <div class="stats" id="stats">Chargement…</div>
     </nav>
     <div id="galleryContent"></div>
-    <section class="suggestions">
-      <h2>Suggestions de nouvelles combinaisons</h2>
-      <p class="muted">Ces propositions sont identifiées comme nouvelles : elles ne sont pas présentées comme déjà
-        jouables dans le moteur actuel.</p>
-      <div class="suggestion-list" id="suggestions"></div>
-    </section>
+
   </main>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/exercises.js"></script>
+  <script src="assets/js/gallery-player.js"></script>
   <script>
     (() => {
-      const C = window.MathRushConfig, E = window.MathRushExercises;
-      const categoryNames = { quick: 'Calculs rapides', complex: 'Calculs complexes', rounding: 'Arrondis', coordinates: 'Coordonnées', percentages: 'Pourcentages', 'common-multiples': 'PPCM / PGCD', 'multiplication-division': 'Multiplication et division', exponents: 'Exposants', fractions: 'Fractions' };
-      const categories = (C.MATH_CATEGORIES || []).filter(x => x.id !== 'mixed');
-      const interactions = { keypad: 'Clavier intégré', four: '4 cases · 2 colonnes', fourBig: '4 grosses cases · 2 colonnes', two: '2 cases · 1 colonne', three: '3 cases · 1 colonne', five: '5 petites cases · 2 lignes', blueTwo: '2 choix de blocs bleus', stepped: 'Curseur étagé contraint', free: 'Curseur libre', duo: 'Duo · 6 grosses cases' };
-      const state = JSON.parse(localStorage.getItem('mathrush-screen-choices') || '{}');
-      const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a, shuffle = a => [...a].sort(() => Math.random() - .5);
-      function sample(model, cat) { const weights = C.EXERCISE_MODELS.map(m => m.weight); C.EXERCISE_MODELS.forEach(m => m.weight = m.id === model.id ? Math.max(1, model.weight) : 0); let x; try { x = E.createSoloExercise(cat, 2, rand, shuffle, 'solo') } catch (e) { x = null } C.EXERCISE_MODELS.forEach((m, i) => m.weight = weights[i]); return x }
-      function visual(ex) {
-        if (!ex) return '<div class="status">Aperçu générique : ce modèle est catalogué mais ne dispose pas encore d’un rendu autonome dans la galerie.</div>';
-        if (ex.type === 'touchModel' || ex.type === 'touchFillQuestion') { const kind = ex.presentationId || 'square-100', n = Math.max(1, Math.min(100, Number(ex.touchTarget) || 7)); if (kind === 'square-100') return `<div class="preview-grid100">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`; if (kind === 'square-bar') return `<div class="preview-bar">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`; if (kind === 'pie-chart') { const p = ex.touchParts || 5; return `<div class="preview-pie" style="--parts:${p};background:conic-gradient(#2986eb 0 ${n / p * 100}%,#fff ${n / p * 100}% 100%)"></div>` } return `<div class="preview-blocks">${Array.from({ length: n }, () => '<i></i>').join('')}</div>` }
-        if (ex.type === 'roundingTable') return `<table class="preview-table"><tr>${(ex.tableHeaders || ['Calcul', 'Résultat']).map(x => `<th>${esc(x)}</th>`).join('')}</tr>${(ex.rows || []).map(r => `<tr>${(r.cells || []).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
-        if (ex.type === 'factorTree') return `<div class="preview-tree"><span class="node">${ex.total || 36}</span><div>↙　↘</div><div class="nodes"><span class="node">${ex.left || 6}</span><span class="node">${ex.right || 6}</span></div></div>`;
-        if (ex.type === 'baseTen' || ex.type === 'baseTenRounding') return `<div class="preview-blocks">${Array.from({ length: Math.min(16, ex.ans || 8) }, () => '<i></i>').join('')}</div>`;
-        if (ex.type === 'missingBox') return `<div class="preview-operation">${esc(ex.prompt || '□ + 4 = 9')}</div>`;
-        if (ex.type === 'touchEquivalent') return `<div class="preview-operation">${esc(ex.contentLabel || ex.prompt || 'Nombre cible')}</div>`;
-        if (ex.type === 'coordinate' || ex.type === 'coordinates') return `<div class="node">Repère · ${esc(ex.prompt || '(3 ; 4)')}</div>`;
-        if (ex.type === 'rounding' || ex.type === 'round') return `<div class="preview-operation">${esc(ex.number || ex.prompt || '47')} ≈ ?</div>`;
-        return `<div class="preview-operation">${esc(ex.prompt || ex.expression || ex.contentLabel || '12 × 4 = ?')}</div>`;
+      const C=window.MathRushConfig,E=window.MathRushExercises,P=window.MathRushGalleryPlayer;
+      const names={quick:'Calculs rapides',complex:'Calculs complexes',rounding:'Arrondis',coordinates:'Coordonnées',percentages:'Pourcentages','common-multiples':'PPCM / PGCD','multiplication-division':'Multiplication et division',exponents:'Exposants',fractions:'Fractions'};
+      const categories=(C.MATH_CATEGORIES||[]).filter(x=>x.id!=='mixed');
+      const state=JSON.parse(localStorage.getItem('mathrush-screen-choices')||'{}');
+      const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,shuffle=a=>[...a].sort(()=>Math.random()-.5);
+      function sample(model,cat){const old=C.EXERCISE_MODELS.map(m=>m.weight);try{C.EXERCISE_MODELS.forEach(m=>m.weight=m.id===model.id?Math.max(1,Number(model.weight)||1):0);for(let i=0;i<8;i++){const ex=E.createSoloExercise(cat,2,rand,shuffle,'solo');if(ex?.modelId===model.id)return ex;}return null;}catch(e){console.warn('Génération impossible',model.id,e);return null;}finally{C.EXERCISE_MODELS.forEach((m,i)=>m.weight=old[i]);}}
+      function save(){localStorage.setItem('mathrush-screen-choices',JSON.stringify(state));}
+      function render(){const filter=$('#filter').value,root=$('#galleryContent');root.innerHTML='';let visible=0,validated=0,removed=0;
+        categories.forEach(cat=>{const models=C.EXERCISE_MODELS.filter(m=>m.enabled!==false&&(m.categoryIds||m.modes||[]).includes(cat.id));const section=document.createElement('section');section.className='category';section.innerHTML=`<h2>${esc(names[cat.id]||cat.label)}</h2><p class="category-desc">Écrans générés par les modèles actifs de cette catégorie. Le contenu et le rendu viennent du moteur MathRush.</p><div class="cards"></div>`;const grid=section.querySelector('.cards');
+          models.forEach(model=>{const id=`${cat.id}::${model.id}`,status=state[id]||'pending';if(filter==='validated'&&status!=='validated'||filter==='removed'&&status!=='removed'||filter==='pending'&&status!=='pending')return;const ex=sample(model,cat.id);if(!ex)return;visible++;if(status==='validated')validated++;if(status==='removed')removed++;
+            const card=document.createElement('article');card.className=`variant ${status==='validated'?'validated':status==='removed'?'removed':''}`;card.innerHTML=`<div class="variant-title"><strong>${esc(model.label)}</strong><span class="tag">${status==='validated'?'VALIDÉE':status==='removed'?'RETIRÉE':'À EXAMINER'}</span></div><div class="muted">${esc(model.description||model.type)} · ${esc(ex.type)} · ${esc(ex.presentationId||'')}</div><div class="game-preview"><div class="game-preview-top"><b>Parcours solo · Section 1 / Niveau 1</b><span>${esc(names[cat.id]||cat.label)}</span></div><div class="game-preview-stats"><b>⭐ 0 pts</b><b>🔥 0</b></div><div class="game-preview-progress"><i></i></div><div class="game-preview-counter">Exercice 1 / 15</div><div class="game-preview-help"><button type="button" data-help="aide">aide ?</button><button type="button" data-help="indice">💡 Indice</button></div><div class="game-preview-helptext" hidden></div><div class="game-preview-question" data-player></div><div class="game-preview-skip"><button type="button" data-skip>Passer</button></div></div><div class="variant-actions"><button class="validate">${status==='validated'?'Validée ✓':'Valider'}</button><button class="remove">${status==='removed'?'Retirée':'Retirer'}</button><button class="regenerate">Nouvel exemple</button></div>`;
+            P.render(ex,card.querySelector('[data-player]'));card.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{const box=card.querySelector('.game-preview-helptext');box.hidden=!box.hidden;box.textContent=b.dataset.help==='aide'?'Lis la consigne et repère les informations utiles avant de répondre.':'Commence par observer les nombres, le modèle ou les graduations.';});card.querySelector('[data-skip]').onclick=()=>{const fresh=sample(model,cat.id);if(fresh)P.render(fresh,card.querySelector('[data-player]'));};card.querySelector('.validate').onclick=()=>{state[id]=state[id]==='validated'?'pending':'validated';save();render();};card.querySelector('.remove').onclick=()=>{state[id]=state[id]==='removed'?'pending':'removed';save();render();};card.querySelector('.regenerate').onclick=()=>{const fresh=sample(model,cat.id);if(fresh)P.render(fresh,card.querySelector('[data-player]'));};grid.append(card);
+          });if(grid.children.length)root.append(section);
+        });$('#stats').textContent=`${visible} écrans · ${validated} validés · ${removed} retirés`;
       }
-      function interactionMarkup(kind, ex) {
-        if (ex?.type === 'touchFillQuestion') return `<div class="status">Interaction directe : toucher ou glisser sur le modèle · aucune zone interactive n'est recouverte.</div>`;
-        if (kind === 'keypad') return `<div class="preview-keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'].map(x => `<button>${x}</button>`).join('')}</div>`;
-        if (kind === 'stepped' || kind === 'free') return `<div><input class="preview-slider" type="range" min="0" max="${kind === 'stepped' ? 10 : 100}" step="${kind === 'stepped' ? 1 : 0.1}" value="4"><div class="status">${kind === 'stepped' ? 'Valeurs discrètes · bornes définies' : 'Valeur continue · plage libre'}</div></div>`;
-        if (kind === 'duo') return `<div class="duo-screen">${Array.from({ length: 6 }, (_, i) => `<button class="preview-choice big">${['2 × 3', '6', '12 ÷ 2', '3 + 3', '9 − 3', '2² + 2'][i]}</button>`).join('')}</div>`;
-        if (kind === 'blueTwo' || ex?.type === 'touchEquivalent') {
-          const p = ex?.presentationId || 'blue-blocks', opts = ex?.opts || [3, 4], max = p === 'square-100' ? 100 : p === 'square-bar' ? 10 : p === 'pie-chart' ? (ex.touchParts || 5) : 12;
-          const art = n => p === 'square-100' ? `<span class="preview-grid100">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : p === 'square-bar' ? `<span class="preview-bar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : p === 'pie-chart' ? `<span class="preview-pie" style="--parts:${max};background:conic-gradient(#2986eb 0 ${n / max * 100}%,#fff ${n / max * 100}% 100%)"></span>` : `<span class="preview-blocks">${Array.from({ length: Math.min(12, n) }, () => '<i></i>').join('')}</span>`;
-          return `<div class="preview-choice-grid">${opts.map(n => `<button class="preview-choice blue">${art(n)}</button>`).join('')}</div>`;
-        }
-        const n = kind === 'two' ? 2 : kind === 'three' ? 3 : kind === 'five' ? 5 : 4, cls = kind === 'fourBig' ? 'big' : '';
-        return `<div class="${kind === 'five' ? 'preview-small-five' : (kind === 'two' || kind === 'three') ? 'preview-choice-grid vertical' : 'preview-choice-grid'}">${Array.from({ length: n }, (_, i) => `<button class="preview-choice ${cls}">${[4, 6, 8, 12, 16][i]}</button>`).join('')}</div>`;
-      }
-      function render() {
-        const interaction = $('#interaction').value, filter = $('#filter').value, root = $('#galleryContent'); root.innerHTML = '';
-        let visible = 0, validated = 0, removed = 0;
-        categories.forEach(cat => {
-          const models = C.EXERCISE_MODELS.filter(m => m.enabled !== false && (m.categoryIds || m.modes || []).includes(cat.id));
-          let cards = [];
-          models.forEach(model => {
-            const id = `${cat.id}::${model.id}::${interaction}`, status = state[id] || 'pending';
-            if (filter === 'validated' && status !== 'validated' || filter === 'removed' && status !== 'removed' || filter === 'pending' && status !== 'pending' || filter === 'suggested') return;
-            const ex = sample(model, cat.id); cards.push({ id, model, ex, status });
-          });
-          if (!cards.length) return;
-          const section = document.createElement('section'); section.className = 'category'; section.innerHTML = `<h2>${esc(categoryNames[cat.id] || cat.label)}</h2><p class="category-desc">${esc(cat.description || 'Variantes de présentation issues du catalogue actuel.')}</p><div class="cards"></div>`;
-          const grid = section.querySelector('.cards');
-          cards.forEach(({ id, model, ex, status }) => {
-            visible++; if (status === 'validated') validated++; if (status === 'removed') removed++;
-            const card = document.createElement('article'); card.className = `variant ${status === 'validated' ? 'validated' : status === 'removed' ? 'removed' : ''}`;
-            card.innerHTML = `<div class="variant-title"><strong>${esc(model.label)}</strong><span class="tag">${esc(status === 'validated' ? 'VALIDÉE' : status === 'removed' ? 'RETIRÉE' : 'À EXAMINER')}</span></div><div class="muted">${esc(model.description || 'Modèle du catalogue')}</div><div class="screen"><div class="screen-top"><span>MATHRUSH · ${esc(cat.label || categoryNames[cat.id])}</span><span>${esc(model.type)}</span></div><div class="screen-prompt">${esc(ex?.prompt || ex?.contentLabel || 'Consigne de jeu')}</div><div class="screen-content">${visual(ex)}</div><div class="screen-interaction">${interactionMarkup(interaction, ex)}</div></div><div class="status">Interaction : ${esc(interactions[interaction])} · ${ex ? 'Exercice généré depuis le moteur' : 'aperçu de référence'}</div><div class="variant-actions"><button class="validate">${status === 'validated' ? 'Validée ✓' : 'Valider'}</button><button class="remove">${status === 'removed' ? 'Retirée' : 'Retirer'}</button></div>`;
-            card.querySelector('.validate').onclick = () => { state[id] = state[id] === 'validated' ? 'pending' : 'validated'; save(); render() };
-            card.querySelector('.remove').onclick = () => { state[id] = state[id] === 'removed' ? 'pending' : 'removed'; save(); render() };
-            grid.append(card);
-          });
-          root.append(section);
-        });
-        $('#stats').textContent = `${visible} variantes visibles · ${validated} validées · ${removed} retirées`;
-      }
-      function save() { localStorage.setItem('mathrush-screen-choices', JSON.stringify(state)) }
-      const suggestions = ['Opération posée + clavier', 'Opération posée + 4 choix', 'Tableau logique + clavier', 'Arbre de décomposition + cases à trous', 'Fraction → carré 100 à remplir', 'Nombre → équivalent en camembert', 'Pourcentage → carré barré à remplir', 'Coordonnées → curseur étagé', 'Duo : 6 réponses visuelles'];
-      $('#suggestions').innerHTML = suggestions.map(s => `<button>${esc(s)} · suggestion</button>`).join('');
-      $('#suggestions').querySelectorAll('button').forEach(b => b.onclick = () => { const name = b.textContent.replace(' · suggestion', ''); const id = 'suggestion::' + name; state[id] = state[id] === 'validated' ? 'pending' : 'validated'; save(); b.textContent = name + (state[id] === 'validated' ? ' · validée' : ' · suggestion') });
-      $('#interaction').onchange = render; $('#filter').onchange = render;
-      $('#validateAll').onclick = () => { document.querySelectorAll('.variant').forEach(card => { const title = card.querySelector('strong').textContent; const cat = card.closest('.category').querySelector('h2').textContent; const model = C.EXERCISE_MODELS.find(m => m.label === title); const category = categories.find(c => (categoryNames[c.id] || c.label) === cat); if (model && category) state[`${category.id}::${model.id}::${$('#interaction').value}`] = 'validated' }); save(); render() };
-      $('#reset').onclick = () => { if (confirm('Retirer toutes les décisions enregistrées ?')) { Object.keys(state).forEach(k => delete state[k]); save(); render() } };
-      $('#exportBtn').onclick = () => { const payload = { createdAt: new Date().toISOString(), validated: Object.entries(state).filter(([, v]) => v === 'validated').map(([id]) => id), removed: Object.entries(state).filter(([, v]) => v === 'removed').map(([id]) => id), interaction: $('#interaction').value }; const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mathrush-variantes-validees.json'; a.click(); URL.revokeObjectURL(a.href) };
+      $('#filter').addEventListener('change',render);$('#validateAll').onclick=()=>{document.querySelectorAll('.variant:not(.removed)').forEach(card=>{const title=card.querySelector('.variant-title strong')?.textContent;const cat=card.closest('.category')?.querySelector('h2')?.textContent;const model=C.EXERCISE_MODELS.find(m=>m.label===title);const category=categories.find(c=>(names[c.id]||c.label)===cat);if(model&&category)state[`${category.id}::${model.id}`]='validated';});save();render();};$('#reset').onclick=()=>{if(confirm('Réinitialiser les validations et retraits ?')){Object.keys(state).forEach(k=>delete state[k]);save();render();}};
+      $('#exportBtn').onclick=()=>{const data={validated:Object.entries(state).filter(([,v])=>v==='validated').map(([k])=>k),removed:Object.entries(state).filter(([,v])=>v==='removed').map(([k])=>k)};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='mathrush-ecrans-valides.json';a.click();URL.revokeObjectURL(a.href);};
       render();
     })();
   </script>

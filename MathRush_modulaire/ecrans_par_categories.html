@@ -4,7 +4,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>MathRush — 12 exemples d'écrans par catégorie</title>
+    <title>MathRush — écrans générés par catégorie</title>
+    <link rel="stylesheet" href="assets/css/mathrush.css">
     <style>
         :root {
             --ink: #172b52;
@@ -591,7 +592,24 @@
                 width: 100%
             }
         }
-    </style>
+    
+        .game-preview{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;color:#172b52;min-width:0}
+        .game-preview-top{display:flex;justify-content:space-between;font-size:10px;font-weight:900;color:var(--muted);margin-bottom:8px}
+        .game-preview-question{padding:8px 0;min-width:0}
+        .gallery-feedback{min-height:22px;text-align:center;font-weight:900;margin-top:8px}
+        .gallery-feedback.good{color:#168b58}.gallery-feedback.bad{color:#c34854}
+        .gallery-player-actions{display:flex;justify-content:center;margin-top:12px}
+        .gallery-player-actions .primary-btn{min-width:130px}
+        .gallery-player-question .question{margin:8px 0}
+        .gallery-player-question .choices{margin-top:12px}
+        .gallery-player-question .choice{cursor:pointer}
+        .gallery-player-question .choice.selected{outline:3px solid #3478e5;background:#e8f1ff}
+        .gallery-player-question .choice.answer-correct{border-color:#168b58}
+        .gallery-player-question .touch-model{width:100%;max-width:430px}.game-preview-stats{display:flex;justify-content:flex-end;gap:12px;font-size:12px;font-weight:900}.game-preview-progress{height:5px;border-radius:9px;background:#e6edf7;margin:8px 0}.game-preview-progress i{display:block;width:8%;height:100%;background:#3478e5;border-radius:9px}.game-preview-counter{font-size:10px;color:var(--muted);font-weight:800}.game-preview-help{display:flex;gap:7px;margin:8px 0}.game-preview-help button,.game-preview-skip button{border:1px solid var(--line);border-radius:9px;background:#fff;padding:6px 9px;font-weight:800;font-size:11px}.game-preview-helptext{font-size:11px;padding:8px;background:#edf5ff;border-radius:8px}.game-preview-skip{display:flex;justify-content:flex-end;margin-top:8px}
+        .gallery-player-question [data-fill-index]{cursor:pointer;touch-action:pan-y}
+        .category-group{margin:24px 0}.category-group h2{margin:0 0 4px}.category-group>p{margin:0 0 12px;color:var(--muted);font-size:13px}
+        .example{min-width:0}.screen{min-height:0;align-items:stretch}.game-preview .visual-prompt{width:100%}
+</style>
 </head>
 
 <body>
@@ -600,99 +618,38 @@
             <div class="logo">M</div>
             <div>
                 <h1>MathRush · Galerie des écrans de jeu</h1>
-                <p>12 exemples interactifs par catégorie · aperçu des modèles de réponse</p>
+                <p>Exercices générés par les vrais modèles du catalogue MathRush</p>
             </div>
         </div>
-        <div class="header-note">Maquette de référence · interface adaptative</div>
+        <div class="header-note">Rendu joueur · réponses interactives</div>
     </header>
     <main>
         <div class="toolbar"><label for="category">CATÉGORIE</label><select id="category"></select>
             <div class="count" id="count"></div>
         </div>
-        <div class="intro"><strong>Comment lire les exemples :</strong> les écrans classiques présentent le calcul ou le
-            modèle dans la partie supérieure, puis l'interaction dans la partie inférieure. Les grandes cases de
-            réponses utilisent une seule zone de sélection. Chaque proposition est interactive pour tester le
-            comportement visuel ; les curseurs et le clavier permettent également de saisir une réponse.</div>
+        <div class="intro"><strong>Écrans réels générés :</strong> chaque carte utilise une catégorie, un modèle actif et un exercice généré par le moteur. Le rendu reprend les composants et les classes CSS du jeu. Clique sur une réponse, déplace le curseur ou remplis le modèle tactile, puis valide.</div>
         <div class="grid" id="screens"></div>
     </main>
-    <footer>Galerie de conception MathRush · Les exemples sont des maquettes d'écran et ne modifient pas les données du
-        jeu.</footer>
+    <footer>Galerie de test MathRush · Les réponses sont vérifiées localement ; aucune progression du joueur n’est modifiée.</footer>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/exercises.js"></script>
+    <script src="assets/js/gallery-player.js"></script>
     <script>
-        const DATA = { "labels": { "quick": "Calculs rapides", "complex": "Calculs complexes", "rounding": "Arrondis", "coordinates": "Coordonnées", "percentages": "Pourcentages", "common-multiples": "PPCM / PGCD", "multiplication-division": "Multiplication et division", "exponents": "Exposants", "fractions": "Fractions", "mixed": "Tout mélangé" }, "records": { "quick": [{ "q": "Combien font 2 + 2 ?", "v": "2 + 2 = ?", "a": "4", "opts": ["3", "4", "5", "6"], "kind": "keyboard" }, { "q": "Calcule 7 × 3.", "v": "7 × 3 = ?", "a": "21", "opts": ["18", "20", "21", "24"], "kind": "choice4" }, { "q": "Calcule 18 ÷ 3.", "v": "18 ÷ 3 = ?", "a": "6", "opts": ["3", "6"], "kind": "choice2" }, { "q": "Quel nombre manque ?", "v": "8 + ? = 13", "a": "5", "opts": ["4", "5", "6"], "kind": "choice3" }, { "q": "Trouve le résultat.", "v": "9 − 4 = ?", "a": "5", "opts": ["3", "5"], "kind": "blocks" }, { "q": "Calcule mentalement.", "v": "6 × 4 = ?", "a": "24", "opts": ["18", "20", "24", "28"], "kind": "stepped" }, { "q": "Complète la suite.", "v": "5 · 10 · ? · 20", "a": "15", "opts": ["12", "15", "18"], "kind": "free" }, { "q": "Place le résultat sur la règle.", "v": "3 + 5", "a": "8", "opts": ["8"], "kind": "stepped" }, { "q": "Entre le résultat.", "v": "14 + 9 = ?", "a": "23", "opts": ["23"], "kind": "keyboard" }, { "q": "Choisis le bon calcul.", "v": "Résultat : 12", "a": "12", "opts": ["3 × 4", "8 + 4", "18 − 6", "24 ÷ 2"], "kind": "keyboard" }, { "q": "Quelle opération donne 16 ?", "v": "Trouve une expression égale à 16", "a": "16", "opts": ["4 × 4", "20 − 4", "8 + 8", "16"], "kind": "choice4" }, { "q": "Sélectionne le bon résultat.", "v": "7 × 8 = ?", "a": "56", "opts": ["48", "56"], "kind": "choice2" }], "complex": [{ "q": "Respecte les priorités.", "v": "2 × 3 + 7 = ?", "a": "13", "opts": ["10", "13", "17", "21"], "kind": "keyboard" }, { "q": "Calcule de gauche à droite.", "v": "15 ÷ 3 × 3 = ?", "a": "15", "opts": ["5", "9", "15", "45"], "kind": "choice4" }, { "q": "Calcule l'expression.", "v": "3 + 5 − 3 = ?", "a": "5", "opts": ["3", "5"], "kind": "choice2" }, { "q": "Priorités opératoires.", "v": "8 + 4 × 2 = ?", "a": "16", "opts": ["16", "24", "20"], "kind": "choice3" }, { "q": "Calcule les parenthèses.", "v": "(18 − 6) ÷ 3 = ?", "a": "4", "opts": ["3", "4"], "kind": "blocks" }, { "q": "Trouve le terme manquant.", "v": "5 × ? + 2 = 22", "a": "4", "opts": ["3", "4", "5", "6"], "kind": "stepped" }, { "q": "Calcule.", "v": "24 ÷ 4 + 7 × 2 = ?", "a": "20", "opts": ["18", "19", "20", "21"], "kind": "free" }, { "q": "Place le résultat.", "v": "(6 + 4) × 3", "a": "30", "opts": ["30"], "kind": "stepped" }, { "q": "Entre le résultat.", "v": "42 − 6 × 5 = ?", "a": "12", "opts": ["12"], "kind": "keyboard" }, { "q": "Quelle expression vaut 18 ?", "v": "Une expression équivalente à 18", "a": "18", "opts": ["3 × 6", "20 − 2", "9 + 9", "36 ÷ 2"], "kind": "keyboard" }, { "q": "Complète l'opération.", "v": "4 × 3 + ? = 17", "a": "5", "opts": ["3", "4", "5", "6"], "kind": "choice4" }, { "q": "Calcule l'expression complète.", "v": "50 ÷ (2 × 5) + 7 = ?", "a": "12", "opts": ["10", "12"], "kind": "choice2" }], "rounding": [{ "q": "Arrondis à la dizaine.", "v": "47 → ?", "a": "50", "opts": ["40", "50", "60", "70"], "kind": "keyboard" }, { "q": "Arrondis à la centaine.", "v": "364 → ?", "a": "400", "opts": ["300", "350", "400", "500"], "kind": "choice4" }, { "q": "Arrondis à la dizaine.", "v": "132 → ?", "a": "130", "opts": ["120", "130"], "kind": "choice2" }, { "q": "Arrondis à la centaine.", "v": "1 749 → ?", "a": "1 700", "opts": ["1 600", "1 700", "1 800"], "kind": "choice3" }, { "q": "Arrondis à la dizaine.", "v": "85 → ?", "a": "90", "opts": ["80", "90"], "kind": "blocks" }, { "q": "Arrondis à la centaine.", "v": "2 650 → ?", "a": "2 700", "opts": ["2 600", "2 650", "2 700"], "kind": "stepped" }, { "q": "Quel nombre donne 300 à la centaine ?", "v": "Nombre à arrondir", "a": "349", "opts": ["349", "351", "250", "399"], "kind": "free" }, { "q": "Place l'arrondi.", "v": "Arrondi de 68 à la dizaine", "a": "70", "opts": ["70"], "kind": "stepped" }, { "q": "Entre l'arrondi.", "v": "5 482 à la centaine", "a": "5 500", "opts": ["5500"], "kind": "keyboard" }, { "q": "Choisis le bon arrondi.", "v": "Nombre : 746", "a": "700", "opts": ["700", "750", "800", "740"], "kind": "keyboard" }, { "q": "Quel calcul s'arrondit à 100 ?", "v": "À la dizaine près", "a": "100", "opts": ["96 + 3", "82 + 7", "111 − 2", "100"], "kind": "choice4" }, { "q": "Sélectionne l'arrondi.", "v": "2 348 à la centaine", "a": "2 300", "opts": ["2 200", "2 300"], "kind": "choice2" }], "coordinates": [{ "q": "Quelles sont les coordonnées du point A ?", "v": "Point A sur le repère : (3 ; 2)", "a": "(3 ; 2)", "opts": ["(2 ; 3)", "(3 ; 2)", "(3 ; 3)", "(2 ; 2)"], "kind": "keyboard" }, { "q": "Quelle est l'abscisse ?", "v": "Point A : (4 ; 5)", "a": "4", "opts": ["4", "5", "9", "(1 ; 2)"], "kind": "choice4" }, { "q": "Quelle est l'ordonnée ?", "v": "Point B : (2 ; 6)", "a": "6", "opts": ["2", "6"], "kind": "choice2" }, { "q": "Place le point C.", "v": "Coordonnées demandées : (1 ; 4)", "a": "(1 ; 4)", "opts": ["(1 ; 4)"], "kind": "stepped" }, { "q": "Quel point est le plus haut ?", "v": "A(2 ; 3), B(4 ; 5), C(1 ; 2)", "a": "B", "opts": ["A", "B"], "kind": "blocks" }, { "q": "Quelle est la distance horizontale ?", "v": "A(1 ; 2) et B(5 ; 2)", "a": "4", "opts": ["3", "4", "5"], "kind": "stepped" }, { "q": "Quelle est la distance verticale ?", "v": "C(3 ; 1) et D(3 ; 6)", "a": "5", "opts": ["4", "5", "6"], "kind": "free" }, { "q": "Déplace le curseur jusqu'à x = 7.", "v": "Abscisse du point", "a": "7", "opts": ["7"], "kind": "free" }, { "q": "Entre l'abscisse du point.", "v": "A(-2 ; 4) : x = ?", "a": "-2", "opts": ["-2"], "kind": "keyboard" }, { "q": "Choisis les coordonnées de B.", "v": "Repère : B est 2 à droite et 4 en haut", "a": "(2 ; 4)", "opts": ["(2 ; 4)", "(4 ; 2)", "(-2 ; 4)", "(2 ; -4)"], "kind": "keyboard" }, { "q": "Quel segment est horizontal ?", "v": "A(1 ; 3), B(5 ; 3), C(2 ; 6)", "a": "AB", "opts": ["AB", "AC", "BC", "(1 ; 2)"], "kind": "choice4" }, { "q": "Quelle est la distance entre A(0 ; 0) et B(3 ; 4) ?", "v": "Distance du segment AB", "a": "5", "opts": ["4", "5"], "kind": "choice2" }], "percentages": [{ "q": "Calcule 50 % de 100.", "v": "50 % × 100 = ?", "a": "50", "opts": ["25", "40", "50", "60"], "kind": "keyboard" }, { "q": "Calcule 10 % de 20.", "v": "20 × 10 % = ?", "a": "2", "opts": ["1", "2", "10", "20"], "kind": "choice4" }, { "q": "Simplifie le rapport 70:30.", "v": "70 : 30 = ?", "a": "7:3", "opts": ["7:3", "3:7"], "kind": "choice2" }, { "q": "Quelle part représente 6 sur 10 ?", "v": "6/10 = ? %", "a": "60 %", "opts": ["40 %", "50 %", "60 %"], "kind": "choice3" }, { "q": "Calcule 25 % de 80.", "v": "25 % de 80 = ?", "a": "20", "opts": ["10", "20"], "kind": "blocks" }, { "q": "Calcule 75 % de 40.", "v": "75 % de 40 = ?", "a": "30", "opts": ["20", "25", "30"], "kind": "stepped" }, { "q": "Quel pourcentage est coloré ?", "v": "6 blocs bleus sur 10", "a": "60 %", "opts": ["40 %", "50 %", "60 %"], "kind": "free" }, { "q": "Place 0,35 sur la règle.", "v": "Valeur décimale", "a": "0,35", "opts": ["0,35"], "kind": "free" }, { "q": "Entre 15 % de 200.", "v": "15 % × 200 = ?", "a": "30", "opts": ["30"], "kind": "keyboard" }, { "q": "Choisis la représentation de 40 %.", "v": "2 blocs bleus sur 5", "a": "40 %", "opts": ["40 %", "20 %", "60 %", "80 %"], "kind": "keyboard" }, { "q": "Quel rapport correspond à 3:2 ?", "v": "Total de 5 parts", "a": "3/5", "opts": ["3/5", "2/5", "3/2", "5/3"], "kind": "choice4" }, { "q": "Sélectionne 125 % en décimal.", "v": "125 % = ?", "a": "1,25", "opts": ["0,125", "1,25"], "kind": "choice2" }], "common-multiples": [{ "q": "Quel est le PPCM de 4 et 6 ?", "v": "Multiples communs : 12, 24…", "a": "12", "opts": ["8", "10", "12", "24"], "kind": "keyboard" }, { "q": "Quel est le PGCD de 18 et 24 ?", "v": "Plus grand diviseur commun", "a": "6", "opts": ["3", "6", "9", "12"], "kind": "choice4" }, { "q": "PPCM de 5 et 10 ?", "v": "Plus petit multiple commun", "a": "10", "opts": ["5", "10"], "kind": "choice2" }, { "q": "PGCD de 21 et 28 ?", "v": "Plus grand diviseur commun", "a": "7", "opts": ["3", "7", "14"], "kind": "choice3" }, { "q": "PPCM de 3 et 8 ?", "v": "Plus petit multiple commun", "a": "24", "opts": ["11", "24"], "kind": "blocks" }, { "q": "PGCD de 36 et 48 ?", "v": "Plus grand diviseur commun", "a": "12", "opts": ["6", "12", "18", "24"], "kind": "stepped" }, { "q": "Quel nombre est multiple de 6 et 9 ?", "v": "Plus petit multiple commun", "a": "18", "opts": ["12", "18", "27", "36"], "kind": "free" }, { "q": "Place le PPCM de 4 et 5.", "v": "Sur la règle graduée", "a": "20", "opts": ["20"], "kind": "stepped" }, { "q": "Entre le PGCD de 45 et 60.", "v": "PGCD = ?", "a": "15", "opts": ["15"], "kind": "keyboard" }, { "q": "Choisis les facteurs de 30.", "v": "Décomposition en facteurs", "a": "2 × 3 × 5", "opts": ["2 × 3 × 5", "2 × 2 × 5", "3 × 5 × 5", "2 × 15"], "kind": "keyboard" }, { "q": "Quel est le PPCM de 6 et 8 ?", "v": "Plus petit multiple commun", "a": "24", "opts": ["12", "18", "24", "48"], "kind": "choice4" }, { "q": "Quel est le PGCD de 42 et 56 ?", "v": "Plus grand diviseur commun", "a": "14", "opts": ["7", "14"], "kind": "choice2" }], "multiplication-division": [{ "q": "Calcule 5 × 2.", "v": "5 × 2 = ?", "a": "10", "opts": ["8", "10", "12", "15"], "kind": "keyboard" }, { "q": "Calcule 15 ÷ 3.", "v": "15 ÷ 3 = ?", "a": "5", "opts": ["3", "5", "6", "8"], "kind": "choice4" }, { "q": "Trouve le facteur manquant.", "v": "6 × ? = 12", "a": "2", "opts": ["1", "2"], "kind": "choice2" }, { "q": "Calcule 9 × 7.", "v": "9 × 7 = ?", "a": "63", "opts": ["56", "63", "72"], "kind": "choice3" }, { "q": "Effectue la division.", "v": "84 ÷ 4 = ?", "a": "21", "opts": ["19", "21"], "kind": "blocks" }, { "q": "Quel nombre divisé par 5 donne 8 ?", "v": "? ÷ 5 = 8", "a": "40", "opts": ["35", "40", "45"], "kind": "stepped" }, { "q": "Complète la multiplication.", "v": "? × 8 = 56", "a": "7", "opts": ["6", "7", "8"], "kind": "free" }, { "q": "Place le quotient.", "v": "72 ÷ 9", "a": "8", "opts": ["8"], "kind": "stepped" }, { "q": "Entre le produit.", "v": "13 × 12 = ?", "a": "156", "opts": ["156"], "kind": "keyboard" }, { "q": "Quelle opération donne 36 ?", "v": "Choisis l'expression", "a": "36", "opts": ["6 × 6", "72 ÷ 2", "40 − 4", "18 + 18"], "kind": "keyboard" }, { "q": "Choisis le bon quotient.", "v": "96 ÷ 8 = ?", "a": "12", "opts": ["10", "11", "12", "14"], "kind": "choice4" }, { "q": "Quel facteur manque ?", "v": "7 × ? = 63", "a": "9", "opts": ["7", "9"], "kind": "choice2" }], "exponents": [{ "q": "Calcule la puissance.", "v": "2³ = ?", "a": "8", "opts": ["6", "8", "9", "12"], "kind": "keyboard" }, { "q": "Calcule.", "v": "5² = ?", "a": "25", "opts": ["10", "20", "25", "50"], "kind": "choice4" }, { "q": "Quelle est la base ?", "v": "3⁴ = 81", "a": "3", "opts": ["3", "4"], "kind": "choice2" }, { "q": "Quel est l'exposant ?", "v": "2⁵ = 32", "a": "5", "opts": ["2", "3", "5"], "kind": "choice3" }, { "q": "Calcule.", "v": "10³ = ?", "a": "1000", "opts": ["100", "1000"], "kind": "blocks" }, { "q": "Calcule.", "v": "4² = ?", "a": "16", "opts": ["8", "12", "16", "24"], "kind": "stepped" }, { "q": "Complète la puissance.", "v": "?³ = 27", "a": "3", "opts": ["2", "3", "9"], "kind": "free" }, { "q": "Place la valeur de 3².", "v": "Puissance à calculer", "a": "9", "opts": ["9"], "kind": "stepped" }, { "q": "Entre le résultat de 6².", "v": "6² = ?", "a": "36", "opts": ["36"], "kind": "keyboard" }, { "q": "Quelle expression vaut 64 ?", "v": "Choisis la puissance", "a": "64", "opts": ["2⁶", "4³", "8²", "Toutes les réponses"], "kind": "keyboard" }, { "q": "Trouve l'exposant manquant.", "v": "10? = 100 000", "a": "5", "opts": ["3", "4", "5", "6"], "kind": "choice4" }, { "q": "Sélectionne la bonne valeur.", "v": "2⁴ + 3² = ?", "a": "25", "opts": ["16", "25"], "kind": "choice2" }], "fractions": [{ "q": "Calcule la somme.", "v": "2/5 + 3/5 = ?", "a": "5/5", "opts": ["4/5", "5/5", "1/5", "6/5"], "kind": "keyboard" }, { "q": "Additionne les fractions.", "v": "2/9 + 6/9 = ?", "a": "8/9", "opts": ["7/9", "8/9", "9/9", "6/9"], "kind": "choice4" }, { "q": "Quelle fraction est équivalente à 1/2 ?", "v": "Fraction équivalente", "a": "2/4", "opts": ["2/4", "2/3"], "kind": "choice2" }, { "q": "Calcule.", "v": "1/4 + 2/4 = ?", "a": "3/4", "opts": ["2/4", "3/4", "4/4"], "kind": "choice3" }, { "q": "Quelle part est colorée ?", "v": "Carré 9 : 6 cases sur 9", "a": "6/9", "opts": ["3/9", "6/9"], "kind": "blocks" }, { "q": "Simplifie la fraction.", "v": "4/8 = ?", "a": "1/2", "opts": ["1/4", "1/2", "2/3"], "kind": "stepped" }, { "q": "Compare les fractions.", "v": "La plus grande fraction", "a": "3/4", "opts": ["1/2", "2/3", "3/4"], "kind": "free" }, { "q": "Place 3/4 sur la règle.", "v": "Valeur de la fraction", "a": "3/4", "opts": ["3/4"], "kind": "stepped" }, { "q": "Entre le numérateur.", "v": "Dans 5/8, numérateur = ?", "a": "5", "opts": ["5"], "kind": "keyboard" }, { "q": "Quelle fraction vaut 0,5 ?", "v": "Choisis l'équivalence", "a": "1/2", "opts": ["1/2", "1/3", "2/5", "3/4"], "kind": "keyboard" }, { "q": "Quel résultat obtient-on ?", "v": "1/3 + 1/3 = ?", "a": "2/3", "opts": ["1/3", "2/3", "3/3", "1/6"], "kind": "choice4" }, { "q": "Choisis la fraction égale à 75 %.", "v": "Pourcentage → fraction", "a": "3/4", "opts": ["1/4", "3/4"], "kind": "choice2" }], "mixed": [{ "q": "Combien font 2 + 2 ?", "v": "2 + 2 = ?", "a": "4", "opts": ["3", "4", "5", "6"], "kind": "keyboard" }, { "q": "Calcule 7 × 3.", "v": "7 × 3 = ?", "a": "21", "opts": ["18", "20", "21", "24"], "kind": "choice4" }, { "q": "Respecte les priorités.", "v": "2 × 3 + 7 = ?", "a": "13", "opts": ["10", "13"], "kind": "choice2" }, { "q": "Calcule de gauche à droite.", "v": "15 ÷ 3 × 3 = ?", "a": "15", "opts": ["5", "9", "15"], "kind": "choice3" }, { "q": "Arrondis à la dizaine.", "v": "47 → ?", "a": "50", "opts": ["40", "50"], "kind": "blocks" }, { "q": "Arrondis à la centaine.", "v": "364 → ?", "a": "400", "opts": ["300", "350", "400", "500"], "kind": "stepped" }, { "q": "Quelles sont les coordonnées du point A ?", "v": "Point A sur le repère : (3 ; 2)", "a": "(3 ; 2)", "opts": ["(2 ; 3)", "(3 ; 2)", "(3 ; 3)", "(2 ; 2)"], "kind": "free" }, { "q": "Quelle est l'abscisse ?", "v": "Point A : (4 ; 5)", "a": "4", "opts": ["4", "5", "9", "0"], "kind": "large4" }, { "q": "Calcule 50 % de 100.", "v": "50 % × 100 = ?", "a": "50", "opts": ["25", "40", "50", "60", "0", "1"], "kind": "large6" }, { "q": "Calcule 10 % de 20.", "v": "20 × 10 % = ?", "a": "2", "opts": ["1", "2", "10", "20"], "kind": "keyboard" }, { "q": "Quel est le PPCM de 4 et 6 ?", "v": "Multiples communs : 12, 24…", "a": "12", "opts": ["8", "10", "12", "24"], "kind": "choice4" }, { "q": "Quel est le PGCD de 18 et 24 ?", "v": "Plus grand diviseur commun", "a": "6", "opts": ["3", "6"], "kind": "choice2" }] } };
-        const $ = s => document.querySelector(s);
-        const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        function visualFor(cat, r, i) {
-            if (cat === 'coordinates') return `<div class="graph"></div><div class="graph-label">${escapeHTML(r.v)}</div>`;
-            if (cat === 'rounding') return `<div class="table"><span>Nombre</span><span>Arrondi</span><span>${escapeHTML(r.v.split(' → ')[0] || r.v)}</span><span>?</span></div>`;
-            if (cat === 'fractions') return `<div class="fraction-model">${Array.from({ length: 5 }, (_, n) => `<i class="${n < ([2, 3, 1, 2, 3, 4, 3, 4, 2, 1, 2, 3][i % 12]) ? 'on' : ''}"></i>`).join('')}</div>`;
-            if (cat === 'percentages') return `<div class="block-row"><div class="block">${Array.from({ length: 10 }, (_, n) => `<i style="opacity:${n < ([5, 2, 7, 6, 3, 8, 4, 3, 6, 4, 5, 8][i % 12]) ? 1 : .13}"></i>`).join('')}<small>10 %</small></div></div>`;
-            if (cat === 'common-multiples') return `<div class="table"><span>Multiples</span><span>Valeurs</span><span>A</span><span>${escapeHTML(r.v)}</span><span>B</span><span>?</span></div>`;
-            if (cat === 'exponents') return `<div class="equation">${escapeHTML(r.v)}</div><div class="subprompt">Base · exposant · puissance</div>`;
-            if (cat === 'multiplication-division') return `<div class="equation">${escapeHTML(r.v)}</div><div class="block-row"><div class="block">${Array.from({ length: 5 }, () => '<i></i>').join('')}<small>groupes</small></div></div>`;
-            if (cat === 'complex') return `<div class="equation">${escapeHTML(r.v)}</div><div class="subprompt">Respecte les priorités opératoires</div>`;
-            if (cat === 'mixed') return `<div class="equation">${escapeHTML(r.v)}</div>`;
-            return `<div class="equation">${escapeHTML(r.v)}</div><div class="subprompt">Calcul mental · trouve la valeur</div>`;
+      (()=>{
+        const C=window.MathRushConfig,E=window.MathRushExercises,P=window.MathRushGalleryPlayer;
+        const labels={quick:'Calculs rapides',complex:'Calculs complexes',rounding:'Arrondis',coordinates:'Coordonnées',percentages:'Pourcentages','common-multiples':'PPCM / PGCD','multiplication-division':'Multiplication et division',exponents:'Exposants',fractions:'Fractions',mixed:'Tout mélangé'};
+        const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,shuffle=a=>[...a].sort(()=>Math.random()-.5);
+        const cats=(C.MATH_CATEGORIES||[]).filter(c=>c.id!=='mixed');
+        function sample(model,cat){const old=C.EXERCISE_MODELS.map(m=>m.weight);try{C.EXERCISE_MODELS.forEach(m=>m.weight=m.id===model.id?Math.max(1,Number(model.weight)||1):0);for(let i=0;i<8;i++){const ex=E.createSoloExercise(cat,2,rand,shuffle,'solo');if(ex?.modelId===model.id)return ex;}return null;}catch(e){console.warn('Génération impossible',model.id,e);return null;}finally{C.EXERCISE_MODELS.forEach((m,i)=>m.weight=old[i]);}}
+        cats.forEach(cat=>{const option=document.createElement('option');option.value=cat.id;option.textContent=labels[cat.id]||cat.label;$('#category').append(option);});
+        function render(){const catId=$('#category').value,cat=cats.find(c=>c.id===catId),models=C.EXERCISE_MODELS.filter(m=>m.enabled!==false&&(m.categoryIds||m.modes||[]).includes(catId));const root=$('#screens');root.innerHTML='';let count=0;
+          const group=document.createElement('section');group.className='category-group';group.innerHTML=`<h2>${esc(labels[catId]||cat?.label||catId)}</h2><p>Un écran par modèle réellement générable dans cette catégorie. Les variantes impossibles à générer dans ce contexte sont omises.</p><div class="grid"></div>`;const grid=group.querySelector('.grid');
+          models.forEach(model=>{const ex=sample(model,catId);if(!ex)return;count++;const card=document.createElement('article');card.className='example';card.innerHTML=`<div class="example-head"><strong>ÉCRAN ${String(count).padStart(2,'0')}</strong><span class="tag">${esc(model.label)}</span></div><div class="game-preview"><div class="game-preview-top"><b>Parcours solo · Section 1 / Niveau 1</b><span>${esc(labels[catId]||cat?.label||catId)}</span></div><div class="game-preview-stats"><b>⭐ 0 pts</b><b>🔥 0</b></div><div class="game-preview-progress"><i></i></div><div class="game-preview-counter">Exercice 1 / 15</div><div class="game-preview-help"><button type="button" data-help="aide">aide ?</button><button type="button" data-help="indice">💡 Indice</button></div><div class="game-preview-helptext" hidden></div><div class="game-preview-question" data-player></div><div class="game-preview-skip"><button type="button" data-skip>Passer</button></div></div><div class="example-head"><small>${esc(ex.type)} · ${esc(ex.presentationId||'sans présentation dédiée')}</small><button type="button" class="regen">Nouvel exercice</button></div>`;P.render(ex,card.querySelector('[data-player]'));card.querySelectorAll('[data-help]').forEach(b=>b.onclick=()=>{const box=card.querySelector('.game-preview-helptext');box.hidden=!box.hidden;box.textContent=b.dataset.help==='aide'?'Lis la consigne et repère les informations utiles avant de répondre.':'Commence par observer les nombres, le modèle ou les graduations.';});const next=()=>{const fresh=sample(model,catId);if(fresh)P.render(fresh,card.querySelector('[data-player]'));};card.querySelector('.regen').onclick=next;card.querySelector('[data-skip]').onclick=next;grid.append(card);});
+          root.append(group);$('#count').textContent=`${count} écrans générés`;
         }
-        function optionMarkup(r, kind, id) {
-            const opts = r.opts || [];
-            if (kind === 'keyboard') return `<div class="keypad" data-keypad="${id}"><div class="entry" id="entry-${id}">—</div>${['7', '8', '9', '⌫', '4', '5', '6', 'C', '1', '2', '3', '−', '0', ',', '/', 'OK'].map(k => `<button type="button" data-key="${k}">${k}</button>`).join('')}</div>`;
-            if (kind === 'stepped' || kind === 'free') {
-                const nums = opts.map(x => Number(String(x).replace(',', '.'))).filter(Number.isFinite);
-                const target = Number(String(r.a).replace(',', '.'));
-                let min, max, step;
-                if (kind === 'stepped') { min = Math.min(0, ...nums, target); max = Math.max(10, ...nums, target); step = 1; }
-                else { min = Math.min(0, ...nums, target); max = Math.max(1, ...nums, target); step = .1; }
-                if (!Number.isFinite(min) || !Number.isFinite(max) || min === max) { min = 0; max = 10; }
-                const val = Math.min(max, Math.max(min, target));
-                return `<div class="slider-wrap"><div class="slider-values"><span>${min}</span><span>${max}</span></div><div class="slider-output" id="out-${id}">${val}</div><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-slider="${id}">${kind === 'stepped' ? `<div class="stepped-ticks"><span>Pas de 1</span><span>Valeurs contraintes</span></div>` : `<div class="stepped-ticks"><span>Curseur libre</span><span>Pas de 0,1</span></div>`}</div>`;
-            }
-            let cls = 'two', large = false;
-            if (kind === 'choice2') cls = 'one';
-            if (kind === 'choice3') cls = 'one';
-            if (kind === 'large4') { cls = 'four-large'; large = true; }
-            if (kind === 'large6') { cls = 'six-large'; large = true; }
-            if (kind === 'blocks') return `<div class="options two">${opts.slice(0, 2).map((o, j) => `<button class="option block-choice" data-answer="${escapeHTML(o)}"><span class="mini-blocks">${Array.from({ length: Math.max(2, Math.min(10, j ? 6 : 4)) }, () => '<i></i>').join('')}</span><b>${escapeHTML(o)}</b></button>`).join('')}</div>`;
-            return `<div class="options ${cls}">${opts.map(o => `<button class="option ${large ? 'large' : ''}" data-answer="${escapeHTML(o)}">${escapeHTML(o)}</button>`).join('')}</div>`;
-        }
-        function kindLabel(k) { return ({ keyboard: 'Clavier intégré', choice4: '4 cases · 2 colonnes', choice2: '2 cases · 1 colonne', choice3: '3 cases · 1 colonne', blocks: '2 choix · blocs bleus', stepped: 'Curseur étagé et contraint', free: 'Curseur libre', large4: '4 grandes cases · 2 colonnes', large6: '6 grandes cases · 2 colonnes' })[k] || k; }
-        function render() {
-            const cat = $('#category').value, items = DATA.records[cat] || [];
-            $('#count').textContent = `${items.length} écrans pour « ${DATA.labels[cat]} »`;
-            $('#screens').innerHTML = items.map((r, i) => {
-                const id = `${cat}-${i}`, kind = r.kind;
-                const single = kind === 'large4' || kind === 'large6';
-                return `<article class="example ${single ? 'single-part' : ''}" data-id="${id}" data-correct="${escapeHTML(r.a)}">
-   <div class="example-head"><strong>ÉCRAN ${String(i + 1).padStart(2, '0')} / 12</strong><span class="tag">${kindLabel(kind)}</span></div>
-   <div class="screen"><div class="prompt">${escapeHTML(r.q)}</div>${single ? '' : `<div class="visual">${visualFor(cat, r, i)}</div>`}</div>
-   <div class="response"><div class="response-label">${single ? 'Choisis la bonne réponse' : 'Zone de réponse'}</div>${optionMarkup(r, kind, id)}<div class="feedback" id="feedback-${id}"></div></div>
-   <footer>${single ? 'Modèle en une partie · grandes réponses' : 'Modèle en deux parties · visuel puis interaction'}</footer>
-  </article>`;
-            }).join('');
-            bind();
-        }
-        function check(card, value) {
-            const correct = card.dataset.correct, ok = String(value).trim().replace('.', ',') === String(correct).trim().replace('.', ',');
-            card.classList.remove('correct', 'incorrect'); card.classList.add(ok ? 'correct' : 'incorrect');
-            const fb = card.querySelector('.feedback'); fb.textContent = ok ? 'Bonne réponse !' : 'Essaie encore'; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
-        }
-        function bind() {
-            document.querySelectorAll('.example').forEach(card => {
-                card.querySelectorAll('[data-answer]').forEach(b => b.addEventListener('click', () => check(card, b.dataset.answer)));
-                const slider = card.querySelector('[data-slider]');
-                if (slider) { slider.addEventListener('input', () => { card.querySelector('.slider-output').textContent = slider.value.replace('.', ','); }); slider.addEventListener('change', () => check(card, slider.value)); }
-                const pad = card.querySelector('[data-keypad]');
-                if (pad) {
-                    let val = ''; const out = pad.querySelector('.entry'); pad.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-                        const k = b.dataset.key;
-                        if (k === 'C') val = ''; else if (k === '⌫') val = val.slice(0, -1); else if (k === 'OK') check(card, val); else val += k;
-                        out.textContent = val || '—';
-                    }));
-                }
-            });
-        }
-        Object.entries(DATA.labels).forEach(([id, label]) => { const o = document.createElement('option'); o.value = id; o.textContent = label; $('#category').append(o); });
-        $('#category').addEventListener('change', render);
-        $('#category').value = 'quick'; render();
+        $('#category').addEventListener('change',render);$('#category').value=cats[0]?.id||'quick';render();
+      })();
     </script>
 </body>
 
