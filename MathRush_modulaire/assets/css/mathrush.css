@@ -10,7 +10,8 @@
          --line: #e4e9f4;
          --green: #159b68;
          --orange: #d88716;
-         --red: #cf4353
+         --red: #cf4353;
+         --panel: #ffffff;
       }
 
       * {

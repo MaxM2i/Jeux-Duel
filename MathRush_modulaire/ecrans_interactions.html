@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MathRush — Galerie des écrans de jeu</title>
+  <link rel="stylesheet" href="assets/css/mathrush.css">
+  <style>
+    :root {
+      --gallery-bg: #f3f6fb;
+      --gallery-card: #fff;
+      --gallery-border: #dce4ef;
+      --gallery-blue: #3478e5
+    }
+
+    body {
+      background: var(--gallery-bg);
+      margin: 0;
+      color: #17233a;
+      font-family: Inter, system-ui, sans-serif
+    }
+
+    .gallery {
+      max-width: 1500px;
+      margin: auto;
+      padding: 20px
+    }
+
+    .gallery-head {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap
+    }
+
+    .gallery-head h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 36px)
+    }
+
+    .muted {
+      color: #66748b;
+      font-size: 13px
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #f3f6fbeb;
+      backdrop-filter: blur(12px);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gallery-border);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .toolbar select,
+    .toolbar button,
+    .variant-actions button {
+      border: 1px solid #cbd6e5;
+      background: #fff;
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-weight: 800;
+      color: #26344c
+    }
+
+    .toolbar button.primary,
+    .variant-actions button.validate {
+      background: #2469d8;
+      color: #fff;
+      border-color: #2469d8
+    }
+
+    .toolbar button:disabled {
+      opacity: .45
+    }
+
+    .stats {
+      margin-left: auto;
+      font-weight: 800;
+      font-size: 13px
+    }
+
+    .category {
+      margin: 28px 0
+    }
+
+    .category h2 {
+      margin: 0 0 5px
+    }
+
+    .category-desc {
+      margin: 0 0 14px;
+      color: #69778d
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 15px
+    }
+
+    .variant {
+      background: var(--gallery-card);
+      border: 1px solid var(--gallery-border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 5px 18px #233b5d0b;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .variant.validated {
+      border: 2px solid #24956a
+    }
+
+    .variant.removed {
+      opacity: .48;
+      filter: grayscale(.7)
+    }
+
+    .variant-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: start
+    }
+
+    .variant-title strong {
+      font-size: 15px
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 4px 7px;
+      border-radius: 20px;
+      background: #edf2fa;
+      color: #50617b;
+      white-space: nowrap
+    }
+
+    .screen {
+      background: #f8faff;
+      border: 1px solid #e1e8f2;
+      border-radius: 15px;
+      padding: 12px;
+      min-height: 235px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between
+    }
+
+    .screen-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #75839a;
+      font-weight: 800
+    }
+
+    .screen-prompt {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 850;
+      min-height: 32px;
+      display: grid;
+      place-items: center
+    }
+
+    .screen-content {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      min-height: 85px
+    }
+
+    .screen-interaction {
+      border-top: 1px dashed #d5deeb;
+      padding-top: 10px
+    }
+
+    .screen button {
+      cursor: pointer
+    }
+
+    .preview-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px
+    }
+
+    .preview-choice {
+      border: 2px solid #dce4ef;
+      background: #fff;
+      border-radius: 11px;
+      min-height: 42px;
+      padding: 7px;
+      font-weight: 900;
+      color: #273650
+    }
+
+    .preview-choice.big {
+      min-height: 64px;
+      font-size: 17px
+    }
+
+    .preview-choice.blue {
+      background: #e8f2ff;
+      border-color: #bdd7ff
+    }
+
+    .preview-choice.selected {
+      border-color: #3478e5;
+      background: #e8f1ff
+    }
+
+    .preview-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      max-width: 220px;
+      margin: auto
+    }
+
+    .preview-keypad button {
+      padding: 9px;
+      border: 1px solid #d4deeb;
+      background: white;
+      border-radius: 8px;
+      font-weight: 900
+    }
+
+    .preview-small-five {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px
+    }
+
+    .preview-small-five button {
+      padding: 7px 2px;
+      border: 1px solid #d5dfed;
+      border-radius: 8px;
+      background: #fff;
+      font-weight: 800
+    }
+
+    .preview-slider {
+      width: 100%;
+      accent-color: #3478e5
+    }
+
+    .preview-blocks {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center
+    }
+
+    .preview-blocks i {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: #2986eb;
+      box-shadow: inset 0 -3px #1769c7
+    }
+
+    .preview-grid100 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      width: min(130px, 80%);
+      aspect-ratio: 1
+    }
+
+    .preview-grid100 i {
+      background: #fff;
+      border: 1px solid #c9d4e3;
+      border-radius: 1px
+    }
+
+    .preview-grid100 i.on {
+      background: #2986eb
+    }
+
+    .preview-bar {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 3px;
+      width: min(230px, 90%);
+      height: 105px
+    }
+
+    .preview-bar i {
+      border: 1px solid #b9c8db;
+      border-radius: 3px;
+      background: #fff
+    }
+
+    .preview-bar i.on {
+      background: #2986eb
+    }
+
+    .preview-pie {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 2px solid #42536e;
+      position: relative
+    }
+
+    .preview-pie:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(transparent 0 calc(100%/var(--parts) - 1.2deg), #42536e calc(100%/var(--parts) - 1.2deg) calc(100%/var(--parts)))
+    }
+
+    .preview-tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900
+    }
+
+    .preview-tree .nodes {
+      display: flex;
+      gap: 28px
+    }
+
+    .node {
+      border: 2px solid #b9cbe3;
+      background: #fff;
+      border-radius: 9px;
+      padding: 7px 12px
+    }
+
+    .preview-table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      background: white
+    }
+
+    .preview-table td,
+    .preview-table th {
+      border: 1px solid #cbd7e7;
+      padding: 7px;
+      text-align: center
+    }
+
+    .preview-operation {
+      font-size: 25px;
+      font-weight: 950;
+      line-height: 1.6;
+      text-align: right;
+      min-width: 120px
+    }
+
+    .blank {
+      display: inline-block;
+      min-width: 35px;
+      border-bottom: 3px solid #3478e5;
+      color: #3478e5
+    }
+
+    .variant-actions {
+      display: flex;
+      gap: 8px
+    }
+
+    .variant-actions button {
+      flex: 1
+    }
+
+    .variant-actions button.remove {
+      background: #fff5f4;
+      color: #a34141;
+      border-color: #f0d0ce
+    }
+
+    .suggestions {
+      background: #eef4ff;
+      border: 1px dashed #b6cbed;
+      border-radius: 16px;
+      padding: 15px;
+      margin-top: 24px
+    }
+
+    .suggestion-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .suggestion-list button {
+      border: 1px solid #b8cbed;
+      background: white;
+      border-radius: 20px;
+      padding: 8px 11px;
+      font-weight: 800
+    }
+
+    .duo-screen {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px
+    }
+
+    .duo-screen button {
+      min-height: 70px;
+      font-size: 16px
+    }
+
+    .status {
+      font-size: 11px;
+      color: #6b7b91;
+      font-weight: 800
+    }
+
+    @media(max-width:600px) {
+      .gallery {
+        padding: 12px
+      }
+
+      .toolbar {
+        top: 0
+      }
+
+      .stats {
+        width: 100%;
+        margin: 0
+      }
+
+      .screen {
+        min-height: 220px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="gallery">
+    <header class="gallery-head">
+      <div>
+        <div class="muted">MATHRUSH · RÉFÉRENCE VISUELLE</div>
+        <h1>Galerie des écrans de jeu</h1>
+        <p class="muted">Variantes issues du catalogue actuel, complétées par des suggestions. Valide ou retire chaque
+          combinaison.</p>
+      </div>
+      <div><button class="primary" id="exportBtn">Exporter les variantes validées</button></div>
+    </header>
+    <nav class="toolbar">
+      <label>Interaction <select id="interaction">
+          
+          <option value="four">4 cases · 2 colonnes</option>
+          <option value="fourBig">4 grosses cases · 2 colonnes</option>
+          <option value="keypad">Clavier intégré</option>
+          <option value="two">2 cases · 1 colonne</option>
+          <option value="three">3 cases · 1 colonne</option>
+          <option value="five">5 petites cases · 2 lignes</option>
+          <option value="blueTwo">2 choix de blocs bleus</option>
+          <option value="stepped">Curseur étagé contraint</option>
+          <option value="free">Curseur libre</option>
+          <option value="duo">Duo · 6 grosses cases</option>
+        </select></label>
+      <label>Afficher <select id="filter">
+          <option value="all">Toutes</option>
+          <option value="pending">À examiner</option>
+          <option value="validated">Validées</option>
+          <option value="removed">Retirées</option>
+        </select></label>
+      <button id="validateAll">Valider visibles</button><button id="reset">Réinitialiser les choix</button>
+      <div class="stats" id="stats">Chargement…</div>
+    </nav>
+    <div id="galleryContent"></div>
+    <section class="suggestions">
+      <h2>Suggestions de nouvelles combinaisons</h2>
+      <p class="muted">Ces propositions sont identifiées comme nouvelles : elles ne sont pas présentées comme déjà
+        jouables dans le moteur actuel.</p>
+      <div class="suggestion-list" id="suggestions"></div>
+    </section>
+  </main>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/exercises.js"></script>
+  <script>
+    (() => {
+      const C = window.MathRushConfig, E = window.MathRushExercises;
+      const categoryNames = { quick: 'Calculs rapides', complex: 'Calculs complexes', rounding: 'Arrondis', coordinates: 'Coordonnées', percentages: 'Pourcentages', 'common-multiples': 'PPCM / PGCD', 'multiplication-division': 'Multiplication et division', exponents: 'Exposants', fractions: 'Fractions' };
+      const categories = (C.MATH_CATEGORIES || []).filter(x => x.id !== 'mixed');
+      const interactions = { keypad: 'Clavier intégré', four: '4 cases · 2 colonnes', fourBig: '4 grosses cases · 2 colonnes', two: '2 cases · 1 colonne', three: '3 cases · 1 colonne', five: '5 petites cases · 2 lignes', blueTwo: '2 choix de blocs bleus', stepped: 'Curseur étagé contraint', free: 'Curseur libre', duo: 'Duo · 6 grosses cases' };
+      const state = JSON.parse(localStorage.getItem('mathrush-screen-choices') || '{}');
+      const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a, shuffle = a => [...a].sort(() => Math.random() - .5);
+      function sample(model, cat) { const weights = C.EXERCISE_MODELS.map(m => m.weight); C.EXERCISE_MODELS.forEach(m => m.weight = m.id === model.id ? Math.max(1, model.weight) : 0); let x; try { x = E.createSoloExercise(cat, 2, rand, shuffle, 'solo') } catch (e) { x = null } C.EXERCISE_MODELS.forEach((m, i) => m.weight = weights[i]); return x }
+      function visual(ex) {
+        if (!ex) return '<div class="status">Aperçu générique : ce modèle est catalogué mais ne dispose pas encore d’un rendu autonome dans la galerie.</div>';
+        if (ex.type === 'touchModel' || ex.type === 'touchFillQuestion') { const kind = ex.presentationId || 'square-100', n = Math.max(1, Math.min(100, Number(ex.touchTarget) || 7)); if (kind === 'square-100') return `<div class="preview-grid100">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`; if (kind === 'square-bar') return `<div class="preview-bar">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`; if (kind === 'pie-chart') { const p = ex.touchParts || 5; return `<div class="preview-pie" style="--parts:${p};background:conic-gradient(#2986eb 0 ${n / p * 100}%,#fff ${n / p * 100}% 100%)"></div>` } return `<div class="preview-blocks">${Array.from({ length: n }, () => '<i></i>').join('')}</div>` }
+        if (ex.type === 'roundingTable') return `<table class="preview-table"><tr>${(ex.tableHeaders || ['Calcul', 'Résultat']).map(x => `<th>${esc(x)}</th>`).join('')}</tr>${(ex.rows || []).map(r => `<tr>${(r.cells || []).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+        if (ex.type === 'factorTree') return `<div class="preview-tree"><span class="node">${ex.total || 36}</span><div>↙　↘</div><div class="nodes"><span class="node">${ex.left || 6}</span><span class="node">${ex.right || 6}</span></div></div>`;
+        if (ex.type === 'baseTen' || ex.type === 'baseTenRounding') return `<div class="preview-blocks">${Array.from({ length: Math.min(16, ex.ans || 8) }, () => '<i></i>').join('')}</div>`;
+        if (ex.type === 'missingBox') return `<div class="preview-operation">${esc(ex.prompt || '□ + 4 = 9')}</div>`;
+        if (ex.type === 'touchEquivalent') return `<div class="preview-operation">${esc(ex.contentLabel || ex.prompt || 'Nombre cible')}</div>`;
+        if (ex.type === 'coordinate' || ex.type === 'coordinates') return `<div class="node">Repère · ${esc(ex.prompt || '(3 ; 4)')}</div>`;
+        if (ex.type === 'rounding' || ex.type === 'round') return `<div class="preview-operation">${esc(ex.number || ex.prompt || '47')} ≈ ?</div>`;
+        return `<div class="preview-operation">${esc(ex.prompt || ex.expression || ex.contentLabel || '12 × 4 = ?')}</div>`;
+      }
+      function interactionMarkup(kind, ex) {
+        if (ex?.type === 'touchFillQuestion') return `<div class="status">Interaction directe : toucher ou glisser sur le modèle · aucune zone interactive n'est recouverte.</div>`;
+        if (kind === 'keypad') return `<div class="preview-keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'].map(x => `<button>${x}</button>`).join('')}</div>`;
+        if (kind === 'stepped' || kind === 'free') return `<div><input class="preview-slider" type="range" min="0" max="${kind === 'stepped' ? 10 : 100}" step="${kind === 'stepped' ? 1 : 0.1}" value="4"><div class="status">${kind === 'stepped' ? 'Valeurs discrètes · bornes définies' : 'Valeur continue · plage libre'}</div></div>`;
+        if (kind === 'duo') return `<div class="duo-screen">${Array.from({ length: 6 }, (_, i) => `<button class="preview-choice big">${['2 × 3', '6', '12 ÷ 2', '3 + 3', '9 − 3', '2² + 2'][i]}</button>`).join('')}</div>`;
+        if (kind === 'blueTwo' || ex?.type === 'touchEquivalent') {
+          const p = ex?.presentationId || 'blue-blocks', opts = ex?.opts || [3, 4], max = p === 'square-100' ? 100 : p === 'square-bar' ? 10 : p === 'pie-chart' ? (ex.touchParts || 5) : 12;
+          const art = n => p === 'square-100' ? `<span class="preview-grid100">${Array.from({ length: 100 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : p === 'square-bar' ? `<span class="preview-bar">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : p === 'pie-chart' ? `<span class="preview-pie" style="--parts:${max};background:conic-gradient(#2986eb 0 ${n / max * 100}%,#fff ${n / max * 100}% 100%)"></span>` : `<span class="preview-blocks">${Array.from({ length: Math.min(12, n) }, () => '<i></i>').join('')}</span>`;
+          return `<div class="preview-choice-grid">${opts.map(n => `<button class="preview-choice blue">${art(n)}</button>`).join('')}</div>`;
+        }
+        const n = kind === 'two' ? 2 : kind === 'three' ? 3 : kind === 'five' ? 5 : 4, cls = kind === 'fourBig' ? 'big' : '';
+        return `<div class="${kind === 'five' ? 'preview-small-five' : (kind === 'two' || kind === 'three') ? 'preview-choice-grid vertical' : 'preview-choice-grid'}">${Array.from({ length: n }, (_, i) => `<button class="preview-choice ${cls}">${[4, 6, 8, 12, 16][i]}</button>`).join('')}</div>`;
+      }
+      function render() {
+        const interaction = $('#interaction').value, filter = $('#filter').value, root = $('#galleryContent'); root.innerHTML = '';
+        let visible = 0, validated = 0, removed = 0;
+        categories.forEach(cat => {
+          const models = C.EXERCISE_MODELS.filter(m => m.enabled !== false && (m.categoryIds || m.modes || []).includes(cat.id));
+          let cards = [];
+          models.forEach(model => {
+            const id = `${cat.id}::${model.id}::${interaction}`, status = state[id] || 'pending';
+            if (filter === 'validated' && status !== 'validated' || filter === 'removed' && status !== 'removed' || filter === 'pending' && status !== 'pending' || filter === 'suggested') return;
+            const ex = sample(model, cat.id); cards.push({ id, model, ex, status });
+          });
+          if (!cards.length) return;
+          const section = document.createElement('section'); section.className = 'category'; section.innerHTML = `<h2>${esc(categoryNames[cat.id] || cat.label)}</h2><p class="category-desc">${esc(cat.description || 'Variantes de présentation issues du catalogue actuel.')}</p><div class="cards"></div>`;
+          const grid = section.querySelector('.cards');
+          cards.forEach(({ id, model, ex, status }) => {
+            visible++; if (status === 'validated') validated++; if (status === 'removed') removed++;
+            const card = document.createElement('article'); card.className = `variant ${status === 'validated' ? 'validated' : status === 'removed' ? 'removed' : ''}`;
+            card.innerHTML = `<div class="variant-title"><strong>${esc(model.label)}</strong><span class="tag">${esc(status === 'validated' ? 'VALIDÉE' : status === 'removed' ? 'RETIRÉE' : 'À EXAMINER')}</span></div><div class="muted">${esc(model.description || 'Modèle du catalogue')}</div><div class="screen"><div class="screen-top"><span>MATHRUSH · ${esc(cat.label || categoryNames[cat.id])}</span><span>${esc(model.type)}</span></div><div class="screen-prompt">${esc(ex?.prompt || ex?.contentLabel || 'Consigne de jeu')}</div><div class="screen-content">${visual(ex)}</div><div class="screen-interaction">${interactionMarkup(interaction, ex)}</div></div><div class="status">Interaction : ${esc(interactions[interaction])} · ${ex ? 'Exercice généré depuis le moteur' : 'aperçu de référence'}</div><div class="variant-actions"><button class="validate">${status === 'validated' ? 'Validée ✓' : 'Valider'}</button><button class="remove">${status === 'removed' ? 'Retirée' : 'Retirer'}</button></div>`;
+            card.querySelector('.validate').onclick = () => { state[id] = state[id] === 'validated' ? 'pending' : 'validated'; save(); render() };
+            card.querySelector('.remove').onclick = () => { state[id] = state[id] === 'removed' ? 'pending' : 'removed'; save(); render() };
+            grid.append(card);
+          });
+          root.append(section);
+        });
+        $('#stats').textContent = `${visible} variantes visibles · ${validated} validées · ${removed} retirées`;
+      }
+      function save() { localStorage.setItem('mathrush-screen-choices', JSON.stringify(state)) }
+      const suggestions = ['Opération posée + clavier', 'Opération posée + 4 choix', 'Tableau logique + clavier', 'Arbre de décomposition + cases à trous', 'Fraction → carré 100 à remplir', 'Nombre → équivalent en camembert', 'Pourcentage → carré barré à remplir', 'Coordonnées → curseur étagé', 'Duo : 6 réponses visuelles'];
+      $('#suggestions').innerHTML = suggestions.map(s => `<button>${esc(s)} · suggestion</button>`).join('');
+      $('#suggestions').querySelectorAll('button').forEach(b => b.onclick = () => { const name = b.textContent.replace(' · suggestion', ''); const id = 'suggestion::' + name; state[id] = state[id] === 'validated' ? 'pending' : 'validated'; save(); b.textContent = name + (state[id] === 'validated' ? ' · validée' : ' · suggestion') });
+      $('#interaction').onchange = render; $('#filter').onchange = render;
+      $('#validateAll').onclick = () => { document.querySelectorAll('.variant').forEach(card => { const title = card.querySelector('strong').textContent; const cat = card.closest('.category').querySelector('h2').textContent; const model = C.EXERCISE_MODELS.find(m => m.label === title); const category = categories.find(c => (categoryNames[c.id] || c.label) === cat); if (model && category) state[`${category.id}::${model.id}::${$('#interaction').value}`] = 'validated' }); save(); render() };
+      $('#reset').onclick = () => { if (confirm('Retirer toutes les décisions enregistrées ?')) { Object.keys(state).forEach(k => delete state[k]); save(); render() } };
+      $('#exportBtn').onclick = () => { const payload = { createdAt: new Date().toISOString(), validated: Object.entries(state).filter(([, v]) => v === 'validated').map(([id]) => id), removed: Object.entries(state).filter(([, v]) => v === 'removed').map(([id]) => id), interaction: $('#interaction').value }; const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mathrush-variantes-validees.json'; a.click(); URL.revokeObjectURL(a.href) };
+      render();
+    })();
+  </script>
+</body>
+
+</html>

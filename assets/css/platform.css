@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
+    /* favicon: url(../favicon.png); */
     color-scheme: dark;
     --bg: #090d1a;
     --panel: #11182a;
