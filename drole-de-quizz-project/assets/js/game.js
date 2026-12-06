@@ -2160,7 +2160,7 @@
    let onlineGame = false, onlinePlayerId = '', onlineAnswers = {}, onlineQuestionIndex = 0, onlineDeck = [];
    let onlineAnswerOrder = [], onlineAnswerAbsTimes = {}, onlineTeamMode = false, onlineTeamScores = [0, 0], onlineTeamNames = ['Équipe A', 'Équipe B'];
    // L'hôte fixe l'heure de départ et la date limite : elle fait autorité pour tous.
-   let onlineAnswerDeadline = 0, onlineQuestionTimer = null, onlineVoiceReady = new Set(), onlineQuestionStarted = false;
+   let onlineAnswerDeadline = 0, onlineQuestionTimer = null, onlineCutoffDisplayTimer = null, onlineVoiceReady = new Set(), onlineQuestionStarted = false;
    // Chronométrage local : chaque joueur démarre à la fin de SON énoncé et du Top.
    let onlineLocalAnswerStartedAt = 0, onlineAnswerTimes = {}, onlineLocalTimedOut = false;
    // Horloges clients alignées approximativement sur l'horloge de l'hôte (ping/pong PeerJS).
@@ -2263,6 +2263,8 @@
       const answerButtons = [...$('answers').querySelectorAll('button')];
       answerButtons.forEach(button => { button.disabled = true; button.classList.add('voice-locked'); });
       if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
+      if (onlineCutoffDisplayTimer) clearInterval(onlineCutoffDisplayTimer);
+      onlineCutoffDisplayTimer = null;
       onlineAnswerDeadline = 0; onlineVoiceReady = new Set(); onlineQuestionStarted = false;
       onlineLocalAnswerStartedAt = 0; onlineAnswerTimes = {}; onlineAnswerAbsTimes = {}; onlineLocalTimedOut = false; fastestCorrectAtHostMs = null; onlineStartEpochByPlayer = {};
       // L'hôte diffuse l'énoncé, mais chaque appareil attend la fin de sa propre
@@ -2314,12 +2316,34 @@
          if (!locked) submitOnlineAnswer(-1);
       }, remaining);
    }
+   function startFirstCorrectCountdown(cutoffHostMs) {
+      // Même échéance absolue pour tous, affichée sur l'horloge locale de chaque appareil.
+      // L'hôte utilise son horloge ; un invité soustrait l'écart mesuré avec l'hôte.
+      if (onlineCutoffDisplayTimer) clearInterval(onlineCutoffDisplayTimer);
+      const localCutoff = Number(cutoffHostMs) - (onlineHost ? 0 : hostClockOffsetMs);
+      const update = () => {
+         const remaining = Math.max(0, localCutoff - Date.now());
+         if ($('feedback')) {
+            $('feedback').className = 'feedback';
+            $('feedback').textContent = remaining > 0
+               ? `Première bonne réponse ! Il te reste ${(remaining / 1000).toFixed(1).replace('.', ',')} s pour répondre.`
+               : 'Délai de réponse écoulé.';
+         }
+         if (remaining <= 0 && onlineCutoffDisplayTimer) {
+            clearInterval(onlineCutoffDisplayTimer);
+            onlineCutoffDisplayTimer = null;
+         }
+      };
+      update();
+      if (localCutoff > Date.now()) onlineCutoffDisplayTimer = setInterval(update, 100);
+   }
    function setFirstCorrectCutoff(playerId, elapsedMs) {
       if (!onlineHost || advanceRule !== 'firstCorrect' || fastestCorrectAtHostMs !== null) return;
       const startAt = onlineStartEpochByPlayer[playerId];
       if (!Number.isFinite(startAt)) return;
       fastestCorrectAtHostMs = startAt + Math.max(0, Number(elapsedMs) || 0);
       broadcastOnline({ type: 'answerCutoff', index: onlineQuestionIndex, cutoffHostMs: fastestCorrectAtHostMs });
+      startFirstCorrectCountdown(fastestCorrectAtHostMs);
       const remaining = Math.max(0, fastestCorrectAtHostMs - Date.now());
       if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
       onlineQuestionTimer = setTimeout(() => {
@@ -2345,6 +2369,8 @@
       locked = true;
       if (i < 0) onlineLocalTimedOut = true;
       if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
+      if (onlineCutoffDisplayTimer) clearInterval(onlineCutoffDisplayTimer);
+      onlineCutoffDisplayTimer = null;
       $('answers').querySelectorAll('button').forEach(b => b.disabled = true);
       const elapsedMs = onlineLocalAnswerStartedAt ? Math.max(0, Math.round(performance.now() - onlineLocalAnswerStartedAt)) : 0;
       if (onlineHost) {
@@ -2591,7 +2617,7 @@
             onlineAnswerTimes[c.peer] = elapsed;
             onlineAnswerAbsTimes[c.peer] = absoluteAt;
             onlineAnswerOrder.push(c.peer);
-            if (!lateForFirstCorrect && Number(m.choice) === onlineDeck[onlineQuestionIndex]?.a) setFirstCorrectCutoff(c.peer, elapsed);
+            if (!lateForFirstCorrect && Number(m.choice) === onlineDeck[onlineQuestionIndex]?.a) setFirstCorrectCutoff(c.peer, Number.isFinite(startAt) ? absoluteAt - startAt : elapsed);
             broadcastAnswerProgress();
             maybeFinishOnlineQuestion();
          }
@@ -2668,6 +2694,7 @@
          // L'échéance est absolue sur l'horloge hôte, puis convertie localement.
          // L'hôte contrôle à nouveau l'horodatage de chaque réponse reçue.
          const localCutoff = Number(m.cutoffHostMs) - hostClockOffsetMs;
+         startFirstCorrectCountdown(Number(m.cutoffHostMs));
          const remaining = Math.max(0, localCutoff - Date.now());
          if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
          onlineQuestionTimer = setTimeout(() => { if (!locked) submitOnlineAnswer(-1); }, remaining);

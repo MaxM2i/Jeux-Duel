@@ -70,3 +70,12 @@ Le profil et l'authentification utilisent maintenant `../assets/js/platform-conf
 - Le classement du bonus au plus rapide repose sur les instants de validation convertis sur l'horloge de l'hôte, parmi les bonnes réponses.
 - Pour « Dès la première bonne réponse », l'hôte diffuse une échéance absolue dès la première bonne réponse. Les appareils verrouillent leurs réponses à cette échéance et l'hôte vérifie une seconde fois l'horodatage de chaque réponse reçue : toute validation postérieure est refusée.
 - Cette synchronisation est une estimation réseau basée sur ping/pong ; elle réduit les écarts d'horloge mais ne remplace pas un serveur de jeu autoritaire à faible latence.
+
+
+### Chronométrage du mode « Dès la première bonne réponse »
+
+Chaque invité envoie à l'hôte l'horodatage local du déverrouillage des réponses (`answerWindowStarted`) puis celui de sa validation (`clientAnsweredAt`). L'hôte convertit ces deux instants sur sa référence temporelle à l'aide du décalage d'horloge estimé lors de l'échange PeerJS. Il compare ainsi les instants absolus plutôt que les seuls chronos locaux. Lorsqu'une première bonne réponse est validée, l'hôte diffuse une échéance absolue ; chaque appareil la convertit sur son horloge locale et affiche son propre décompte. L'hôte reste autoritaire et rejette toute validation reçue après cette échéance.
+
+Le décalage d'horloge est estimé par ping/pong réseau ; il est donc approximatif et dépend de la latence. Pour un arbitrage anti-triche de niveau compétitif, un serveur de jeu autoritaire serait nécessaire.
+
+Lors de la création d'un salon, le panneau d'invitation des amis enregistrés est placé avant les autres panneaux. Il reste masqué si aucun ami n'est enregistré.

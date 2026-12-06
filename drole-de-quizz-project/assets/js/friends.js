@@ -97,7 +97,9 @@
       db.from('room_members').select('user_id,peer_id,member_status').eq('room_id',info.supabaseRoomId)
    ]);
    activeRoomInviteRows=invites||[]; activeRoomMemberRows=members||[];
-   box.hidden=false;
+   // Le panneau d'invitation est prioritaire uniquement si le compte possède des amis.
+   box.hidden=!(friends||[]).length;
+   if(box.hidden){list.innerHTML='';return;}
    list.innerHTML=(friends||[]).map(friend=>{
       const invite=activeRoomInviteRows.find(row=>row.invitee_id===friend.user_id);
       const member=activeRoomMemberRows.find(row=>row.user_id===friend.user_id && row.member_status==='joined');

@@ -295,6 +295,10 @@
             </div>
             <div class="status" id="netStatus">Choisis les paramètres de la partie.</div>
             <div id="onlineRoster" class="status" style="display:none"></div>
+            <div id="roomFriendInvites" class="panel" hidden>
+               <h3>Inviter mes amis</h3><p class="small">Envoie une invitation directe. Tes amis pourront rejoindre sans saisir le code du salon.</p>
+               <div id="roomFriendInviteList" class="friends-list"></div>
+            </div>
             <div id="roomLobbyPanel" class="panel" hidden>
                <h2 id="roomLobbyTitle">Salon en ligne</h2>
                <p class="small" id="roomLobbyNotice">Tu as rejoint le salon. L’hôte peut démarrer la partie.</p>
@@ -306,10 +310,6 @@
                <p class="small">Tu peux partager le code du salon, ou ton code ami pour qu'ils t'ajoutent et retrouvent tes invitations.</p>
                <div class="friend-code-row"><strong>Code du salon</strong><code id="shareRoomCode">—</code><button class="btn soft" id="copyRoomCode" type="button">Copier</button></div>
                <div class="friend-code-row"><strong>Mon code ami</strong><code id="shareFriendCode">Voir dans mon profil</code><button class="btn soft" id="copyOwnFriendCode" type="button">Copier</button></div>
-            </div>
-            <div id="roomFriendInvites" class="panel" hidden>
-               <h3>Inviter mes amis</h3><p class="small">Envoie une invitation directe. Tes amis pourront rejoindre sans saisir le code du salon.</p>
-               <div id="roomFriendInviteList" class="friends-list"></div>
             </div>
             <button class="btn full" id="hostStart" style="display:none">Démarrer le quiz</button>
          </div>
