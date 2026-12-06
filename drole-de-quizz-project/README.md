@@ -60,3 +60,13 @@ Les scripts `assets/js/game.js` et `assets/js/voice.js` ont été vérifiés ave
 
 ## Intégration Jeux-Duel (plateforme commune)
 Le profil et l'authentification utilisent maintenant `../assets/js/platform-config.js` et `../assets/js/platform-auth.js`, communs aux trois jeux. Les avatars sont centralisés dans `../assets/avatar/`. L'inscription transmet l'URL courante comme destination de confirmation Supabase. Voir `../README-PLATEFORME.md` pour les URL autorisées et l'ordre des migrations.
+
+
+## Règles de chronométrage — « Dès la première bonne réponse » et « Bonus au plus rapide »
+
+- Les réponses restent verrouillées pendant toute la lecture de la question sur chaque appareil.
+- Le chronomètre local commence uniquement après la fin de la lecture (ou le délai de lecture configuré si la voix est désactivée), puis après le signal « Top ».
+- Chaque invité transmet à l'hôte l'instant exact de déverrouillage de ses réponses et l'instant de sa validation. L'hôte convertit ces instants sur son horloge grâce à l'estimation de décalage PeerJS.
+- Le classement du bonus au plus rapide repose sur les instants de validation convertis sur l'horloge de l'hôte, parmi les bonnes réponses.
+- Pour « Dès la première bonne réponse », l'hôte diffuse une échéance absolue dès la première bonne réponse. Les appareils verrouillent leurs réponses à cette échéance et l'hôte vérifie une seconde fois l'horodatage de chaque réponse reçue : toute validation postérieure est refusée.
+- Cette synchronisation est une estimation réseau basée sur ping/pong ; elle réduit les écarts d'horloge mais ne remplace pas un serveur de jeu autoritaire à faible latence.

@@ -2356,7 +2356,10 @@
          maybeFinishOnlineQuestion();
       } else {
          const c = connections[0];
-         if (c && c.open) c.send({ type: 'answer', index: onlineQuestionIndex, choice: i, elapsedMs });
+         if (c && c.open) c.send({
+            type: 'answer', index: onlineQuestionIndex, choice: i,
+            elapsedMs, clientAnsweredAt: Date.now()
+         });
          $('feedback').className = 'feedback';
          $('feedback').textContent = i < 0 ? 'Temps écoulé : tu ne peux plus répondre. Tu verras les joueurs ayant répondu et leurs chronos.' : 'Réponse envoyée. En attente des autres joueurs…';
       }
@@ -2571,9 +2574,19 @@
       }
       if (m.type === 'answer' && onlineHost && onlineGame && m.index === onlineQuestionIndex) {
          if (players.some(p => p.id === c.peer) && !Object.prototype.hasOwnProperty.call(onlineAnswers, c.peer)) {
-            const elapsed = Math.max(0, Number(m.elapsedMs) || 0);
-            const absoluteAt = (onlineStartEpochByPlayer[c.peer] || Date.now()) + elapsed;
-            const lateForFirstCorrect = advanceRule === 'firstCorrect' && fastestCorrectAtHostMs !== null && absoluteAt > fastestCorrectAtHostMs + 40;
+            const reportedElapsed = Math.max(0, Number(m.elapsedMs) || 0);
+            // L'instant de validation est converti sur l'horloge de l'hôte.
+            // Le temps écoulé reste la référence d'affichage, l'instant absolu
+            // sert au classement et au contrôle strict de l'échéance.
+            const clientAnsweredAt = Number(m.clientAnsweredAt);
+            const absoluteAt = Number.isFinite(clientAnsweredAt)
+               ? clientAnsweredAt + (peerClockOffsets[c.peer] || 0)
+               : (onlineStartEpochByPlayer[c.peer] || Date.now()) + reportedElapsed;
+            const startAt = onlineStartEpochByPlayer[c.peer];
+            const elapsed = Number.isFinite(startAt) ? Math.max(0, absoluteAt - startAt) : reportedElapsed;
+            const lateForFirstCorrect = advanceRule === 'firstCorrect'
+               && fastestCorrectAtHostMs !== null
+               && absoluteAt > fastestCorrectAtHostMs;
             onlineAnswers[c.peer] = lateForFirstCorrect ? -1 : Number(m.choice);
             onlineAnswerTimes[c.peer] = elapsed;
             onlineAnswerAbsTimes[c.peer] = absoluteAt;
@@ -2652,6 +2665,8 @@
          return;
       }
       if (m.type === 'answerCutoff' && !onlineHost && m.index === onlineQuestionIndex) {
+         // L'échéance est absolue sur l'horloge hôte, puis convertie localement.
+         // L'hôte contrôle à nouveau l'horodatage de chaque réponse reçue.
          const localCutoff = Number(m.cutoffHostMs) - hostClockOffsetMs;
          const remaining = Math.max(0, localCutoff - Date.now());
          if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
