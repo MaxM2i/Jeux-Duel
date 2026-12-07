@@ -79,3 +79,23 @@ Chaque invité envoie à l'hôte l'horodatage local du déverrouillage des répo
 Le décalage d'horloge est estimé par ping/pong réseau ; il est donc approximatif et dépend de la latence. Pour un arbitrage anti-triche de niveau compétitif, un serveur de jeu autoritaire serait nécessaire.
 
 Lors de la création d'un salon, le panneau d'invitation des amis enregistrés est placé avant les autres panneaux. Il reste masqué si aucun ami n'est enregistré.
+
+
+## Historique des confrontations entre amis
+
+La carte « Statistiques & records » est désormais accessible depuis l’accueil. Elle regroupe les statistiques personnelles, les records et la comparaison avec les amis. Le bouton « Historique » affiche les parties communes, les scores et le vainqueur de chaque confrontation.
+
+### Migration Supabase à appliquer
+
+Avant de déployer cette version, exécuter dans **Supabase → SQL Editor** le fichier :
+
+`supabase/friend_match_history_and_results_migration.sql`
+
+Cette migration ajoute :
+- l’enregistrement des résultats finaux d’un salon par son hôte (`save_room_results`) ;
+- la comparaison des résultats des amis (`get_friend_comparison`) ;
+- la consultation de l’historique commun (`get_friend_match_history`).
+
+Les résultats en ligne sont enregistrés pour les joueurs connectés à Supabase et membres du salon. Les parties locales hors connexion ne sont pas partagées entre amis.
+
+Après une partie en ligne, chaque participant peut demander une revanche ou une belle. L’hôte peut accepter ou décliner la demande, puis lancer la partie suivante. Le score de la confrontation en cours reste affiché entre les manches de revanche.

@@ -56,7 +56,30 @@
       if (!error) remotePlayerStats = data || null;
       renderPlayerStats();
    }
-   window.addEventListener('dq-auth-changed', () => loadRemotePlayerStats());
+
+   async function loadFriendComparisons() {
+      const box = $('friendComparisonList');
+      if (!box) return;
+      const db = window.DQSupabase?.client, user = await window.DQSupabase?.user?.();
+      if (!db || !user) { box.innerHTML = '<p class="small">Connecte-toi pour comparer tes résultats avec tes amis.</p>'; return; }
+      const { data, error } = await db.rpc('get_friend_comparison');
+      if (error) { box.innerHTML = `<p class="small">Comparaison indisponible : ${escapeHtml(error.message)}</p>`; return; }
+      if (!data?.length) { box.innerHTML = '<p class="small">Ajoute des amis pour afficher vos statistiques communes.</p>'; return; }
+      box.innerHTML = data.map(friend => `<div class="friend-match-row"><div><strong>${escapeHtml(friend.display_name)}</strong><div class="small">${friend.shared_games || 0} partie(s) commune(s) · ${friend.my_wins || 0} victoire(s) pour toi · ${friend.friend_wins || 0} pour lui/elle</div></div><button class="btn soft" data-friend-history="${friend.user_id}">Historique</button></div>`).join('');
+      box.querySelectorAll('[data-friend-history]').forEach(button => button.onclick = () => loadFriendHistory(button.dataset.friendHistory, button.closest('.friend-match-row').querySelector('strong').textContent));
+   }
+   async function loadFriendHistory(friendId, friendName) {
+      const target = $('friendMatchHistory');
+      if (!target) return;
+      target.innerHTML = '<p class="small">Chargement de vos parties communes…</p>';
+      const { data, error } = await window.DQSupabase.client.rpc('get_friend_match_history', { p_friend_id: friendId });
+      if (error) { target.innerHTML = `<p class="small">${escapeHtml(error.message)}</p>`; return; }
+      target.innerHTML = `<h3>Historique contre ${escapeHtml(friendName)}</h3>` + (data?.length ? data.map(row => `<div class="friend-match-row"><div><strong>${new Date(row.played_at).toLocaleDateString('fr-FR')}</strong><div class="small">${escapeHtml(row.game_mode || 'Partie')} · ${escapeHtml(row.topic_id || 'Tous thèmes')}</div></div><div><b>${row.my_score} – ${row.friend_score}</b><div class="small">${row.my_score > row.friend_score ? 'Tu as gagné' : row.my_score < row.friend_score ? `${escapeHtml(friendName)} a gagné` : 'Égalité'}</div></div></div>`).join('') : '<p class="small">Aucune partie commune enregistrée pour le moment.</p>');
+   }
+   $('goStats')?.addEventListener('click', () => { loadRemotePlayerStats(); loadFriendComparisons(); });
+   window.addEventListener('dq-auth-changed', () => { loadRemotePlayerStats(); loadFriendComparisons(); });
+   window.addEventListener('dq-profile-open', loadFriendComparisons);
+
    function saveQuestionStat(mode, topic, correct, elapsedMs) {
       const stats = readStats();
       stats.games = stats.games || { solo: 0, challenge: 0, multi: 0 };
@@ -97,6 +120,7 @@
       el.innerHTML = `<div class="profile-stats"><div><b>${a.correct || 0}</b><small>Bonnes réponses</small></div><div><b>${a.wrong || 0}</b><small>Mauvaises réponses</small></div><div><b>${a.timed ? (a.totalMs/a.timed/1000).toFixed(1)+' s' : '—'}</b><small>Temps moyen</small></div></div><p class="small">Défis : ${(st.games?.challenge)||0} · Multijoueur : ${(st.games?.multi)||0} · Solo : ${(st.games?.solo)||0}</p><p class="small">Thème le plus joué : ${most ? escapeHtml(most[0])+' ('+most[1].played+')' : '—'}</p><p class="small">Meilleur taux de réussite : ${best ? escapeHtml(best[0])+' ('+Math.round(best[1].correct/Math.max(1,best[1].played)*100)+' %)' : '—'}</p>`;
    }
    loadRemotePlayerStats();
+   loadFriendComparisons();
    function saveMultiIdentity(name) { try { if (name) localStorage.setItem(multiNameKey, name) } catch (e) { } }
    function avatarRowHtml(selected) {
       return AVATARS.map(a => `<button type="button" class="avatar-chip${a === selected ? ' sel' : ''}" data-a="${a}" aria-label="Choisir cet avatar"><img src="${avatarSource(a)}" alt=""></button>`).join('');
@@ -2165,9 +2189,9 @@
    let onlineLocalAnswerStartedAt = 0, onlineAnswerTimes = {}, onlineLocalTimedOut = false;
    // Horloges clients alignées approximativement sur l'horloge de l'hôte (ping/pong PeerJS).
    let hostClockOffsetMs = 0, peerClockOffsets = {}, onlineStartEpochByPlayer = {}, fastestCorrectAtHostMs = null;
-   let gameStatRecorded = false, onlineRoomStopped = false;
+   let gameStatRecorded = false, onlineRoomStopped = false, onlineSeriesWins = {};
    function onlineRosterData() {
-      return players.map(p => ({ id: p.id, name: p.name, avatar: p.avatar || AVATARS[0], customAvatar: p.customAvatar || '', score: p.score || 0, team: p.team || 0 }));
+      return players.map(p => ({ id: p.id, userId: p.userId || null, name: p.name, avatar: p.avatar || AVATARS[0], customAvatar: p.customAvatar || '', score: p.score || 0, team: p.team || 0 }));
    }
    function renderOnlineScores() {
       if (onlineTeamMode) {
@@ -2507,6 +2531,7 @@
    }
 
    function startOnlineRematch() {
+      gameStatRecorded = false;
       if (!onlineHost || !peer || !connections.some(c => c && c.open)) return;
       if (onlineQuestionTimer) clearTimeout(onlineQuestionTimer);
       onlineQuestionTimer = null;
@@ -2521,8 +2546,23 @@
       broadcastOnline(msg);
       enterOnlineGame();
    }
+
+   async function persistOnlineResults() {
+      if (!onlineHost || !supabaseRoomId || !window.DQSupabase?.client) return;
+      const rows = players.filter(p => p.userId).map(p => ({
+         user_id: p.userId, display_name_snapshot: p.name, avatar_snapshot: p.avatar || null,
+         final_score: Number(p.score || 0), correct_count: Number(p.correct || 0),
+         wrong_count: Number(p.wrong || 0), is_winner: !onlineTeamMode && p.score === Math.max(...players.map(x => x.score || 0))
+      }));
+      if (rows.length < 2) return;
+      const { error } = await window.DQSupabase.client.rpc('save_room_results', { p_room_id: supabaseRoomId, p_results: rows });
+      if (error) console.warn('Historique de partie non enregistré :', error.message);
+      else loadFriendComparisons();
+   }
    function finishOnlineGame() {
       onlineGame = false;
+      if (onlineHost) persistOnlineResults();
+      if (onlineHost && !onlineTeamMode) { const topScore = Math.max(...players.map(p => Number(p.score || 0))); const winners = players.filter(p => Number(p.score || 0) === topScore); if (winners.length === 1) onlineSeriesWins[winners[0].userId || winners[0].id] = (onlineSeriesWins[winners[0].userId || winners[0].id] || 0) + 1; }
       if (supabaseRoomId && window.DQSupabase?.client) window.DQSupabase.client.from('game_rooms').update({ status: 'finished', finished_at: new Date().toISOString() }).eq('id', supabaseRoomId).then(() => {});
       if (!gameStatRecorded) { gameStatRecorded = true; saveGameStat(activeGameMode === 'challenge' ? 'challenge' : 'multi'); }
       $('roundLabel').textContent = 'Partie terminée';
@@ -2537,17 +2577,39 @@
          $('feedback').innerHTML = podiumHTML(players, 'points');
       }
       launchWinnerConfetti();
-      const rematch = onlineHost
-         ? '<div class="rematch-actions"><button class="btn full" id="offerRematch">🔁 Proposer une revanche</button><p class="small" id="rematchStatus">Invite les autres joueurs à rejouer.</p></div>'
-         : '<div class="rematch-actions"><p>Une revanche ?</p><button class="btn full" id="acceptRematch">Accepter</button><button class="btn soft full" id="declineRematch">Refuser</button><p class="small" id="rematchStatus"></p></div>';
+      const seriesLine = Object.entries(onlineSeriesWins).map(([id,wins]) => {
+         const player = players.find(p => (p.userId || p.id) === id);
+         return player ? `${escapeHtml(player.name)} : ${wins} victoire(s)` : '';
+      }).filter(Boolean).join(' · ');
+      const rematch = `<div class="rematch-actions">
+         <p><strong>Confrontation</strong></p><p class="small">${seriesLine || 'La série commence !'}</p>
+         <p>Envie de continuer ? Demande une revanche ou une belle.</p>
+         <div class="rematch-choice"><button class="btn full" id="requestRevenge">🔁 Demander une revanche</button><button class="btn soft full" id="requestBelle">🏆 Demander la belle</button></div>
+         <div id="rematchIncoming"></div><p class="small" id="rematchStatus"></p>
+      </div>`;
       $('feedback').insertAdjacentHTML('beforeend', rematch);
       $('next').style.display = 'block'; $('next').textContent = 'Retour au menu';
-      if (onlineHost) broadcastOnline({ type: 'gameFinished', players: onlineRosterData(), teamMode: onlineTeamMode, teamScores: onlineTeamScores, teamNames: onlineTeamNames });
+      if (onlineHost) broadcastOnline({ type: 'gameFinished', players: onlineRosterData(), teamMode: onlineTeamMode, teamScores: onlineTeamScores, teamNames: onlineTeamNames, seriesWins: onlineSeriesWins });
       $('next').onclick = () => { if (peer) { try { peer.destroy() } catch (e) { } } peer = null; connections = []; onlineHost = false; onlineGame = false; show('home') };
-      $('offerRematch')?.addEventListener('click', () => { broadcastOnline({ type: 'rematchOffer' }); $('rematchStatus').textContent = 'Proposition envoyée aux joueurs.'; });
-      $('acceptRematch')?.addEventListener('click', () => { connections[0]?.send({ type: 'rematchVote', accepted: true }); $('rematchStatus').textContent = 'Revanche acceptée. En attente de l’hôte…'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; });
-      $('declineRematch')?.addEventListener('click', () => { connections[0]?.send({ type: 'rematchVote', accepted: false }); $('rematchStatus').textContent = 'Tu as décliné la revanche.'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; });
-      $('feedback').querySelectorAll('#offerRematch,#acceptRematch,#declineRematch').forEach(btn => btn.addEventListener('click', () => {}));
+      const sendRequest = kind => {
+         if (onlineHost) { broadcastOnline({ type: 'rematchOffer', kind, requester: players[0]?.name || 'L’hôte' }); $('rematchStatus').textContent = 'Proposition envoyée aux joueurs.'; showStartRematch(); }
+         else { connections[0]?.send({ type: 'rematchRequest', kind, requester: players.find(p => p.id === onlinePlayerId)?.name || 'Un joueur' }); $('rematchStatus').textContent = 'Demande envoyée à l’hôte.'; }
+         $('requestRevenge').disabled = true; $('requestBelle').disabled = true;
+      };
+      $('requestRevenge').onclick = () => sendRequest('revenge');
+      $('requestBelle').onclick = () => sendRequest('belle');
+      function showHostRematchDecision(kind, requester, requesterPeer) {
+         const incoming = $('rematchIncoming'); if (!incoming) return;
+         incoming.innerHTML = `<p>${escapeHtml(requester)} propose ${kind === 'belle' ? 'une belle' : 'une revanche'}.</p><div class="rematch-choice"><button class="btn" id="acceptHostRematch">Accepter</button><button class="btn soft" id="declineHostRematch">Décliner</button></div>`;
+         $('acceptHostRematch').onclick = () => { broadcastOnline({ type: 'rematchOffer', kind, requester, requesterPeer }); $('rematchStatus').textContent = 'Proposition acceptée et transmise aux autres joueurs.'; showStartRematch(); };
+         $('declineHostRematch').onclick = () => { broadcastOnline({ type: 'rematchDeclined', kind }); $('rematchStatus').textContent = 'Tu as décliné la proposition.'; incoming.innerHTML = ''; };
+      }
+      function showStartRematch() {
+         if (!$('startRematch')) $('rematchIncoming').insertAdjacentHTML('beforeend','<button class="btn full" id="startRematch">Démarrer la partie suivante</button>');
+         $('startRematch').onclick = startOnlineRematch;
+      }
+      $('feedback')._showHostRematchDecision = showHostRematchDecision;
+      $('feedback')._showStartRematch = showStartRematch;
    }
    // ===== Protocole réseau : messages hôte / invités =====
    function handleOnlineData(c, m) {
@@ -2573,7 +2635,7 @@
          if (players.length >= maxPlayers) { c.send({ type: 'rejected', reason: `Ce salon est complet (${maxPlayers} joueurs maximum).` }); return }
          const name = String(m.name || 'Joueur').trim().slice(0, 18) || 'Joueur';
          if (!players.some(p => p.id === c.peer)) {
-            players.push({ id: c.peer, name, avatar: String(m.avatar || AVATARS[0]), customAvatar: String(m.customAvatar || ''), score: 0, team: players.length % 2 });
+            players.push({ id: c.peer, userId: m.userId || null, name, avatar: String(m.avatar || AVATARS[0]), customAvatar: String(m.customAvatar || ''), score: 0, team: players.length % 2 });
             connections.push(c);
          }
          const roster = onlineRosterData();
@@ -2623,20 +2685,28 @@
          }
          return;
       }
+      if (m.type === 'rematchRequest' && onlineHost) {
+         $('feedback')?._showHostRematchDecision?.(m.kind === 'belle' ? 'belle' : 'revenge', m.requester || 'Un joueur', c.peer);
+         return;
+      }
       if (m.type === 'rematchOffer' && !onlineHost) {
-         // Le bloc est déjà présent sur l'écran de fin : on le réutilise,
-         // sans ajouter une seconde paire de boutons.
-         if (!$('acceptRematch') || !$('declineRematch')) {
-            $('feedback').insertAdjacentHTML('beforeend', '<div class="rematch-actions"><p>L’hôte propose une revanche !</p><button class="btn full" id="acceptRematch">Accepter</button><button class="btn soft full" id="declineRematch">Refuser</button><p class="small" id="rematchStatus"></p></div>');
+         if (m.requesterPeer && m.requesterPeer === onlinePlayerId) { if ($('rematchStatus')) $('rematchStatus').textContent = 'L’hôte a accepté ta demande. La partie suivante se prépare.'; return; }
+         const incoming = $('rematchIncoming');
+         if (incoming) {
+            incoming.innerHTML = `<p>${escapeHtml(m.requester || 'Un joueur')} propose ${m.kind === 'belle' ? 'une belle' : 'une revanche'} !</p><div class="rematch-choice"><button class="btn" id="acceptRematch">Accepter</button><button class="btn soft" id="declineRematch">Décliner</button></div>`;
+            $('acceptRematch').onclick = () => { c.send({ type: 'rematchVote', accepted: true, kind: m.kind }); $('rematchStatus').textContent = 'Tu as accepté. En attente du lancement…'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; };
+            $('declineRematch').onclick = () => { c.send({ type: 'rematchVote', accepted: false, kind: m.kind }); $('rematchStatus').textContent = 'Tu as décliné la proposition.'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; };
          }
-         $('acceptRematch').onclick = () => { c.send({ type: 'rematchVote', accepted: true }); $('rematchStatus').textContent = 'Revanche acceptée.'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; };
-         $('declineRematch').onclick = () => { c.send({ type: 'rematchVote', accepted: false }); $('rematchStatus').textContent = 'Revanche refusée.'; $('acceptRematch').disabled = true; $('declineRematch').disabled = true; };
+         return;
+      }
+      if (m.type === 'rematchDeclined' && !onlineHost) {
+         if ($('rematchStatus')) $('rematchStatus').textContent = 'La proposition a été déclinée.';
          return;
       }
       if (m.type === 'rematchVote' && onlineHost) {
          if (m.accepted) {
             $('rematchStatus') && ($('rematchStatus').textContent = 'Revanche acceptée !');
-            if (!$('startRematch')) $('feedback').insertAdjacentHTML('beforeend', '<button class="btn full" id="startRematch">Démarrer la revanche</button>');
+            if (!$('startRematch')) $('rematchIncoming')?.insertAdjacentHTML('beforeend', '<button class="btn full" id="startRematch">Démarrer la partie suivante</button>');
             $('startRematch').onclick = startOnlineRematch;
          } else if ($('rematchStatus')) $('rematchStatus').textContent = 'Un joueur a refusé.';
          return;
@@ -2721,7 +2791,7 @@
       }
       if (m.type === 'gameFinished' && !onlineHost) {
          players = (m.players || players).map(p => ({ ...p })); onlineTeamMode = !!m.teamMode;
-         onlineTeamScores = m.teamScores || onlineTeamScores; onlineTeamNames = m.teamNames || onlineTeamNames; finishOnlineGame(); return;
+         onlineTeamScores = m.teamScores || onlineTeamScores; onlineTeamNames = m.teamNames || onlineTeamNames; onlineSeriesWins = m.seriesWins || onlineSeriesWins; finishOnlineGame(); return;
       }
    }
    // Pont entre les invitations Supabase et le transport PeerJS déjà utilisé par le jeu.
@@ -2747,7 +2817,7 @@
          connectToRoom(invitation.room_code);
       }
    };
-   $('createOnline').onclick = () => {
+   $('createOnline').onclick = async () => {
       if (!selectedTopic) { $('netStatus').textContent = 'Choisis une thématique avant de créer le salon.'; return }
       if (!window.Peer) { $('netStatus').textContent = 'Connexion réseau indisponible. Recharge la page avec Internet.'; return }
       const name = $('onlinePlayerName').value.trim();
@@ -2756,7 +2826,7 @@
       onlineTeamMode = $('teamMode').value === 'teams';
       onlineTeamNames = [$('teamA').value.trim() || 'Équipe A', $('teamB').value.trim() || 'Équipe B'];
       onlineTeamScores = [0, 0];
-      players = [{ id: '', name, ...profileAvatarIdentity(), score: 0, team: 0 }]; connections = []; supabaseRoomId = null; onlineRoomStopped = false; onlineHost = true; onlineGame = false; roomRole = 'host';
+      const hostUser = await window.DQSupabase?.user?.(); players = [{ id: '', userId: hostUser?.id || null, name, ...profileAvatarIdentity(), score: 0, team: 0 }]; connections = []; supabaseRoomId = null; onlineRoomStopped = false; onlineHost = true; onlineGame = false; roomRole = 'host';
       saveMultiIdentity(name);
       $('netStatus').textContent = 'Création du salon…'; $('createOnline').style.display = 'none'; $('joinRoomWrap').style.display = 'none'; $('startLocal').style.display = 'none';
       $('onlineRoster').style.display = 'block'; $('onlineRoster').textContent = 'Création du salon…';
@@ -2799,12 +2869,18 @@
       });
       peer.on('error', err => { $('netStatus').textContent = 'Erreur de salon : ' + (err.type || 'connexion') });
    };
-   function connectToRoom(codeOverride) {
+   async function connectToRoom(codeOverride) {
       const code = String(codeOverride || $('roomCode').value).trim().toLowerCase(), name = $('onlinePlayerName').value.trim();
       if (!window.Peer) { $('netStatus').textContent = 'Connexion réseau indisponible. Recharge la page avec Internet.'; return }
       if (!name) { $('netStatus').textContent = 'Choisis ton pseudo avant de rejoindre le salon.'; $('onlinePlayerName').focus(); return }
       if (!code) { $('netStatus').textContent = 'Saisis le code du salon.'; return }
       if (peer) { try { peer.destroy() } catch (e) { } }
+      const joiningUser = await window.DQSupabase?.user?.();
+      if (joiningUser && window.DQSupabase?.client) {
+         const joinedRoom = await window.DQSupabase.client.rpc('join_room_by_code', { p_room_code: code.toUpperCase() });
+         if (joinedRoom.error) { $('netStatus').textContent = joinedRoom.error.message; return; }
+         supabaseRoomId = joinedRoom.data;
+      }
       $('netStatus').textContent = 'Connexion au salon…';
       peer = new Peer(undefined, PEER_OPTS);
       let acknowledged = false;
@@ -2812,7 +2888,7 @@
       peer.on('open', () => {
          onlinePlayerId = peer.id;
          const c = peer.connect('drolequizz-' + code, { reliable: true }); connections = [c];
-         c.on('open', () => { const identity = profileAvatarIdentity(); c.send({ type: 'join', name, ...identity }); saveMultiIdentity(name) });
+         c.on('open', async () => { const identity = profileAvatarIdentity(); c.send({ type: 'join', name, ...identity, userId: joiningUser?.id || null }); saveMultiIdentity(name) });
          c.on('data', m => { handleOnlineData(c, m); if (m.type === 'joined') { acknowledged = true; clearTimeout(timeout) } });
          c.on('close', () => {
             if (onlineGame && !onlineRoomStopped) showRoomStopped('La connexion avec le salon a été interrompue. L’hôte a peut-être quitté la partie.');

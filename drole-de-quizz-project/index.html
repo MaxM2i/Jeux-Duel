@@ -93,7 +93,22 @@
                   id="homeAvatar"><img src="../assets/avatar/08d694a0343943d7d0b58c1a9c17b525.jpg"
                      alt="Avatar"></span><strong>Mon profil</strong><small>Ton pseudo, ton avatar et tes records
                   solo.</small></button></div>
-      </section>
+      
+         <div class="panel home-stats-card">
+            <div class="home-stats-heading"><div><div class="kicker">TON PARCOURS</div><h2>Statistiques & records</h2></div><button class="btn soft" id="goStats" type="button">Actualiser</button></div>
+            <div id="playerStats"><p class="small">Tes statistiques apparaîtront après tes premières parties.</p></div>
+            <div class="profile-stats">
+               <div><b id="quizProfileScore">0</b><small>Meilleur score solo</small></div>
+               <div><b id="quizProfileStreak">0</b><small>Meilleure série</small></div>
+            </div>
+            <div class="friend-comparison">
+               <h3>Comparaison avec mes amis</h3>
+               <p class="small">Comparez vos résultats et retrouvez vos confrontations communes.</p>
+               <div id="friendComparisonList" class="friends-list"><p class="small">Connecte-toi pour comparer tes résultats avec tes amis.</p></div>
+               <div id="friendMatchHistory" class="friend-match-history"></div>
+            </div>
+         </div>
+</section>
       <section class="screen" id="settingsScreen">
          <div class="backline"><button class="btn soft" data-home>← Menu</button><span class="kicker">Paramètres</span>
          </div>
@@ -185,17 +200,6 @@
             <label class="small" for="profileName">Ton pseudo</label>
             <input class="field" id="profileName" maxlength="18" placeholder="Ex. Champion du quiz">
             <button class="btn full" id="saveProfile" type="button">Enregistrer mon profil</button>
-         </div>
-         <div class="panel">
-            <h2>Mes statistiques</h2>
-            <div id="playerStats"><p class="small">Tes statistiques apparaîtront après tes premières parties.</p></div>
-         </div>
-         <div class="panel">
-            <h2>Mes records</h2>
-            <div class="profile-stats">
-               <div><b id="quizProfileScore">0</b><small>Meilleur score solo</small></div>
-               <div><b id="quizProfileStreak">0</b><small>Meilleure série</small></div>
-            </div>
          </div>
       </section>
       <section class="screen" id="soloSetup">

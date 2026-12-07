@@ -715,3 +715,16 @@ body.in-game #game .score { flex-wrap:wrap; }
 .home-invite-badge[hidden], #roomLobbyPanel[hidden] { display: none !important; }
 #roomLobbyPanel { margin-top: 12px; }
 #roomLobbyPlayers .friend-avatar, #roomLobbyExpected .friend-avatar { width: 42px; height: 42px; }
+
+/* Carte statistiques, records et confrontations entre amis */
+.home-stats-card{margin-top:18px}
+.home-stats-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-stats-heading h2{margin:4px 0 12px}
+.friend-comparison{border-top:1px solid var(--line,rgba(120,130,150,.22));margin-top:18px;padding-top:14px}
+.friend-comparison h3{margin:0 0 5px}
+.friend-match-history{margin-top:12px}
+.friend-match-row,.friend-series-summary{padding:12px;border:1px solid var(--line,rgba(120,130,150,.2));border-radius:14px;margin:8px 0}
+.friend-match-row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.friend-match-actions{display:flex;gap:6px;flex-wrap:wrap}
+.rematch-actions{display:grid;gap:8px;margin-top:14px}
+.rematch-actions .rematch-choice{display:flex;gap:8px;flex-wrap:wrap}
