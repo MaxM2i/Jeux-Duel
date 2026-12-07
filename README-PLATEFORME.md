@@ -31,6 +31,7 @@ Les projets conservent les scripts SQL existants dans `drole-de-quizz-project/su
 2. `drole-de-quizz-project/supabase/friends_and_invitations_migration.sql`
 3. `drole-de-quizz-project/supabase/stats_room_presence_migration.sql`
 4. `drole-de-quizz-project/supabase/fix_friend_avatars.sql`
+5. `supabase/migrations/20261207_presence_mathrush_history.sql`
 
 Les fichiers `drole_de_quizz_supabase_schema.sql` et `drole_de_quizz_friends_invitations_migration.sql` sont des copies nommées pour référence et ne doivent pas être exécutés une seconde fois.
 
@@ -56,3 +57,14 @@ MathRush utilise maintenant la même authentification, le même profil et les m�
 - MathRush utilise désormais le même panneau de compte et d'amis : code ami, ajout par code, amis, demandes reçues et invitation par e-mail via la fonction Supabase `invite-friend`.
 - Les dimensions, espacements et champs du panneau de compte MathRush sont harmonisés avec la feuille de style partagée `assets/css/platform.css`.
 - Les autres fournisseurs restent disponibles dans le code d'authentification mais ne sont pas présentés dans l'interface tant qu'ils ne sont pas activés/configurés.
+
+
+## Présence globale et défis MathRush (07/12/2026)
+
+- `assets/js/presence.js` est chargé par la plateforme et les trois jeux. Il affiche les joueurs connectés, leurs avatars, leurs statuts et le jeu sur lequel ils souhaitent jouer.
+- Les statuts sont enregistrés dans le profil Supabase : `available` (Prêt à jouer sur…), `add_friends` (Ajouter moi en amis), `waiting` (En attente d’un joueur sur…) et `dnd` (Ne pas déranger !).
+- La présence est actualisée toutes les 30 secondes ; un joueur est considéré hors ligne après 90 secondes sans actualisation.
+- La feuille `assets/css/platform.css` est aussi chargée par Drôle de Quizz et Réponse-Moi afin d'utiliser le même rendu des boutons Google, Discord et GitHub que la plateforme.
+- MathRush propose maintenant une demande de revanche ou de belle avec acceptation/déclinement explicites. Les résultats des duels entre amis sont conservés dans `mathrush_friend_matches`, avec un bilan des victoires, défaites et égalités dans l'espace compte MathRush.
+- Exécuter également `supabase/migrations/20261207_presence_mathrush_history.sql` dans le SQL Editor Supabase après le schéma principal et les migrations amis. Cette migration ajoute les colonnes de statut, la table de présence, les fonctions de liste des joueurs et l'historique MathRush.
+- L'historique MathRush est réservé aux duels entre deux comptes connectés qui sont déjà amis dans Supabase. Les duels invités/anonymes et les adversaires qui ne sont pas amis ne sont pas ajoutés à l'historique.

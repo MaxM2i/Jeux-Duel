@@ -1015,3 +1015,51 @@ a {
         width: 100%
     }
 }
+
+/* Harmonisation des boutons Google, Discord et GitHub dans tous les jeux. */
+.platform-oauth-grid button,
+[data-oauth-provider] {
+    min-height: 40px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 10px;
+    background: rgba(255,255,255,.06);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease, border-color .18s ease;
+}
+.platform-oauth-grid button:hover,
+[data-oauth-provider]:hover {
+    background: rgba(255,255,255,.13);
+    border-color: rgba(255,255,255,.3);
+    transform: translateY(-1px);
+}
+.platform-oauth-grid button:disabled,
+[data-oauth-provider]:disabled { opacity:.55; cursor:wait; transform:none; }
+
+/* Présence et recherche de joueurs — injectées sur la plateforme et les trois jeux. */
+.jeux-presence {
+    margin: 14px 0;
+    padding: 14px;
+    border: 1px solid var(--line, rgba(255,255,255,.14));
+    border-radius: 16px;
+    background: var(--panel, rgba(20,25,45,.7));
+    color: inherit;
+}
+.jeux-presence summary { cursor:pointer; font-weight:800; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.jeux-presence summary::-webkit-details-marker { display:none; }
+.jeux-presence-count { font-size:.78rem; opacity:.75; font-weight:600; }
+.jeux-presence-controls { display:grid; grid-template-columns:1fr; gap:8px; margin:12px 0; }
+.jeux-presence select { width:100%; min-height:40px; padding:8px 10px; border:1px solid var(--line,rgba(255,255,255,.2)); border-radius:10px; background:var(--panel2,#20243a); color:inherit; }
+.jeux-presence-list { display:grid; gap:8px; }
+.jeux-presence-player { display:flex; align-items:center; gap:9px; padding:8px; border:1px solid var(--line,rgba(255,255,255,.12)); border-radius:11px; }
+.jeux-presence-player img,.jeux-presence-avatar { width:36px;height:36px;border-radius:50%;object-fit:cover;flex:0 0 36px; }
+.jeux-presence-avatar { display:grid;place-items:center;background:rgba(255,255,255,.1); }
+.jeux-presence-player-main { min-width:0; flex:1; }
+.jeux-presence-player-main strong { display:block; overflow-wrap:anywhere; }
+.jeux-presence-player-main small { display:block; opacity:.72; font-size:.78rem; }
+.jeux-presence-dot { display:inline-block;width:8px;height:8px;border-radius:50%;background:#38c878;margin-right:5px; }
+.jeux-presence-player button { border:1px solid var(--line,rgba(255,255,255,.18));border-radius:9px;padding:7px 9px;background:rgba(255,255,255,.08);color:inherit;font-weight:700; }
+.jeux-presence-status { font-size:.82rem; opacity:.78; min-height:1em; }
+@media(min-width:560px) { .jeux-presence-controls { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }

@@ -283,6 +283,8 @@
                <div id="platformFriendRequests">
                   <p class="platform-muted">Chargement…</p>
                </div>
+               <h4>Historique de mes défis MathRush avec mes amis</h4>
+               <div id="mathrushFriendHistory"><p class="platform-muted">Chargement de l’historique…</p></div>
             </div>
          </div>
          <div class="panel section-gap">
@@ -360,7 +362,7 @@
             <div id="duelOptions" class="choices"></div>
             <div id="duelResult" class="summary" style="display:none"></div>
             <div id="duelActions" class="btn-row" style="display:none;flex-wrap:wrap"><button class="btn btn-main"
-                  id="rematch">Revanche</button><button class="btn btn-soft" id="addFriend">Ajouter en
+                  id="rematch">🔁 Demander une revanche</button><button class="btn btn-soft" id="requestBelle">🏆 Demander la belle</button><button class="btn btn-soft" id="addFriend">Ajouter en
                   ami</button><button class="btn btn-soft" id="abandon">Abandonner</button><button class="btn btn-dark"
                   id="duelMenu">Menu</button></div>
             <button class="btn btn-main full" id="localDuelNext" type="button" style="display:none">Joueur
@@ -407,6 +409,7 @@
    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
    <script src="../assets/js/platform-config.js"></script>
    <script src="../assets/js/platform-auth.js"></script>
+    <script src="../assets/js/presence.js"></script>
    <script src="assets/js/player-profile.js"></script>
    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
    <script src="assets/js/config.js" defer></script>

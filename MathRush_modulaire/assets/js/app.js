@@ -726,6 +726,7 @@
             }
          };
          let peer = null, conn = null, role = null, duelDiff = 2, round = 0, roundTarget = 10, duelMy = 0, duelOpp = 0, duelQ = null, roundEnded = false, answeredThisRound = false, duelLive = false, rematchPending = false, opponentLeft = false, duelAdvanceRule = 'firstCorrect', duelMathMode = 'quick', duelHostAnswered = null, duelGuestAnswered = null, duelFirstCorrectSide = null;
+         let duelOpponentUserId = null, duelOpponentName = 'Adversaire', duelMatchKind = 'duel', duelResultSaved = false, pendingRematchKind = 'revenge';
          const netStatus = t => $('networkStatus').textContent = t;
          const FRIENDS_KEY = 'mathrush_friends_v1';
          function getFriends() { try { return JSON.parse(localStorage.getItem(FRIENDS_KEY) || '[]'); } catch (e) { return []; } }
@@ -979,9 +980,46 @@
             if(winner==='both'&&duelFirstCorrectSide===role)duelSessionStats.bonusPoints+=50;
             if (role === 'host') setTimeout(hostNext, 2500);
          }
+         async function saveMathRushFriendResult() {
+            if (role !== 'host' || duelResultSaved || !duelOpponentUserId || !window.JeuxPlatform?.client) return;
+            const me = await window.JeuxPlatform.getUser();
+            if (!me) return;
+            const p = playerProfile.getProfile();
+            const { error } = await window.JeuxPlatform.client.rpc('save_mathrush_friend_match', {
+               p_guest_id: duelOpponentUserId, p_host_score: duelMy, p_guest_score: duelOpp,
+               p_host_name: p.name || 'Joueur', p_guest_name: duelOpponentName, p_match_kind: duelMatchKind
+            });
+            if (!error) { duelResultSaved = true; loadMathRushFriendHistory(); }
+            else console.warn('Historique MathRush non enregistré :', error.message);
+         }
          function endDuel() {
-            duelLive = false; conn.send({ type: 'finish', hostScore: duelMy, guestScore: duelOpp });
-            showDuelSummary();
+            duelLive = false;
+            saveMathRushFriendResult().finally(() => {
+               if (conn?.open) conn.send({ type: 'finish', hostScore: duelMy, guestScore: duelOpp });
+               showDuelSummary();
+            });
+         }
+         async function loadMathRushFriendHistory() {
+            const box = $('mathrushFriendHistory');
+            if (!box || !window.JeuxPlatform?.client) return;
+            const me = await window.JeuxPlatform.getUser();
+            if (!me) { box.innerHTML = '<p class="small-note">Connecte-toi pour retrouver ton historique.</p>'; return; }
+            const { data, error } = await window.JeuxPlatform.client.rpc('get_mathrush_friend_history');
+            if (error) { box.innerHTML = `<p class="small-note">${escapeHtml(error.message)}</p>`; return; }
+            if (!(data || []).length) { box.innerHTML = '<p class="small-note">Aucun défi commun enregistré pour le moment.</p>'; return; }
+            const totals = new Map();
+            (data || []).forEach(row => {
+               const item = totals.get(row.friend_id) || {name:row.friend_name,wins:0,losses:0,draws:0};
+               if(row.my_score>row.friend_score)item.wins++; else if(row.my_score<row.friend_score)item.losses++; else item.draws++;
+               totals.set(row.friend_id,item);
+            });
+            const standings = [...totals.values()].map(x=>`<div class="mathrush-history-row"><b>${escapeHtml(x.name)}</b><strong>${x.wins} victoire(s) · ${x.losses} défaite(s) · ${x.draws} nul(s)</strong><small>${x.wins>x.losses?'Tu mènes la confrontation':x.wins<x.losses?'Ton ami mène la confrontation':'Confrontation à égalité'}</small></div>`).join('');
+            const matches = (data || []).map(row => {
+               const result = row.my_score === row.friend_score ? 'Égalité' : row.my_score > row.friend_score ? 'Victoire' : 'Défaite';
+               const kind = row.match_kind === 'belle' ? 'Belle' : row.match_kind === 'revenge' ? 'Revanche' : 'Défi';
+               return `<div class="mathrush-history-row"><b>${escapeHtml(row.friend_name)}</b><span>${row.my_score} – ${row.friend_score}</span><small>${kind} · ${result} · ${new Date(row.played_at).toLocaleDateString('fr-FR')}</small></div>`;
+            }).join('');
+            box.innerHTML = `<h5>Confrontations</h5>${standings}<h5>Dernières parties</h5>${matches}`;
          }
          function showDuelSummary(message = '') {
             $('duelCountdown').textContent = ''; $('duelQuestion').innerHTML = ''; $('duelOptions').innerHTML = ''; $('duelResult').style.display = 'block'; $('duelActions').style.display = 'flex';
@@ -992,13 +1030,13 @@
             $('duelBackHome').onclick=()=>{show('duelSetup');$('duelResult').style.display='none';$('duelActions').style.display='none';};
          }
          function prepareRematch() {
-            round = 0; duelMy = 0; duelOpp = 0; opponentLeft = false; rematchPending = false; roundEnded = false; answeredThisRound = false; hostWrong = false; guestWrong = false;
+            round = 0; duelMy = 0; duelOpp = 0; opponentLeft = false; rematchPending = false; duelResultSaved=false; roundEnded = false; answeredThisRound = false; hostWrong = false; guestWrong = false;
             if (role === 'host' && duelMode === 'burger') burgerDeck = buildBurgerDeck();
             $('duelFeedback').className = 'feedback'; $('duelFeedback').textContent = ''; updateDuelScore(); startCountdown();
          }
          function handleData(m) {
-            if (m.type === 'ready' && role === 'host') { renderDuelIdentity({name:m.name,avatar:m.avatar,customAvatar:m.customAvatar});netStatus('Adversaire connecté ! Départ dans 3 secondes.'); startCountdown(); }
-            if (m.type === 'settings' && role === 'guest') { duelDiff = m.difficulty; duelMode = m.mode || 'calc'; duelMathMode=m.mathMode||'quick';roundTarget=m.roundTarget||10;duelAdvanceRule=m.advanceRule||'firstCorrect';renderDuelIdentity({name:m.hostName,avatar:m.hostAvatar,customAvatar:m.hostCustomAvatar});round = 0; duelMy = 0; duelOpp = 0; netStatus('Paramètres reçus. Départ dans 3 secondes.'); updateDuelScore(); startCountdown(); }
+            if (m.type === 'ready' && role === 'host') { duelOpponentUserId=m.userId||null; duelOpponentName=m.name||'Adversaire'; renderDuelIdentity({name:m.name,avatar:m.avatar,customAvatar:m.customAvatar});netStatus('Adversaire connecté ! Départ dans 3 secondes.'); startCountdown(); }
+            if (m.type === 'settings' && role === 'guest') { duelDiff = m.difficulty; duelMode = m.mode || 'calc'; duelMathMode=m.mathMode||'quick';roundTarget=m.roundTarget||10;duelAdvanceRule=m.advanceRule||'firstCorrect';renderDuelIdentity({name:m.hostName,avatar:m.hostAvatar,customAvatar:m.hostCustomAvatar});duelOpponentUserId=m.hostUserId||null;duelOpponentName=m.hostName||'Adversaire';round = 0; duelMy = 0; duelOpp = 0; netStatus('Paramètres reçus. Départ dans 3 secondes.'); updateDuelScore(); startCountdown(); }
             if (m.type === 'question' && role === 'guest') { round = m.round; if (m.mode) duelMode = m.mode; renderDuelQuestion(m.q); }
             if (m.type === 'answer' && role === 'host' && !roundEnded) {
                if(duelAdvanceRule==='allAnswered'){recordDuelAnswer('guest',!!m.right);return;}
@@ -1036,12 +1074,15 @@
                }
             }
             if (m.type === 'rematchRequest') {
-               const ok = confirm('Ton adversaire souhaite faire une revanche. Acceptes-tu ?');
-               if (ok) { conn.send({ type: 'rematchAccept' }); prepareRematch(); }
-               else { conn.send({ type: 'rematchDecline' }); $('duelFeedback').className = 'feedback show near'; $('duelFeedback').textContent = 'Tu as refusé la revanche.'; }
+               pendingRematchKind = m.kind === 'belle' ? 'belle' : 'revenge';
+               const label = pendingRematchKind === 'belle' ? 'une belle' : 'une revanche';
+               $('duelFeedback').className = 'feedback show near';
+               $('duelFeedback').innerHTML = `Ton adversaire propose ${label}. <button type="button" class="btn btn-main" id="acceptMathRematch">Accepter</button> <button type="button" class="btn btn-soft" id="declineMathRematch">Décliner</button>`;
+               $('acceptMathRematch').onclick=()=>{conn.send({type:'rematchAccept',kind:pendingRematchKind});duelMatchKind=pendingRematchKind;prepareRematch();};
+               $('declineMathRematch').onclick=()=>{conn.send({type:'rematchDecline',kind:pendingRematchKind});$('duelFeedback').textContent='Tu as décliné la proposition.';};
             }
-            if (m.type === 'rematchAccept' && rematchPending) prepareRematch();
-            if (m.type === 'rematchDecline') { rematchPending = false; $('duelFeedback').className = 'feedback show near'; $('duelFeedback').textContent = 'Ton adversaire a décliné la revanche.'; }
+            if (m.type === 'rematchAccept' && rematchPending) { duelMatchKind=m.kind==='belle'?'belle':'revenge'; rematchPending=false; prepareRematch(); }
+            if (m.type === 'rematchDecline') { rematchPending = false; $('duelFeedback').className = 'feedback show near'; $('duelFeedback').textContent = 'Ton adversaire a décliné la proposition.'; }
             if (m.type === 'abandon') { opponentLeft = true; rematchPending = false; $('duelFeedback').className = 'feedback show near'; $('duelFeedback').textContent = 'Ton adversaire a quitté le duel.'; showDuelSummary('Ton adversaire a quitté le duel.'); }
          }
 
@@ -1049,39 +1090,42 @@
             conn = c; c.on('open', () => {
                netStatus('Connexion établie ! Préparation du duel…');
                const profile=playerProfile.getProfile();
-               if (role === 'host') { conn.send({ type: 'settings', difficulty: duelDiff, mode: duelMode, mathMode:duelMathMode, roundTarget, advanceRule:duelAdvanceRule, hostName:profile.name, hostAvatar:profile.avatar, hostCustomAvatar:profile.customAvatar||'' }); startCountdown(); }
-               else conn.send({ type: 'ready', name:profile.name, avatar:profile.avatar, customAvatar:profile.customAvatar||'' });
+               if (role === 'host') { window.JeuxPlatform?.getUser?.().then(u=>{conn?.send({ type: 'settings', difficulty: duelDiff, mode: duelMode, mathMode:duelMathMode, roundTarget, advanceRule:duelAdvanceRule, hostName:profile.name, hostAvatar:profile.avatar, hostCustomAvatar:profile.customAvatar||'', hostUserId:u?.id||null });}); startCountdown(); }
+               else window.JeuxPlatform?.getUser?.().then(u=>conn?.send({ type: 'ready', name:profile.name, avatar:profile.avatar, customAvatar:profile.customAvatar||'', userId:u?.id||null }));
             }); c.on('data', handleData); c.on('close', () => { netStatus('La connexion avec ton adversaire a été interrompue.'); if ($('duel').classList.contains('active') && !opponentLeft) { $('duelFeedback').className = 'feedback show near'; $('duelFeedback').textContent = 'La connexion avec ton adversaire a été interrompue.'; } }); c.on('error', () => netStatus('Erreur de connexion au salon.'));
          }
          $('createRoom').onclick = () => {
             if (!window.Peer) { netStatus('Connexion réseau indisponible. Recharge la page avec Internet.'); return; }
-            duelDiff = Number($('difficulty').value); duelAdvanceRule=$('duelAdvanceRule').value;duelMathMode=duelMathMode||'quick';roundTarget=10; round = 0; duelMy = 0; duelOpp = 0; role = 'host'; hostWrong = false; guestWrong = false;
+            duelOpponentUserId=null;duelResultSaved=false;duelMatchKind='duel';duelDiff = Number($('difficulty').value); duelAdvanceRule=$('duelAdvanceRule').value;duelMathMode=duelMathMode||'quick';roundTarget=10; round = 0; duelMy = 0; duelOpp = 0; role = 'host'; hostWrong = false; guestWrong = false;
             if (duelMode === 'burger') burgerDeck = buildBurgerDeck();
             peer = new Peer('mathrush-' + Math.random().toString(36).slice(2, 8), PEER_OPTS);
             peer.on('open', id => netStatus(`Salon créé ! Partage ce code : ${id.replace('mathrush-', '').toUpperCase()}\nEn attente de ton adversaire…`));
             peer.on('connection', wire); peer.on('error', e => netStatus('Erreur réseau : ' + e.type + '. Essaie de recréer un salon.'));
          };
          $('joinRoom').onclick = () => {
-            const code = $('joinCode').value.trim().toLowerCase(); if (!code) { netStatus('Entre le code du salon.'); return; }
+            const code = $('joinCode').value.trim().toLowerCase(); duelOpponentUserId=null;duelResultSaved=false;duelMatchKind='duel'; if (!code) { netStatus('Entre le code du salon.'); return; }
             if (!window.Peer) { netStatus('Connexion réseau indisponible. Recharge la page avec Internet.'); return; }
             role = 'guest'; peer = new Peer(undefined, PEER_OPTS); peer.on('open', () => { netStatus('Tentative de connexion au salon… (quelques secondes selon le réseau)'); wire(peer.connect('mathrush-' + code)); }); peer.on('error', e => netStatus('Impossible de rejoindre : ' + e.type + '. Vérifie le code.'));
          };
          function leaveDuel() { if (conn && conn.open) { try { conn.send({ type: 'abandon' }); } catch (e) { } } const old = peer; peer = null; conn = null; show('home'); if (old) setTimeout(() => { try { old.destroy(); } catch (e) { } }, 350); }
          $('quitDuel').onclick = leaveDuel; $('abandon').onclick = leaveDuel; $('duelMenu').onclick = leaveDuel;
-         function requestRematch() {
+         function requestRematch(kind='revenge') {
             if (!conn || !conn.open) { $('duelFeedback').className = 'feedback show near'; $('duelFeedback').textContent = 'La connexion est fermée. Reviens au menu pour recréer un salon.'; return; }
-            if (rematchPending) return; rematchPending = true; conn.send({ type: 'rematchRequest' });
-            $('duelFeedback').className = 'feedback show near'; $('duelFeedback').textContent = 'Demande de revanche envoyée. En attente de ton adversaire…';
+            if (rematchPending) return;
+            rematchPending = true; pendingRematchKind=kind; conn.send({ type: 'rematchRequest', kind });
+            $('duelFeedback').className = 'feedback show near'; $('duelFeedback').textContent = `Demande de ${kind==='belle'?'belle':'revanche'} envoyée. En attente de ton adversaire…`;
          }
          function joinFriend(code) {
+            duelOpponentUserId=null;duelResultSaved=false;duelMatchKind='duel';
             if (!window.Peer) { netStatus('Connexion réseau indisponible. Recharge la page avec Internet.'); return; }
             role = 'guest'; if (peer) { peer.destroy(); peer = null; } peer = new Peer(undefined, PEER_OPTS);
             peer.on('open', () => wire(peer.connect('mathrush-' + String(code).trim().toLowerCase())));
             peer.on('error', e => netStatus('Impossible de rejoindre : ' + e.type + '. Vérifie que ton ami est en ligne.'));
             show('duelSetup'); netStatus('Connexion à ton ami…');
          }
-         $('rematch').onclick = requestRematch;
+         $('rematch').onclick = () => requestRematch('revenge'); $('requestBelle')?.addEventListener('click',()=>requestRematch('belle'));
          $('addFriend').onclick = addCurrentOpponent;
+         window.addEventListener('jeux-auth-changed',loadMathRushFriendHistory); window.addEventListener('jeux-profile-synced',loadMathRushFriendHistory); setTimeout(loadMathRushFriendHistory,900);
          $('homeProgress').textContent = `Section ${section} · Niveau ${level}`; $('totalPoints').textContent = points; renderPath(); renderFriends(); persist();
 
          // Multijoueur en ligne MathRush : 3 à 8 participants, trois règles de passage.
