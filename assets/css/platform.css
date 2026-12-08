@@ -12,6 +12,15 @@
     --cyan: #5de1e6
 }
 
+/* :root[data-theme="dark"] {
+    --ink: #f4efff;
+    --muted: #b9adcf;
+    --line: #443957;
+    --purp: #460abe;
+    --ombre: #564256;
+    color-scheme: dark
+} */
+
 * {
     box-sizing: border-box
 }
