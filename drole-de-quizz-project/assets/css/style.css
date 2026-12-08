@@ -23,7 +23,7 @@
          color: var(--ink)
       }
 
-      .jeux-presence select { border:1px solid var(--line,rgba(255,255,255,.2)); border-radius:10px; background:var(--panel,#20243a); color:inherit; }
+      .jeux-presence select { background:var(--panel,#20243a); color:inherit; }
 
       .app {
          max-width: 760px;
