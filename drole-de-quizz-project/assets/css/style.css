@@ -156,7 +156,8 @@
          border-radius: 12px;
          margin: 6px 0 12px;
          font: inherit;
-         background: #fff
+         background: #fff;
+         color: var(--ink);
       }
 
       .small {
