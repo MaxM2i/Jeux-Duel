@@ -173,16 +173,16 @@
          <div class="panel" id="accountPanel">
             <h2>Compte joueur</h2>
             <div id="accountLoginFields">
-               <label class="small" for="accountEmail">E-mail</label><input class="field" id="accountEmail" type="email" autocomplete="email">
-               <label class="small" for="accountPassword">Mot de passe</label><input class="field" id="accountPassword" type="password" autocomplete="current-password">
+               <label class="small" for="accountEmail">E-mail</label><input class="field" id="accountEmail" type="email" autocomplete="email" placeholder="Adresse e-mail">
+               <label class="small" for="accountPassword">Mot de passe</label><input class="field" id="accountPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
                <button class="btn full" id="signIn">Se connecter</button>
                <button class="btn soft full" id="signUp">Créer mon compte</button>
                <div class="platform-oauth-divider"><span>ou continuer avec</span></div>
-<div class="platform-oauth-grid platform-oauth-grid--active">
-  <button type="button" data-oauth-provider="google">Google</button>
-  <button type="button" data-oauth-provider="discord">Discord</button>
-  <button type="button" data-oauth-provider="github">GitHub</button>
-</div>
+               <div class="platform-oauth-grid platform-oauth-grid--active">
+               <button type="button" data-oauth-provider="google">Google</button>
+               <button type="button" data-oauth-provider="discord">Discord</button>
+               <button type="button" data-oauth-provider="github">GitHub</button>
+               </div>
             </div>
             <button class="btn soft full" id="signOut" hidden>Se déconnecter</button>
             <p class="small" id="accountStatus"></p>
