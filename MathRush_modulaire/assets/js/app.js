@@ -231,7 +231,7 @@
             if(exercise.type==='pairmatch'){renderSoloPairs(q);return;}
             if(exercise.type==='touchEquivalent'){
                const kind=exercise.presentationId||'blue-blocks';
-               const max=kind==='square-100'?200:kind==='square-bar'?20:kind==='pie-chart'?(exercise.touchParts||5):12;
+               const max=kind==='square-100'?200:kind==='square-bar'?300:kind==='pie-chart'?(exercise.touchParts||5):12;
                const visual=count=>{
                  const n=Math.max(0,Math.min(max,Number(count)||0));
                  if(kind==='square-100')return `<span class="eq-square100-stack">${Array.from({length:Math.max(1,Math.ceil(n/100))},(_,u)=>`<span class="eq-square100">${Array.from({length:100},(_,i)=>`<i class="${u*100+i<n?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
@@ -239,7 +239,7 @@
                  if(kind==='pie-chart'){const parts=exercise.touchParts||5,filled=Math.min(parts,Math.round(n/max*parts));return `<span class="eq-pie" style="--parts:${parts};--filled:${filled};background:conic-gradient(#2588ed 0 ${filled/parts*100}%,#fff ${filled/parts*100}% 100%)"></span>`;}
                  return `<span class="eq-blueblocks">${Array.from({length:Math.min(12,n)},()=>'<i></i>').join('')}</span>`;
                };
-               q.innerHTML=`<div class="visual-prompt"><small>${escapeHtml(exercise.prompt)}</small><div class="equivalent-visual-choices">${exercise.opts.map(n=>{const label=kind==='pie-chart'?`${n}/${max}`:kind==='square-100'?(exercise.mode==='fractions'?`${n}/100`:exercise.mode==='percentages'?`${n}%`:''):kind==='square-bar'?(exercise.mode==='fractions'?`${n*10}/100`:exercise.mode==='percentages'?`${n*10}%`:''):'';return `<button class="choice equivalent-visual-choice" data-v="${n}">${visual(n)}${label?`<b>${label}</b>`:''}</button>`;}).join('')}</div></div>`;
+               q.innerHTML=`<div class="visual-prompt"><small>${escapeHtml(exercise.prompt)}</small><div class="equivalent-visual-choices">${exercise.opts.map(n=>{const label=kind==='pie-chart'?`${n}/${max}`:kind==='square-100'?(exercise.mode==='fractions'?`${n}/100`:exercise.mode==='percentages'?`${n}%`:''):kind==='square-bar'?(exercise.mode==='fractions'?`${n}/10`:exercise.mode==='percentages'?`${n/10}%`:String(n)):'';return `<button class="choice equivalent-visual-choice" data-v="${n}">${visual(n)}${label?`<b>${label}</b>`:''}</button>`;}).join('')}</div></div>`;
                q.querySelectorAll('.equivalent-visual-choice').forEach(b=>b.onclick=()=>selectSolo(Number(b.dataset.v),b));
             } else if(exercise.type==='touchModel' || exercise.type==='touchFillQuestion'){
                const filling=exercise.touchMode==='fill';
@@ -735,9 +735,9 @@
          // est transmis séparément du modèle graphique choisi.
          function touchUnitLabel(ex,kind){
             const generic=['number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'].includes(ex.contentId);
-            if(generic)return kind==='square-100'?'1 unité par case':kind==='square-bar'?'10 % par barre':kind==='pie-chart'?'1 part du camembert':'1 unité par case';
+            if(generic)return kind==='square-100'?'1 unité par case':kind==='square-bar'?'1 unité par case':kind==='pie-chart'?'1 part du camembert':'1 unité par case';
             if(kind==='square-100')return ex.contentId==='decimal-value'?'0,01 par case':ex.categoryId==='fractions'?'1/100 par case':'1 % par case';
-            if(kind==='square-bar')return ex.contentId==='decimal-value'?'0,1 par barre':ex.categoryId==='fractions'?'10/100 par barre':'10 % par barre';
+            if(kind==='square-bar')return ex.contentId==='decimal-value'?'0,1 par case':ex.categoryId==='fractions'?'1/10 par case':'1 unité par case';
             if(kind==='pie-chart')return ex.contentId==='decimal-value'?`1/${ex.touchParts||8} par part`:ex.categoryId==='fractions'?`1/${ex.touchParts||8} par part`:`${Math.round(100/(ex.touchParts||8))} % par part`;
             return '1/9 par case';
          }

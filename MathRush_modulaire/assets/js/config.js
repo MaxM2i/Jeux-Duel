@@ -75,26 +75,26 @@
     {id:'combined',label:'Multiplications et divisions combinées',description:'Branches descendantes et remontées possibles dans le même arbre.'}
   ];
   const PRESENTATION_COMPATIBILITY = {
-    'basic-operation':['choice','cursor','table','blue-blocks','boxes','missing-boxes','horizontal-operation','vertical-operation','square-100','pie-chart','square-9'],
-    'multi-step-operation':['choice','table','boxes','missing-boxes','horizontal-operation','vertical-operation','square-100','pie-chart','square-9'],
+    'basic-operation':['choice','cursor','table','blue-blocks','boxes','missing-boxes','horizontal-operation','vertical-operation','square-100','square-bar','square-9'],
+    'multi-step-operation':['choice','table','boxes','missing-boxes','horizontal-operation','vertical-operation','square-100','square-bar','square-9'],
     'rounded-number':['choice','cursor','table','boxes','missing-boxes','blue-blocks'],
     'point-read':['choice','coordinate-grid','boxes','table'], 'point-place':['coordinate-grid','cursor','table'],
     'segment-distance':['coordinate-grid','boxes','choice','table'],
-    'ratio-proportion':['table','boxes','blue-blocks','blue-white-grid','symbols','model-grid','square-100','square-bar','pie-chart','square-9'],
+    'ratio-proportion':['table','boxes','blue-blocks','blue-white-grid','symbols','model-grid','square-100','pie-chart','square-9'],
     'common-multiple':['choice','cursor','table','boxes','missing-boxes','factor-tree'],
     'common-divisor':['choice','cursor','table','boxes','missing-boxes','factor-tree'],
-    'multiplication-product':['choice','cursor','table','blue-blocks','boxes','missing-boxes','factor-tree','vertical-operation','square-100','pie-chart','square-9'],
-    'exact-division':['choice','cursor','table','boxes','missing-boxes','factor-tree','vertical-operation','square-100','pie-chart','square-9'],
+    'multiplication-product':['choice','cursor','table','blue-blocks','boxes','missing-boxes','factor-tree','vertical-operation','square-100','square-bar','square-9'],
+    'exact-division':['choice','cursor','table','boxes','missing-boxes','factor-tree','vertical-operation','square-100','square-bar','square-9'],
     'factor-decomposition':['factor-tree','boxes','table'],
     'equivalent-expression':['choice','equivalent','boxes','table'],
     'missing-elements':['boxes','missing-boxes','table','cursor','equivalent'],
-    'power-operation':['choice','boxes','table','blue-blocks','horizontal-operation','vertical-operation','square-100','pie-chart','square-9'],
+    'power-operation':['choice','boxes','table','blue-blocks','horizontal-operation','vertical-operation','square-100','square-bar','square-9'],
     'fraction-of':['choice','table','boxes','missing-boxes','blue-blocks','square-100','square-bar','pie-chart','square-9'],
     'fraction-equivalence':['choice','table','boxes','square-100','square-bar','pie-chart','square-9'],
     'fraction-operation':['choice','table','boxes','square-100','square-bar','pie-chart','square-9'],
-    'decimal-value':['choice','table','boxes','blue-blocks','square-100','square-bar','pie-chart'],
-    'number-value':['choice','table','boxes','blue-blocks','square-100','square-bar','pie-chart','square-9'],
-    'percentage-of':['choice','cursor','table','boxes','missing-boxes','blue-blocks','blue-white-grid','symbols','square-100','square-bar','pie-chart']
+    'decimal-value':['choice','table','boxes','blue-blocks','square-100','square-bar'],
+    'number-value':['choice','table','boxes','blue-blocks','square-100','square-bar','square-9'],
+    'percentage-of':['choice','cursor','table','boxes','missing-boxes','blue-blocks','blue-white-grid','symbols','square-100','square-bar']
   };
 
   // Catalogue pilotable depuis exercise-lab.html. Les poids sont relatifs entre modèles compatibles.
