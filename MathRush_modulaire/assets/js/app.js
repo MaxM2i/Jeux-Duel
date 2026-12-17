@@ -234,7 +234,7 @@
                const max=kind==='square-100'?200:kind==='square-bar'?20:kind==='pie-chart'?(exercise.touchParts||5):12;
                const visual=count=>{
                  const n=Math.max(0,Math.min(max,Number(count)||0));
-                 if(kind==='square-100')return `<span class="eq-square100-stack">${Array.from({length:Math.max(1,Math.ceil(n/100))},(_,u)=>`<span class="eq-square100" style="--unit-index:${u};margin-top:${u===0?0:-55}px;margin-left:${u===0?0:15}px">${Array.from({length:100},(_,i)=>`<i class="${u*100+i<n?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
+                 if(kind==='square-100')return `<span class="eq-square100-stack">${Array.from({length:Math.max(1,Math.ceil(n/100))},(_,u)=>`<span class="eq-square100" style="--unit-index:${u};margin-top:${u===0?0:-75}px;margin-left:${u===0?0:15}px">${Array.from({length:100},(_,i)=>`<i class="${u*100+i<n?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
                  if(kind==='square-bar')return `<span class="eq-squarebar-stack">${Array.from({length:Math.max(1,Math.ceil(n/10))},(_,u)=>`<span class="eq-squarebar" style="--unit-index:${u}">${Array.from({length:10},(_,i)=>`<i class="${u*10+i<n?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
                  if(kind==='pie-chart'){const parts=exercise.touchParts||5,filled=Math.min(parts,Math.round(n/max*parts));return `<span class="eq-pie" style="--parts:${parts};--filled:${filled};background:conic-gradient(#2588ed 0 ${filled/parts*100}%,#fff ${filled/parts*100}% 100%)"></span>`;}
                  return `<span class="eq-blueblocks">${Array.from({length:Math.min(12,n)},()=>'<i></i>').join('')}</span>`;
@@ -756,9 +756,9 @@
             const cell=(index,cls='touch-cell')=>editable?`<button type="button" class="${cls} ${index<filled?'on':''}" data-touch-index="${index}" aria-label="Élément ${index+1}"></button>`:`<i class="${cls} ${index<filled?'on':''}"></i>`;
             let visual='';
             if(kind==='square-100'){
-               visual=`<div class="touch-units touch-units-100" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-100" style="--unit-index:${u};margin-top:${u*5}px" aria-label="Carré 100 numéro ${u+1}">${Array.from({length:100},(_,i)=>cell(u*100+i)).join('')}</div>`).join('')}</div>`;
+               visual=`<div class="touch-units touch-units-100" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-100" style="--unit-index:${u};margin-top:${-u*250}px;margin-left:${u===0?0:u*30}px" aria-label="Carré 100 numéro ${u+1}">${Array.from({length:100},(_,i)=>cell(u*100+i)).join('')}</div>`).join('')}</div>`;
             }else if(kind==='square-bar'){
-               visual=`<div class="touch-units touch-units-bar" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-bar" style="--unit-index:${u};z-index:${units-u};margin-top:${u===0?0:-98}px" aria-label="Carré barré ${u+1}, 10 barres de 10 unités">${Array.from({length:10},(_,i)=>cell(u*10+i,'touch-bar-cell')).join('')}</div>`).join('')}</div>`;
+               visual=`<div class="touch-units touch-units-bar" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-bar" style="--unit-index:${u};z-index:${units-u};margin-top:${u===0?0:-98}px;margin-left:${u===0?0:u*30}px" aria-label="Carré barré ${u+1}, 10 barres de 10 unités">${Array.from({length:10},(_,i)=>cell(u*10+i,'touch-bar-cell')).join('')}</div>`).join('')}</div>`;
             }else if(kind==='square-9'){
                visual=`<div class="touch-square-9" data-touch-kind="cells">${Array.from({length:9},(_,i)=>cell(i)).join('')}</div>`;
             }else{
