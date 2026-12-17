@@ -100,9 +100,8 @@ Les deux présentations sont volontairement limitées au mode Solo dans cette ve
 - Correction du caractère « undefined » dans les consignes de puissances.
 - `ecrans.html` conserve un sélecteur d'interactions (natif, clavier, choix en grille, curseur étagé/libre et disposition Duo). `ecrans_par_categories.html` continue d'afficher les exercices réels par catégorie.
 
+### Correctifs visuels — empilement des modèles tactiles
 
-### Règles des modèles tactiles (mise à jour)
-- **Carré 100** : grille 10 × 10 ; en remplissage tactile, ne jamais demander plus de 55 cases. Pour les valeurs supérieures, utiliser plusieurs grilles ou un autre modèle.
-- **Carré-bar** : groupes de 10 cases, empilables/juxtaposables. Pour les nombres entiers, plage de 10 à 300 par pas de 10 (189 est donc exclu). Pour les décimaux et fractions en dixièmes, une case vaut 0,1 ou 1/10 : 1,3 = 13 cases et 25/10 = 25 cases. Le modèle n'est pas réservé aux pourcentages.
-- **Camembert** : fractions uniquement, avec un dénominateur compris entre 2 et 8.
-- Les galeries et le jeu partagent les mêmes générateurs et règles de compatibilité.
+- En lecture, le carré-bar compte une barre pour 10 unités : 30 unités affichent 3 barres colorées dans un seul carré-bar (capacité 100), et 152 unités affichent 16 barres réparties sur deux carrés-bar.
+- Les carrés 100 et carrés-bar multiples sont empilés avec chevauchement et `z-index` progressif pour limiter la hauteur tout en gardant les couches visibles.
+- Le rendu est partagé entre le jeu Solo et la galerie interactive.

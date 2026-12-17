@@ -231,15 +231,15 @@
             if(exercise.type==='pairmatch'){renderSoloPairs(q);return;}
             if(exercise.type==='touchEquivalent'){
                const kind=exercise.presentationId||'blue-blocks';
-               const max=kind==='square-100'?200:kind==='square-bar'?300:kind==='pie-chart'?(exercise.touchParts||5):12;
+               const max=kind==='square-100'?200:kind==='square-bar'?20:kind==='pie-chart'?(exercise.touchParts||5):12;
                const visual=count=>{
                  const n=Math.max(0,Math.min(max,Number(count)||0));
-                 if(kind==='square-100')return `<span class="eq-square100-stack">${Array.from({length:Math.max(1,Math.ceil(n/100))},(_,u)=>`<span class="eq-square100">${Array.from({length:100},(_,i)=>`<i class="${u*100+i<n?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
-                 if(kind==='square-bar')return `<span class="eq-squarebar-stack">${Array.from({length:Math.max(1,Math.ceil(n/10))},(_,u)=>`<span class="eq-squarebar">${Array.from({length:10},(_,i)=>`<i class="${u*10+i<n?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
+                 if(kind==='square-100')return `<span class="eq-square100-stack">${Array.from({length:Math.max(1,Math.ceil(n/100))},(_,u)=>`<span class="eq-square100" style="--unit-index:${u};margin-top:${u===0?0:-55}px;margin-left:${u===0?0:15}px">${Array.from({length:100},(_,i)=>`<i class="${u*100+i<n?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
+                 if(kind==='square-bar')return `<span class="eq-squarebar-stack">${Array.from({length:Math.max(1,Math.ceil(n/10))},(_,u)=>`<span class="eq-squarebar" style="--unit-index:${u}">${Array.from({length:10},(_,i)=>`<i class="${u*10+i<n?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
                  if(kind==='pie-chart'){const parts=exercise.touchParts||5,filled=Math.min(parts,Math.round(n/max*parts));return `<span class="eq-pie" style="--parts:${parts};--filled:${filled};background:conic-gradient(#2588ed 0 ${filled/parts*100}%,#fff ${filled/parts*100}% 100%)"></span>`;}
                  return `<span class="eq-blueblocks">${Array.from({length:Math.min(12,n)},()=>'<i></i>').join('')}</span>`;
                };
-               q.innerHTML=`<div class="visual-prompt"><small>${escapeHtml(exercise.prompt)}</small><div class="equivalent-visual-choices">${exercise.opts.map(n=>{const label=kind==='pie-chart'?`${n}/${max}`:kind==='square-100'?(exercise.mode==='fractions'?`${n}/100`:exercise.mode==='percentages'?`${n}%`:''):kind==='square-bar'?(exercise.mode==='fractions'?`${n}/10`:exercise.mode==='percentages'?`${n/10}%`:String(n)):'';return `<button class="choice equivalent-visual-choice" data-v="${n}">${visual(n)}${label?`<b>${label}</b>`:''}</button>`;}).join('')}</div></div>`;
+               q.innerHTML=`<div class="visual-prompt"><small>${escapeHtml(exercise.prompt)}</small><div class="equivalent-visual-choices">${exercise.opts.map(n=>{const label=kind==='pie-chart'?`${n}/${max}`:kind==='square-100'?(exercise.mode==='fractions'?`${n}/100`:exercise.mode==='percentages'?`${n}%`:''):kind==='square-bar'?(exercise.mode==='fractions'?`${n*10}/100`:exercise.mode==='percentages'?`${n*10}%`:''):'';return `<button class="choice equivalent-visual-choice" data-v="${n}">${visual(n)}${label?`<b>${label}</b>`:''}</button>`;}).join('')}</div></div>`;
                q.querySelectorAll('.equivalent-visual-choice').forEach(b=>b.onclick=()=>selectSolo(Number(b.dataset.v),b));
             } else if(exercise.type==='touchModel' || exercise.type==='touchFillQuestion'){
                const filling=exercise.touchMode==='fill';
@@ -735,15 +735,22 @@
          // est transmis séparément du modèle graphique choisi.
          function touchUnitLabel(ex,kind){
             const generic=['number-value','basic-operation','multi-step-operation','multiplication-product','exact-division','power-operation'].includes(ex.contentId);
-            if(generic)return kind==='square-100'?'1 unité par case':kind==='square-bar'?'1 unité par case':kind==='pie-chart'?'1 part du camembert':'1 unité par case';
+            if(generic)return kind==='square-100'?'1 unité par case':kind==='square-bar'?'10 unités par barre':kind==='pie-chart'?'1 part du camembert':'1 unité par case';
             if(kind==='square-100')return ex.contentId==='decimal-value'?'0,01 par case':ex.categoryId==='fractions'?'1/100 par case':'1 % par case';
-            if(kind==='square-bar')return ex.contentId==='decimal-value'?'0,1 par case':ex.categoryId==='fractions'?'1/10 par case':'1 unité par case';
+            if(kind==='square-bar')return ex.contentId==='decimal-value'?'0,1 par barre':ex.categoryId==='fractions'?'10/100 par barre':'10 % par barre';
             if(kind==='pie-chart')return ex.contentId==='decimal-value'?`1/${ex.touchParts||8} par part`:ex.categoryId==='fractions'?`1/${ex.touchParts||8} par part`:`${Math.round(100/(ex.touchParts||8))} % par part`;
             return '1/9 par case';
          }
          function touchModelHtml(ex, editable=false){
             const kind=ex.presentationId||'square-100',unitSize=kind==='square-100'?100:kind==='square-bar'?10:kind==='pie-chart'?Math.max(2,Math.min(8,Number(ex.touchParts)||8)):9;
-            const target=Math.max(0,Math.round(Number(ex.touchTarget)||0)),units=Math.max(1,Math.ceil(target/unitSize)),total=units*unitSize,filled=editable?0:Math.min(total,target),unitLabel=touchUnitLabel(ex,kind);
+            const target=Math.max(0,Math.round(Number(ex.touchTarget)||0));
+            // En lecture, un carré-bar complet contient 10 barres de 10 unités.
+            // 30 unités = 3 barres colorées dans un seul carré-bar, pas 3 carrés-bar.
+            const barReadMode=kind==='square-bar'&&!editable;
+            const units=barReadMode?Math.max(1,Math.ceil(target/100)):Math.max(1,Math.ceil(target/unitSize));
+            const total=barReadMode?units*10:units*unitSize;
+            const filled=editable?0:barReadMode?Math.min(total,Math.ceil(target/10)):Math.min(total,target);
+            const unitLabel=touchUnitLabel(ex,kind);
             const title=kind==='square-100'?'Carré 100':kind==='square-bar'?'Carré barré':kind==='pie-chart'?'Camembert':'Carré 9';
             const rawTemplate=String(ex.contentTemplate||'{contentLabel}');const contentText=rawTemplate.replace(/\{(contentLabel|expression|answerLabel|categoryId)\}/g,(_,key)=>String(ex[key]??''));const content=`<div class="touch-content">${escapeHtml(contentText||ex.contentLabel||ex.expression||'')}</div>`;const design=ex.modelDesign||{};const designStyle=`--touch-fill:${design.fillColor||'#20a9e9'};--touch-empty:${design.emptyColor||'#ffffff'};--touch-border:${design.borderColor||'#cbd5e1'};--touch-border-width:${Number(design.borderWidth??2)}px;--touch-gap:${Number(design.gap??2)}px;--touch-radius:${Number(design.radius??7)}px;--touch-separator-width:${Number(design.separatorWidth??2)};--touch-border-style:${design.borderStyle||'solid'};--touch-border-dash:${design.borderStyle==='dashed'?'4 3':design.borderStyle==='dotted'?'1 3':'none'};--touch-shadow:${design.shadow==='strong'?'0 8px 24px rgba(20,40,70,.22)':design.shadow==='soft'?'0 3px 12px rgba(20,40,70,.12)':'none'};`;const size=Number(design.size||100);
             const cell=(index,cls='touch-cell')=>editable?`<button type="button" class="${cls} ${index<filled?'on':''}" data-touch-index="${index}" aria-label="Élément ${index+1}"></button>`:`<i class="${cls} ${index<filled?'on':''}"></i>`;
@@ -751,14 +758,14 @@
             if(kind==='square-100'){
                visual=`<div class="touch-units touch-units-100" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-100" style="--unit-index:${u};margin-top:${u*5}px" aria-label="Carré 100 numéro ${u+1}">${Array.from({length:100},(_,i)=>cell(u*100+i)).join('')}</div>`).join('')}</div>`;
             }else if(kind==='square-bar'){
-               visual=`<div class="touch-units touch-units-bar" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-bar" style="--unit-index:${u};margin-top:${u*5}px" aria-label="Barre de dix numéro ${u+1}">${Array.from({length:10},(_,i)=>cell(u*10+i,'touch-bar-cell')).join('')}</div>`).join('')}</div>`;
+               visual=`<div class="touch-units touch-units-bar" data-touch-kind="cells">${Array.from({length:units},(_,u)=>`<div class="touch-square-bar" style="--unit-index:${u};z-index:${units-u};margin-top:${u===0?0:-98}px" aria-label="Carré barré ${u+1}, 10 barres de 10 unités">${Array.from({length:10},(_,i)=>cell(u*10+i,'touch-bar-cell')).join('')}</div>`).join('')}</div>`;
             }else if(kind==='square-9'){
                visual=`<div class="touch-square-9" data-touch-kind="cells">${Array.from({length:9},(_,i)=>cell(i)).join('')}</div>`;
             }else{
                const parts=unitSize,segments=Array.from({length:parts},(_,i)=>`${i<filled?'#3188f5':'#e7edf5'} ${i/parts*100}% ${(i+1)/parts*100}%`).join(',');
                visual=`<div class="touch-pie-stack" data-touch-kind="pie">${Array.from({length:units},(_,u)=>{const start=u*parts,n=Math.max(0,Math.min(parts,filled-start));const stops=Array.from({length:parts},(_,i)=>`${i<n?'var(--touch-fill,#20a9e9)':'var(--touch-empty,#ffffff)'} ${i/parts*100}% ${(i+1)/parts*100}%`).join(',');const separators=Array.from({length:parts},(_,i)=>`<line x1="50" y1="50" x2="50" y2="3" transform="rotate(${i*360/parts} 50 50)" />`).join('');return `<div class="touch-pie" data-pie-unit="${u}" data-parts="${parts}" style="--touch-parts:${parts};background-image:conic-gradient(${stops})"><svg class="touch-pie-segment-lines" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48.5"/><g>${separators}</g></svg></div>`;}).join('')}</div>`;
             }
-            const countText=editable?`0 / ${total} · ${unitLabel}`:'Combien d’unités sont représentées ?';
+            const countText=editable?`0 / ${total} · ${unitLabel}`:barReadMode?`${filled} / ${total} barres · 10 unités par barre`:'Combien d’unités sont représentées ?';
             return `<section class="touch-model" style="${designStyle}--touch-size:${size/100}" data-touch-model="${kind}" data-unit-size="${unitSize}" data-unit-label="${escapeHtml(unitLabel)}" data-touch-layout="${design.layout||'auto'}"><small>${title} · ${editable?'glisse le doigt pour remplir':'modèle déjà rempli'}</small>${!editable&&ex.contentSlot==='inside'?`<div class="touch-visual-wrap">${visual}${content}</div>`:ex.contentSlot==='hidden'?visual:content+visual}<div class="touch-count" aria-live="polite">${countText}</div></section>`;
          }
          function bindTouchModel(host, onCount){

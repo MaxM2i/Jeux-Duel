@@ -197,18 +197,18 @@ modelCatalog.forEach((model,index)=>{model.weight=previousWeights[index];});
 {
   const weights=modelCatalog.map(model=>model.weight),touch=modelCatalog.find(model=>model.id==='fraction-touch-models');
   modelCatalog.forEach(model=>{model.weight=model.id===touch.id?1:0;});
-  const cases=[['fractions','square-100','fraction-of',1,200],['fractions','square-bar','fraction-of',11,29],['fractions','pie-chart','fraction-of',1,8],['fractions','square-9','fraction-of',1,8],['fractions','square-9','fraction-operation',2,8],['percentages','square-100','percentage-of',1,200],['percentages','square-bar','percentage-of',10,300]];
+  const cases=[['fractions','square-100','fraction-of',1,200],['fractions','square-bar','fraction-of',1,20],['fractions','pie-chart','fraction-of',1,8],['fractions','square-9','fraction-of',1,8],['fractions','square-9','fraction-operation',2,8],['percentages','square-100','percentage-of',1,200],['percentages','square-bar','percentage-of',1,20]];
   for(const [category,presentation,content,min,max] of cases){
     touch.presentationIds=[presentation];touch.contentIds=[content];
     const ex=context.window.MathRushExercises.createSoloExercise(category,2,rand,shuffle,'solo');
     assert.equal(ex.type,'touchModel');assert.equal(ex.presentationId,presentation);assert.ok(ex.touchTarget>=min&&ex.touchTarget<=max,`cible hors plage ${presentation}`);assert.ok(ex.touchMode==='fill'||ex.touchMode==='read');if(presentation==='pie-chart')assert.ok(ex.touchParts>=2&&ex.touchParts<=8,'camembert entre 2 et 8 parts');assert.ok(ex.contentTemplate&&ex.contentSlot,'réglage de contenu du modèle tactile absent');
   }
-  // Carré 100 : remplissage limité à 55 cases. Carré-bar : de 10 à 300 par pas de 10.
+  // Carré 100 : remplissage limité à 55 cases. Carré barré : jusqu'à 20 barres (200 %).
   touch.touchInteraction='fill';touch.contentIds=['number-value'];
   touch.presentationIds=['square-bar'];
   const maxRand=(min,max)=>max;
   const barMulti=context.window.MathRushExercises.createSoloExercise('quick',2,maxRand,shuffle,'solo');
-  assert.equal(barMulti.touchTarget,300,'Carré-bar doit pouvoir représenter 300 unités');assert.equal(barMulti.touchTarget%10,0,'Carré-bar entier doit avancer par pas de 10');assert.ok(barMulti.touchTarget>=10&&barMulti.touchTarget<=300,'Carré-bar entier doit rester entre 10 et 300');
+  assert.equal(barMulti.touchTarget,20,'Carré barré doit pouvoir représenter 200 %');
   touch.presentationIds=['square-100'];
   const squareMulti=context.window.MathRushExercises.createSoloExercise('quick',2,maxRand,shuffle,'solo');
   assert.ok(squareMulti.touchTarget<=55,'Carré 100 ne doit jamais demander plus de 55 cases en remplissage');
@@ -232,7 +232,7 @@ modelCatalog.forEach((model,index)=>{model.weight=previousWeights[index];});
   assert.equal(fillSquare.type,'touchFillQuestion');assert.ok(fillSquare.touchTarget<=55,'touchFillQuestion ne doit pas demander plus de 55 cases sur Carré 100');
   fillModel.presentationIds=['square-bar'];
   const fillBars=context.window.MathRushExercises.createSoloExercise('quick',2,maxRand,shuffle,'solo');
-  assert.equal(fillBars.type,'touchFillQuestion');assert.equal(fillBars.touchTarget,300,'Carré-bar peut demander jusqu’à 300 unités');
+  assert.equal(fillBars.type,'touchFillQuestion');assert.equal(fillBars.touchTarget,20,'Carré barré peut demander au maximum 20 barres');
   modelCatalog.forEach((model,index)=>{model.weight=fillWeights[index];});
   // Fraction équivalente et opération : le résultat doit correspondre à la quantité dessinée.
   touch.presentationIds=['square-9'];touch.contentIds=['fraction-equivalence'];
@@ -244,7 +244,7 @@ modelCatalog.forEach((model,index)=>{model.weight=previousWeights[index];});
   const op=operation.contentLabel.match(/(\d+)\/(\d+) \+ (\d+)\/(\d+)/);
   assert.ok(op,'opération sur fractions absente');assert.equal(Number(op[1])+Number(op[3]),operation.ans,'addition de fractions incorrecte');
   touch.presentationIds=['square-100'];touch.contentIds=['decimal-value'];
-  const decimal=context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo');assert.ok(decimal.touchTarget>=1&&decimal.touchTarget<=200,'Carré 100 décimal doit rester dans sa plage de 1 à 200 cases');
+  const decimal=context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo');assert.ok(decimal.touchTarget>=50&&decimal.touchTarget<=200,'Carré 100 décimal doit pouvoir dépasser une unité à partir de 0,5');
   touch.presentationIds=['square-9'];touch.contentIds=['fraction-of'];touch.touchInteraction='fill';assert.equal(context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo').touchMode,'fill','mode tactile remplir non configurable');touch.touchInteraction='read';assert.equal(context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo').touchMode,'read','mode tactile prérempli non configurable');touch.touchInteraction='random';
   // Un modèle tactile accepte également un nombre ou une opération simple sans changer son renderer.
   for(const presentation of ['square-100','square-9']){

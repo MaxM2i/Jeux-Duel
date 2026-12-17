@@ -1602,7 +1602,7 @@
 
 .touch-visual-wrap{position:relative;display:grid;place-items:center;max-width:100%;}.touch-visual-wrap>.touch-content{position:absolute;z-index:2;max-width:70%;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.88);box-shadow:0 1px 5px rgba(20,40,70,.12);pointer-events:none;font-size:clamp(.8rem,3vw,1.1rem);}
 
-.gogo-card .touch-model{width:100%;max-width:100%;padding:5px;gap:4px;transform:scale(.94);transform-origin:top center}.gogo-card .touch-model>small{font-size:9px}.gogo-card .touch-content{font-size:11px}.gogo-card .touch-square-100{width:min(34vw,126px);gap:1px;padding:2px}.gogo-card .touch-square-bar{width:100%;height:42px;padding:2px;gap:1px}.gogo-card .touch-bar-cell{min-height:3px}.gogo-card .touch-square-9{width:90px;gap:2px;padding:2px}.gogo-card .touch-pie{width:100px;border-width:4px}.gogo-card .touch-count{font-size:9px}
+.gogo-card .touch-model{width:100%;max-width:100%;padding:5px;gap:4px;transform:scale(.94);transform-origin:top center}.gogo-card .touch-model>small{font-size:9px}.gogo-card .touch-content{font-size:11px}.gogo-card .touch-square-100{width:min(34vw,126px);gap:1px;padding:px}.gogo-card .touch-square-bar{width:100%;height:42px;padding:2px;gap:1px}.gogo-card .touch-bar-cell{min-height:3px}.gogo-card .touch-square-9{width:90px;gap:2px;padding:2px}.gogo-card .touch-pie{width:100px;border-width:4px}.gogo-card .touch-count{font-size:9px}
 
 
 /* Mode application : pendant une partie, le jeu occupe l'écran et masque les éléments de navigation non essentiels. */
@@ -1650,13 +1650,14 @@
 .touch-model[data-touch-layout="stack"] .touch-units-100,.touch-model[data-touch-layout="stack"] .touch-units-bar { display:grid; }
 .touch-model[data-touch-layout="grid"] .touch-units,.touch-model[data-touch-layout="grid"] .touch-pie-stack { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 
-.touch-pie{border-width:var(--touch-border-width,2px)}.touch-square-bar{border-width:var(--touch-border-width,2px)}.touch-square-100,.touch-square-9{outline:var(--touch-border-width,0px) solid var(--touch-border)}
+.touch-pie{border-width:var(--touch-border-width,2px)}.touch-square-bar{border-width:var(--touch-border-width,2px)}.touch-square-100,.touch-square-9{outline:var(--touch-border-width,0px) solid var(--white)}
 
 .touch-preview{transform:scale(var(--touch-size,1));transform-origin:top center}.touch-preview-100,.touch-preview-9,.touch-preview-bar{gap:var(--touch-gap,2px)}
 
 /* Réglages fins du Labo, partagés avec le moteur de jeu. */
 .touch-model { --touch-radius:8px; --touch-separator-width:2px; }
-.touch-model .touch-cell,.touch-model .touch-bar-cell { border-radius:var(--touch-radius); border:var(--touch-border-width,1px) var(--touch-border-style,solid) var(--touch-border); }
+.touch-model.touch-model .touch-bar-cell { border-radius:var(--touch-radius); border:var(--touch-border-width,0px) var(--touch-border-style,solid) var(--touch-border); }
+.touch-model .touch-cell { border-radius:var(--touch-radius); /* border:var(--touch-border-width,0px) var(--touch-border-style,solid) var(--touch-border); */ }
 .touch-model .touch-square-100,.touch-model .touch-square-9 { border-radius:var(--touch-radius); }
 .touch-model .touch-square-bar { border-radius:var(--touch-radius); }
 
