@@ -336,7 +336,7 @@
           {cells:[`${a*3}/${den*3}`,'Fraction équivalente (×3)']},
           {cells:[`?/${den*2}`,'Fraction équivalente (×2)']}
         ];
-        prompt='Les fractions restent équivalentes (×1, ×2, ×3) : trouve le numérateur manquant.';
+        prompt='Trouve le numérateur manquant.';
       } else if(contentId==='fraction-of'){
         const a=rand(1,den-1);
         ans=`${a}/${den}`;
@@ -357,7 +357,7 @@
           {cells:[`${a+b}/${den}`,'Fraction suivante']},
           {cells:[targetKind==='operand'?`${a+b}/${den} + ?/${den}`:`${a+b}/${den} + ${b}/${den}`,'?']}
         ];
-        prompt='Les numérateurs suivent une suite logique : additionne les fractions de même dénominateur pour compléter.';
+        prompt='Additionne les fractions de même dénominateur pour compléter.';
       }
       tableHeaders=['Fraction / opération','Information'];
     } else if(mode==='percentages'){
@@ -384,7 +384,7 @@
           {cells:[`${pcts[1]} % de ${base}`,String(val(pcts[1]))]},
           {cells:[targetKind==='operand'?`? % de ${base}`:`${pcts[2]} % de ${base}`,'?']}
         ];
-        prompt='Les pourcentages suivent une suite logique : appuie-toi sur les premières lignes pour compléter.';
+        prompt='Appuie-toi sur les premières lignes pour compléter.';
         tableHeaders=['Calcul','Valeur'];
       }
     } else if(mode==='exponents'){
@@ -412,7 +412,7 @@
         {cells:['Coordonnées de A',targetKind==='operand'?`(? ; ${y})`:'?']}
       ];
       tableHeaders=['Repère','Information'];
-      prompt="L'abscisse de B suit une suite logique à partir de celle de A : retrouve les coordonnées de A.";
+      prompt="Retrouve les coordonnées de A.";
     } else {
       if(mode==='common-multiples'){
         const a=rand(2,Math.min(12,max)),b=rand(2,Math.min(12,max));
@@ -435,7 +435,7 @@
             {cells:[`${divisor*q[1]} ÷ ${divisor}`,String(q[1])]},
             {cells:[targetKind==='operator'?`${divisor*q[2]} ? ${divisor}`:targetKind==='operand'?`? ÷ ${divisor}`:`${divisor*q[2]} ÷ ${divisor}`,'?']}
           ];
-          prompt='Les quotients suivent une suite logique : complète le tableau.';
+          prompt='Complète le tableau.';
         } else {
           const bMul=rand(2,Math.min(12,max));
           const hiA=Math.max(2,Math.floor(max/bMul));
@@ -448,7 +448,7 @@
             {cells:[`${as[1]} × ${bMul}`,String(as[1]*bMul)]},
             {cells:[targetKind==='operator'?`${as[2]} ? ${bMul}`:targetKind==='operand'?`? × ${bMul}`:`${as[2]} × ${bMul}`,'?']}
           ];
-          prompt='Les facteurs suivent une suite logique : complète le tableau.';
+          prompt='Complète le tableau.';
         }
         tableHeaders=['Calcul','Résultat'];
       } else {
@@ -466,7 +466,7 @@
           {cells:[`${as[1]} ${op} ${bs[1]}${suffix}`,String(res[1])]},
           {cells:[targetKind==='operator'?`${as[2]} ? ${bs[2]}${suffix}`:targetKind==='operand'?`? ${op} ${bs[2]}${suffix}`:`${as[2]} ${op} ${bs[2]}${suffix}`,'?']}
         ];
-        prompt='Chaque ligne suit la même règle et les nombres progressent en suite logique : complète le tableau.';
+        prompt='Complète le tableau.';
         tableHeaders=['Calcul','Résultat'];
       }
     }
@@ -594,14 +594,14 @@
     // Le modèle PGCD dédié force bien une question de diviseurs communs.
     if (selectedModel?.type === 'pgcdChoice') {
       const a=rand(4,rank<3?12:24),b=rand(4,rank<3?12:24),ans=gcd(a,b);
-      return tag({type:'choice',mode,askPpcm:false,a,b,ans,prompt:`Sélectionne le plus grand commun diviseur de ${a} et ${b}.`,subLabel:'PGCD',opts:shuffle(unique([ans,ans+1,Math.max(1,ans-1),ans+2]))});
+      return tag({type:'choice',mode,askPpcm:false,a,b,ans,prompt:`Sélectionne le plus grand diviseur commun  de ${a} et ${b}.`,subLabel:'PGCD',opts:shuffle(unique([ans,ans+1,Math.max(1,ans-1),ans+2]))});
     }
     // PPCM/PGCD : une partie des tirages utilise un curseur (commonSlider), le reste des choix.
     if (mode === 'common-multiples') {
       const limit = difficultyRank <= 1 ? 6 : difficultyRank <= 3 ? 10 : difficultyRank <= 5 ? 12 : 15;
       const a = rand(2, limit), b = rand(2, limit), askPpcm = Math.random() < 0.62;
       const answer = askPpcm ? lcm(a, b) : gcd(a, b);
-      const label = askPpcm ? 'plus petit commun multiple' : 'plus grand commun diviseur';
+      const label = askPpcm ? 'plus petit multiple commun ' : 'plus grand diviseur commun ';
       const wrong = unique([answer + Math.max(1, Math.min(a, b)), Math.max(1, answer - Math.max(1, gcd(a, b))), answer * 2]).filter(n => n !== answer);
       const opts = shuffle([answer, ...wrong].slice(0, 3));
       if (Math.random() < 0.45) {
