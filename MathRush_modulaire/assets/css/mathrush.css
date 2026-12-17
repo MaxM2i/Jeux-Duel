@@ -1561,7 +1561,7 @@
 .base-ten-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px auto;max-width:520px}
 .base-ten-board>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 5px;border:2px solid #e4e4e4;border-radius:16px;min-height:125px}
 .base-ten-board strong{font-size:22px}.base-ten-board span{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;min-height:54px;max-width:100%}.base-ten-board small{color:#68758b;font-weight:800}
-.base-ten-hundred{width:42px;height:42px;border:2px solid #138ac6;background:repeating-linear-gradient(0deg,transparent 0 7px,#138ac6 8px 9px),repeating-linear-gradient(90deg,#22a9e8 0 7px,#138ac6 8px 9px);border-radius:3px}
+.base-ten-hundred{width:62px;height:62px;border:2px solid #ffffff;background:repeating-linear-gradient(0deg,transparent 0 7px,#138ac6 8px 9px),repeating-linear-gradient(90deg,#22a9e8 0 7px,#138ac6 8px 9px);border-radius:3px}
 .base-ten-ten{width:10px;height:48px;border:1px solid #138ac6;background:repeating-linear-gradient(0deg,#27b0ec 0 7px,#138ac6 8px 9px);border-radius:2px}
 .base-ten-unit{width:12px;height:12px;border:1px solid #138ac6;background:#27b0ec;border-radius:2px}
 .base-ten-rounding-choices{align-items:stretch}.base-ten-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px}.base-ten-choice-blocks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:42px}.base-ten-rounding-preview{padding:18px;text-align:center;font-weight:850;color:var(--blue)}
@@ -1711,7 +1711,7 @@
 /* Écrans d'équivalence : choix entre deux représentations visuelles */
 .equivalent-visual-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
 .equivalent-visual-choice{min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
-.eq-square100{width:min(100%,150px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:3px;background:#dfe6f0;border-radius:8px}
+.eq-square100{width:min(80px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:3px;background:#dfe6f0;border-radius:8px;border:2px solid #aaa9e6;}
 .eq-square100 i{background:#fff;border:1px solid #cbd5e1;border-radius:1px}
 .eq-square100 i.on{background:#2588ed;border-color:#1769c7}
 .eq-squarebar{width:min(120px);height:105px;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;align-items:stretch}
