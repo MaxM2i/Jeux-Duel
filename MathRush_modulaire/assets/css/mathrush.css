@@ -1686,7 +1686,7 @@
    Chaque carré/barre conserve sa propre surface tactile entièrement accessible. */
 .touch-units-100,.touch-units-bar {
   display:flex !important; flex-wrap:wrap !important; align-items:flex-start;
-  justify-content:center; gap:12px 14px; position:relative; padding:0;
+  justify-content:center; gap:12px 14px; position:relative;
   overflow:visible; touch-action:pan-y;
 }
 .touch-units-100 > .touch-square-100,.touch-units-bar > .touch-square-bar {
@@ -1714,7 +1714,7 @@
 .eq-square100{width:min(100%,150px);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:3px;background:#dfe6f0;border-radius:8px}
 .eq-square100 i{background:#fff;border:1px solid #cbd5e1;border-radius:1px}
 .eq-square100 i.on{background:#2588ed;border-color:#1769c7}
-.eq-squarebar{width:min(100%,150px);height:105px;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;align-items:stretch}
+.eq-squarebar{width:min(120px);height:105px;display:grid;grid-template-columns:repeat(10,1fr);gap:3px;align-items:stretch}
 .eq-squarebar i{background:#fff;border:1px solid #aebbd0;border-radius:3px}
 .eq-squarebar i.on{background:#2588ed}
 .eq-pie{width:112px;aspect-ratio:1;border-radius:50%;border:2px solid #52647e;background:conic-gradient(#2588ed 0 calc(var(--filled)/var(--parts)*100%),#fff calc(var(--filled)/var(--parts)*100%) 100%);position:relative}
@@ -1730,7 +1730,7 @@
 /* Les représentations de valeurs supérieures à 100 empilent autant de modèles que nécessaire. */
 .eq-square100-stack,.eq-squarebar-stack{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}
 .eq-square100-stack .eq-square100,.eq-squarebar-stack .eq-squarebar{flex:0 0 auto}
-.eq-squarebar-stack .eq-squarebar{height:88px}
+.eq-squarebar-stack .eq-squarebar{height:48px}
 
 .mathrush-history-row{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
 .mathrush-history-row span{font-weight:900;font-variant-numeric:tabular-nums}
