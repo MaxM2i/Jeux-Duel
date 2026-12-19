@@ -408,18 +408,20 @@
       const mode2= rand(0,2);
       if(mode2===0){
         ans=y;
-      rows=[
-        {cells:targetKind==='operand'?[`${x+stepC*2} ; ${y}`,`x = ${x+stepC*2}`]:[`${x} ; ${y+stepC*2}`,`y = ${y+stepC*2}`]},
-        {cells:targetKind==='operand'?[`${x+stepC} ; ${y}`,`x = ${x+stepC}`]:[`${x} ; ${y+stepC}`,`y = ${y+stepC}`]},
-        {cells:targetKind==='operand'?[`${x} ; ${y}`,` x = ?`]:[`${x} ; ${y}`,` y = ?`]}
-      ];
+        rows=[
+          {cells:targetKind==='operand'?[`(${x+stepC*2} ; ${y})`,`x = ${x+stepC*2}`]:[`(${x} ; ${y+stepC*2})`, `y = ${y+stepC*2}`]},
+          {cells:targetKind==='operand'?[`(${x+stepC} ; ${y})`,`x = ${x+stepC}`]:[`(${x} ; ${y+stepC})`,`y = ${y+stepC}`]},
+          {cells:targetKind==='operand'?[`(${x} ; ${y})`,` x = ?`]:[`(${x} ; ${y})`,` y = ?`]}
+        ];
+        tableHeaders=['Repère','Réponse'];
       } else if(mode2===1){
         ans=x;
-      rows=[
-        {cells:[`${x+stepC*2} ; ${y}`,`x = ${x+stepC*2}`]},
-        {cells:[`${x+stepC} ; ${y}`,`x = ${x+stepC}`]},
-        {cells:[`${x} ; ${y}`,` x = ?`]}
-      ];
+        rows=[
+          {cells:[`(${x} ; ${y+stepC*2})`, `y = ${y+stepC*2}`]},
+          {cells:[`(${x+stepC} ; ${y})`, `x = ${x+stepC}`]},
+          {cells:[`(${x} ; ${y})`,` x = ?`]}
+        ];
+        tableHeaders=['Repère','Réponse'];
       }else{
         ans=targetKind==='operand'?x:`(${x} ; ${y})`;
         rows=[
@@ -427,8 +429,9 @@
           {cells:['Ordonnée de A',`y = ${y}`]},
           {cells:['Coordonnées de A',targetKind==='operand'?`(? ; ${y})`:'?']}
         ];
+        tableHeaders=['Repère','Information'];
       }
-      tableHeaders=['Repère','Information'];
+      
       prompt="Retrouve les coordonnées.";
     } else {
       if(mode==='common-multiples'){
