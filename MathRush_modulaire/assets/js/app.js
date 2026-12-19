@@ -510,7 +510,7 @@
                let label=exercise.prompt;
                let resultText=String(exercise.ans);
                if(exercise.type==='factorTree')label=`Décompose ${exercise.total} en facteurs`;
-               if(exercise.type==='ppcmChoice')label=`PPCM de ${exercise.a} et ${exercise.b}`;
+               if(exercise.type==='ppcmChoice')label=`Plus petit multiple commun de ${exercise.a} et ${exercise.b}`;
                if(exercise.type==='roundingTable')label=`Complète le tableau d’arrondis à ${exercise.unit} près`;
                if(exercise.type==='baseTenRounding')label=`Arrondis ${exercise.number} à la centaine près`;
                if(exercise.type==='baseTen')label=`Trouve la carte qui contient ${exercise.ans} blocs bleus`; 

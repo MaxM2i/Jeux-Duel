@@ -405,26 +405,55 @@
       const stepC=rand(1,Math.max(1,Math.floor(max/4)));
       const x=rand(1,Math.max(1,max-2*stepC));
       const y=rand(1,max);
-      ans=targetKind==='operand'?x:`(${x}; ${y})`;
+      const mode2= rand(0,2);
+      if(mode2===0){
+        ans=y;
       rows=[
-        {cells:['Abscisse de B',`x = ${x+stepC} = x de A + ${stepC}`]},
-        {cells:['Ordonnée de A',`y = ${y}`]},
-        {cells:['Coordonnées de A',targetKind==='operand'?`(? ; ${y})`:'?']}
+        {cells:targetKind==='operand'?[`${x+stepC*2} ; ${y}`,`x = ${x+stepC*2}`]:[`${x} ; ${y+stepC*2}`,`y = ${y+stepC*2}`]},
+        {cells:targetKind==='operand'?[`${x+stepC} ; ${y}`,`x = ${x+stepC}`]:[`${x} ; ${y+stepC}`,`y = ${y+stepC}`]},
+        {cells:targetKind==='operand'?[`${x} ; ${y}`,` x = ?`]:[`${x} ; ${y}`,` y = ?`]}
       ];
+      } else if(mode2===1){
+        ans=x;
+      rows=[
+        {cells:[`${x+stepC*2} ; ${y}`,`x = ${x+stepC*2}`]},
+        {cells:[`${x+stepC} ; ${y}`,`x = ${x+stepC}`]},
+        {cells:[`${x} ; ${y}`,` x = ?`]}
+      ];
+      }else{
+        ans=targetKind==='operand'?x:`(${x} ; ${y})`;
+        rows=[
+          {cells:['Abscisse de B',`x = ${x+stepC} = x de A + ${stepC}`]},
+          {cells:['Ordonnée de A',`y = ${y}`]},
+          {cells:['Coordonnées de A',targetKind==='operand'?`(? ; ${y})`:'?']}
+        ];
+      }
       tableHeaders=['Repère','Information'];
-      prompt="Retrouve les coordonnées de A.";
+      prompt="Retrouve les coordonnées.";
     } else {
       if(mode==='common-multiples'){
         const a=rand(2,Math.min(12,max)),b=rand(2,Math.min(12,max));
-        let op;
-        if(contentId==='common-multiple'){ans=lcm(a,b);op='PPCM';}else{ans=gcd(a,b);op='PGCD';}
+        const ajout=rand(1,Math.max(1,Math.floor((max-Math.max(a,b))/2)));
+        let op,ans2,ans3;
+        if(contentId==='common-multiple'){
+          ans=lcm(a,b);
+          ans2=lcm(a+ajout,b);
+          ans3=lcm(a+ajout*2,b);
+          op='PPCM';
+        }else{
+          ans=gcd(a,b);
+          ans2=gcd(a+ajout,b);
+          ans3=gcd(a+ajout*2,b);
+          op='PGCD';
+        }
+        console.log(`a=${a}, b=${b}, ajout=${ajout}, ans=${ans}`);
         rows=[
-          {cells:[targetKind==='operand'?'?':String(a),'Premier nombre']},
-          {cells:[String(b),'Deuxième nombre']},
-          {cells:[targetKind==='operator'?`${a} ? ${b}`:targetKind==='operand'?`? ${op} ${b}`:`${a} ${op} ${b}`,'?']}
+          {cells:[targetKind==='operand'?'?':String(a+ajout*2+','+b),String(ans3)]},
+          {cells:[String(a+ajout+','+b),String(ans2)]},
+          {cells:[targetKind==='operator'?`${a} ? ${b}`:targetKind==='operand'?`? ${op} ${b}`:`${a},${b}`,'?']}
         ];
-        tableHeaders=['Calcul / donnée','Étape'];
-        prompt='Lis les éléments du tableau et trouve la valeur demandée.';
+        tableHeaders=['Calcul / donnée',`${op=='PPCM'?'Plus petit multiple commun':'Plus grand diviseur commun'}`];
+        prompt=`Trouve le ${op=='PPCM'?'plus petit multiple commun':'plus grand diviseur commun'}`;
       } else if(mode==='multiplication-division'){
         if(contentId==='exact-division'){
           const divisor=rand(2,Math.min(9,max));
