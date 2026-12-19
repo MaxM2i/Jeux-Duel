@@ -503,7 +503,7 @@
       }
     }
       const step=typeof ans==='number'?Math.max(1,Math.round(Math.abs(ans)*.1)):1;
-      const stringDistractors=contentId==='decimal-value'?['0,25','0,5','0,75']:mode==='fractions'&&String(ans).includes('/')?[`${Math.max(0,Number(ans.split('/')[0])-1)}/${ans.split('/')[1]}`,`1/${ans.split('/')[1]}`,`2/${ans.split('/')[1]}`]:mode==='coordinates'?['(1; 1)','(2; 2)','(3; 3)']:mode==='percentages'&&String(ans).includes(':')?['1:1','2:1','3:2']:mode==='percentages'?['0%','10%','20%']:['+','−','×','÷','1','2','3'];
+      const stringDistractors=contentId==='decimal-value'?['0,25','0,5','0,75']:mode==='fractions'&&String(ans).includes('/')?[`${Math.max(0,Number(ans.split('/')[0])-1)}/${ans.split('/')[1]}`,`1/${ans.split('/')[1]}`,`2/${ans.split('/')[1]}`]:mode==='coordinates'?['('+rand(1,max)+' ; '+rand(1,max)+')','('+rand(1,max)+' ; '+rand(1,max)+')','('+rand(1,max)+' ; '+rand(1,max)+')']:mode==='percentages'&&String(ans).includes(':')?[rand(1,max)+':'+rand(1,max),rand(1,max)+':'+rand(1,max),rand(1,max)+':'+rand(1,max)]:mode==='percentages'?['0%','10%','20%']:['+','−','×','÷','1','2','3'];
       const opts=typeof ans==='number'?makeChoices(ans,step):shuffle(unique([ans,...stringDistractors]));
       const visual=mode==='coordinates'?`<div class=\"coordinate-grid\" style=\"--coord-x:${typeof ans==='string'?Number(ans.match(/\\d+/)?.[0]||3)*10:30}%;--coord-y:35%\"><i class=\"coordinate-point\"></i></div>`:undefined;
       return tag({type:'roundingTable',mode,unit:mode==='rounding'?(rank>=4?100:10):undefined,rows,tableHeaders,ans,opts,prompt,tableContentId:contentId,targetKind,targetRow,visual});
