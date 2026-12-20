@@ -572,7 +572,7 @@
         }
       }
       const opts=typeof ans==='number'?makeChoices(ans,step):shuffle([ans,...stringDistractors.slice(0,3)]);
-      const visual=mode==='coordinates'?`<div class=\"coordinate-grid\" style=\"--coord-x:${typeof ans==='string'?Number(ans.match(/\\d+/)?.[0]||3)*10:30}%;--coord-y:35%\"><i class=\"coordinate-point\"></i></div>`:undefined;
+      const visual=mode==='coordinates'?`<div class=\"coordinate-grid\" style=\"--coord-x:${typeof ans==='string'?Number(ans.match(/\\d+/)?.[0]||3)*10:30}%;--coord-y:35%\"></div>`:undefined;
       return tag({type:'roundingTable',mode,unit:mode==='rounding'?(rank>=4?100:10):undefined,rows,tableHeaders,ans,opts,prompt,tableContentId:contentId,targetKind,targetRow,visual});
     }
     if (selectedModel?.type === 'baseTen') {
