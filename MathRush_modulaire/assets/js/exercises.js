@@ -503,8 +503,75 @@
       }
     }
       const step=typeof ans==='number'?Math.max(1,Math.round(Math.abs(ans)*.1)):1;
-      const stringDistractors=contentId==='decimal-value'?['0,25','0,5','0,75']:mode==='fractions'&&String(ans).includes('/')?[`${Math.max(0,Number(ans.split('/')[0])-1)}/${ans.split('/')[1]}`,`1/${ans.split('/')[1]}`,`2/${ans.split('/')[1]}`]:mode==='coordinates'?['('+rand(1,max)+' ; '+rand(1,max)+')','('+rand(1,max)+' ; '+rand(1,max)+')','('+rand(1,max)+' ; '+rand(1,max)+')']:mode==='percentages'&&String(ans).includes(':')?[rand(1,max)+':'+rand(1,max),rand(1,max)+':'+rand(1,max),rand(1,max)+':'+rand(1,max)]:mode==='percentages'?['0%','10%','20%']:['+','−','×','÷','1','2','3'];
-      const opts=typeof ans==='number'?makeChoices(ans,step):shuffle(unique([ans,...stringDistractors]));
+      // Distracteurs textuels variés : toujours distincts de la bonne réponse,
+      // sans doublons, et avec trois propositions au minimum.
+      const answerText=String(ans).trim();
+      const stringDistractors=[];
+      const addStringDistractor=value=>{
+        const candidate=String(value).trim();
+        if(candidate && candidate!==answerText && !stringDistractors.includes(candidate)) stringDistractors.push(candidate);
+      };
+      if(mode==='fractions' && answerText.includes('/')) {
+        const [numText,denText]=answerText.split('/');
+        const numerator=Number(numText), denominator=Number(denText);
+        if(Number.isFinite(numerator)&&Number.isFinite(denominator)&&denominator>0) {
+          [numerator-2,numerator-1,numerator+1,numerator+2,1,2,3,denominator-1].forEach(n=>{
+            if(n>=0 && n<=denominator*2) addStringDistractor(`${n}/${denominator}`);
+          });
+          // Si le dénominateur est trop petit (ex. /1), varier aussi
+          // les dénominateurs pour garantir trois réponses distinctes.
+          [2,3,4,5,6,8,10,denominator+1,denominator+2].forEach(den=>{
+            [1,2,Math.max(1,Math.floor(den/2)),den-1].forEach(num=>{
+              if(num>=0 && num<=den) addStringDistractor(`${num}/${den}`);
+            });
+          });
+          for(let tries=0;stringDistractors.length<3&&tries<30;tries++) {
+            const den=rand(2,12), n=rand(0,den);
+            addStringDistractor(`${n}/${den}`);
+          }
+        }
+      } else if(mode==='coordinates') {
+        const match=answerText.match(/\(?\s*(-?\d+)\s*;\s*(-?\d+)\s*\)?/);
+        const x=match?Number(match[1]):null, y=match?Number(match[2]):null;
+        const coordMax=Math.max(2,Number(max)||10);
+        [[x===null?1:x+1,y===null?2:y],[x===null?2:x,y===null?1:y+1],[rand(1,coordMax),rand(1,coordMax)],[rand(1,coordMax),rand(1,coordMax)],[rand(1,coordMax),rand(1,coordMax)]]
+          .forEach(([a,b])=>addStringDistractor(`(${a} ; ${b})`));
+      } else if(mode==='percentages' && answerText.includes(':')) {
+        for(let tries=0;stringDistractors.length<3&&tries<40;tries++) {
+          const first=rand(1,99);
+          addStringDistractor(`${first}:${100-first}`);
+        }
+        [10,20,25,30,40,50,60,70,75,80,90].forEach(first=>addStringDistractor(`${first}:${100-first}`));
+      } else if(contentId==='decimal-value' || /,|\./.test(answerText)) {
+        const numeric=Number(answerText.replace(',','.'));
+        ['0,25','0,5','0,75','1,25','1,5','1,75','2,5','0,1','0,2','0,3','0,4','0,6','0,8']
+          .forEach(addStringDistractor);
+        if(Number.isFinite(numeric)) {
+          [numeric-0.2,numeric-0.1,numeric+0.1,numeric+0.2,numeric*2].filter(n=>n>=0)
+            .forEach(n=>addStringDistractor(n.toLocaleString('fr-FR',{maximumFractionDigits:2})));
+        }
+      } else {
+        const operatorMatch=answerText.match(/^\((.)\)(.*)$/);
+        if(operatorMatch) {
+          ['+','−','×','÷'].forEach(op=>addStringDistractor(`(${op})${operatorMatch[2]}`));
+        }
+        ['+','−','×','÷','1','2','3','4','5','6','7','8','9','10']
+          .forEach(addStringDistractor);
+      }
+      // Complète avec des valeurs sûres si une famille a peu de candidats.
+      for(let tries=0;stringDistractors.length<3&&tries<60;tries++) {
+        if(mode==='fractions' && answerText.includes('/')) {
+          const den=Number(answerText.split('/')[1])||10;
+          addStringDistractor(`${rand(0,den*2)}/${den}`);
+        } else if(mode==='percentages' && answerText.includes(':')) {
+          const n=rand(1,99); addStringDistractor(`${n}:${100-n}`);
+        } else if(mode==='coordinates') {
+          addStringDistractor(`(${rand(1,Math.max(2,max))} ; ${rand(1,Math.max(2,max))})`);
+        } else {
+          addStringDistractor(String(rand(0,100)));
+        }
+      }
+      const opts=typeof ans==='number'?makeChoices(ans,step):shuffle([ans,...stringDistractors.slice(0,3)]);
       const visual=mode==='coordinates'?`<div class=\"coordinate-grid\" style=\"--coord-x:${typeof ans==='string'?Number(ans.match(/\\d+/)?.[0]||3)*10:30}%;--coord-y:35%\"><i class=\"coordinate-point\"></i></div>`:undefined;
       return tag({type:'roundingTable',mode,unit:mode==='rounding'?(rank>=4?100:10):undefined,rows,tableHeaders,ans,opts,prompt,tableContentId:contentId,targetKind,targetRow,visual});
     }
