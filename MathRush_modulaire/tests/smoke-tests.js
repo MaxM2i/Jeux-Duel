@@ -243,8 +243,10 @@ modelCatalog.forEach((model,index)=>{model.weight=previousWeights[index];});
   const operation=context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo');
   const op=operation.contentLabel.match(/(\d+)\/(\d+) \+ (\d+)\/(\d+)/);
   assert.ok(op,'opération sur fractions absente');assert.equal(Number(op[1])+Number(op[3]),operation.ans,'addition de fractions incorrecte');
+  const decimalWeights=modelCatalog.map(model=>model.weight);modelCatalog.forEach(model=>{model.weight=model.id===touch.id?1:0;});
   touch.presentationIds=['square-100'];touch.contentIds=['decimal-value'];
-  const decimal=context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo');assert.ok(decimal.touchTarget>=50&&decimal.touchTarget<=200,'Carré 100 décimal doit pouvoir dépasser une unité à partir de 0,5');
+  const decimal=context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo');assert.equal(decimal.presentationId,'square-100');assert.ok(decimal.touchTarget>=50&&decimal.touchTarget<=200,'Carré 100 décimal doit pouvoir dépasser une unité à partir de 0,5');
+  modelCatalog.forEach((model,index)=>{model.weight=decimalWeights[index];});
   touch.presentationIds=['square-9'];touch.contentIds=['fraction-of'];touch.touchInteraction='fill';assert.equal(context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo').touchMode,'fill','mode tactile remplir non configurable');touch.touchInteraction='read';assert.equal(context.window.MathRushExercises.createSoloExercise('fractions',2,rand,shuffle,'solo').touchMode,'read','mode tactile prérempli non configurable');touch.touchInteraction='random';
   // Un modèle tactile accepte également un nombre ou une opération simple sans changer son renderer.
   for(const presentation of ['square-100','square-9']){
@@ -398,12 +400,15 @@ assert.equal(context.window.MathRushConfig.GAME_RULES.SPEED_BONUS_MAX,50);
 assert.ok(cssSource.includes('max-width:205px') && cssSource.includes('width:min(100%,130px)'), 'réduction du graphique de coordonnées absente');
 
 
-// Régression tactile : aucune unité à remplir ne doit être superposée à une autre.
+// Régression tactile : l'empilement visuel conserve les marges et le z-index calculés par le générateur.
 {
   const app=fs.readFileSync(`${__dirname}/../assets/js/app.js`,'utf8');
   const css=fs.readFileSync(`${__dirname}/../assets/css/mathrush.css`,'utf8');
-  assert.ok(app.includes('margin-top:${u*5}px'),'décalage visuel des unités sans superposition absent');
-  assert.ok(!app.includes('transform:translate(${u*12}px,${u*12}px)'),'ancienne superposition des carrés/barres encore présente');
-  assert.ok(css.includes('.touch-units-100,.touch-units-bar')&&css.includes('flex-wrap:wrap !important'),'les unités doivent être disposées sans recouvrement');
+  assert.ok(app.includes('margin-top:${-u*250}px') && app.includes('z-index:${units-u}'),'marges et z-index d’empilement des unités absents');
+  assert.ok(!app.includes('transform:translate(${u*12}px,${u*12}px)'),'ancienne superposition par transform encore présente');
+  assert.ok(css.includes('.touch-units-100,.touch-units-bar')&&css.includes('flex-wrap:wrap !important'),'les unités doivent rester dans une disposition responsive');
+  assert.ok(!css.includes('z-index:auto !important;'),'le CSS ne doit pas neutraliser le z-index défini par le générateur');
+  assert.ok(css.includes('body:has(.screen.active#solo)')&&css.includes('position:fixed; inset:0'),'le scroll de la page doit être bloqué pendant une partie sur mobile');
+  assert.ok(css.includes('overflow-y:auto; -webkit-overflow-scrolling:touch'),'le panneau du jeu doit garder un scroll interne si nécessaire');
   assert.ok(css.includes('.touch-visual-wrap > .touch-content { position:static'),'le contenu ne doit pas recouvrir les zones tactiles');
 }
