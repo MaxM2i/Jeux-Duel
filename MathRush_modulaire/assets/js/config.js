@@ -5,6 +5,7 @@
 
   // Règles du jeu regroupées ici : modifie ces valeurs pour équilibrer MathRush sans fouiller app.js.
   const GAME_RULES = Object.freeze({
+    NIVEAUX_GOGO_GAUCHE_DROITE: 5,
     EXERCISES_PER_SESSION: 15,
     LEVELS_PER_SECTION: 15,
     SECTIONS: 15,

@@ -50,7 +50,7 @@
          answerFeedbackObserver.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
          document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => show('home'));
          let saved = JSON.parse(localStorage.getItem('mathrush_app_save') || '{}');
-         const GAME_RULES = MathRushConfig.GAME_RULES || {EXERCISES_PER_SESSION:15,POINTS_CORRECT_ANSWER:100,STREAK_BONUS_PER_ANSWER:5,STREAK_BONUS_CAP:40,RESCUE_MIN_STREAK:20,RESCUE_POINT_COST:50,SPEED_BONUS_MAX:50,SPEED_BONUS_PER_SECOND:5,SPEED_STAR_THRESHOLDS_SECONDS:[2,4,6,8,10]};
+         const GAME_RULES = MathRushConfig.GAME_RULES || {NIVEAUX_GOGO_GAUCHE_DROITE: 5, EXERCISES_PER_SESSION: 15, POINTS_CORRECT_ANSWER: 100, STREAK_BONUS_PER_ANSWER: 5, STREAK_BONUS_CAP: 40, RESCUE_MIN_STREAK: 20, RESCUE_POINT_COST: 50, SPEED_BONUS_MAX: 50, SPEED_BONUS_PER_SECOND: 5, SPEED_STAR_THRESHOLDS_SECONDS: [2, 4, 6, 8, 10]};
          let section = saved.section || 1, level = saved.level || 1, points = saved.points || 0, done = saved.done || [], errors = saved.errors || [], soloLessons=saved.soloLessons||0, highScoreLessons=saved.highScoreLessons||0,friendGames=saved.friendGames||0,soloModeStats=saved.soloModeStats||{}, lifetimeBestStreak=saved.lifetimeBestStreak||0, currentGlobalStreak=Math.max(0,Number(saved.currentGlobalStreak)||0), rescueCount=Math.max(0,Number(saved.rescueCount)||0), rapidityStats=saved.rapidityStats||{totalMs:0,count:0,fastestMs:0,slowestMs:0,bonusPoints:0};
          function createTimingStats(){return{totalMs:0,count:0,fastestMs:0,slowestMs:0,bonusPoints:0};}
          // Récompense continue : 50 points à 0 s, puis 5 points de moins par seconde. Les étoiles suivent des seuils stricts.
@@ -563,7 +563,7 @@
             const board=$('gogoBoard');board.innerHTML='';
             const first=gogoQueue.splice(0,4);
             let cards;
-            if(gogoLevel<=3){
+            if(gogoLevel<=GAME_RULES.NIVEAUX_GOGO_GAUCHE_DROITE){
                // Premiers niveaux : calculs à gauche, réponses à droite.
                const left=shuffle(first.map(pair=>gogoCardFor(pair,'calc')));
                const right=shuffle(first.map(pair=>gogoCardFor(pair,'result')));
@@ -607,7 +607,7 @@
             empty.forEach(slot=>{
                let candidates=gogoReplacementCandidates();
                if(!candidates.length)return;
-               if(gogoLevel<=3){
+               if(gogoLevel<=GAME_RULES.NIVEAUX_GOGO_GAUCHE_DROITE){
                   const slotIndex=Array.from(board.children).indexOf(slot);
                   const wantedKind=slotIndex%2===0?'calc':'result';
                   const sameColumn=candidates.filter(card=>card.kind===wantedKind&&!usedPairs.has(card.pair));
