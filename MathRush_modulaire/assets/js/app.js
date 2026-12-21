@@ -486,7 +486,7 @@
          function renderQuests(){const items=[{title:'Termine 3 leçons',n:Math.min(3,soloLessons),goal:3},{title:'Obtiens au moins 90 % dans 3 leçons',n:Math.min(3,highScoreLessons),goal:3},{title:'Trouve 10 paires dans Duo à gogo',n:Math.min(10,Number(localStorage.getItem('mathrush_gogo_best')||0)),goal:10},{title:'Lance une partie avec un ami',n:Math.min(1,friendGames),goal:1}];$('questList').innerHTML=items.map(x=>`<div class="quest-row"><b>${x.title}</b><div class="quest-progress"><i style="width:${x.n/x.goal*100}%"></i></div><small>${x.n}/${x.goal}</small></div>`).join('');$('pathQuestPreview').innerHTML=items.slice(0,2).map(x=>`<div class="quest-preview">${x.title}<b>${x.n}/${x.goal}</b></div>`).join('');}
          function renderReview(){$('reviewList').innerHTML=errors.length?errors.map((e,i)=>`<div class="review-item"><b>${i+1}. ${e.question}</b><p>Réponse : <strong>${e.answer}</strong></p><small>${e.tip}</small></div>`).join(''):'<div class="strategy-tip">Aucune erreur enregistrée. Continue comme ça !</div>';$('reviewPractice').disabled=!errors.length;}
          $('reviewBack').onclick=()=>{renderPath();show('pathScreen');};$('reviewPractice').onclick=()=>{if(!errors.length)return;let idx=0;const ask=()=>{const e=errors[idx%errors.length];$('reviewList').innerHTML=`<div class="review-item"><b>${e.question}</b><small>${e.tip}</small></div><input class="field" id="reviewTry" inputmode="numeric" placeholder="Ta réponse"><button class="btn btn-main full" id="reviewCheck">Vérifier</button><p id="reviewResult"></p>`;$('reviewCheck').onclick=()=>{const ok=String($('reviewTry').value).trim()===String(e.answer);$('reviewResult').textContent=ok?'Bravo, tu as corrigé cette erreur !':`Pas encore : la réponse est ${e.answer}. Relis l’astuce puis réessaie.`;$('reviewResult').className=ok?'good':'bad';if(ok){errors.splice(idx%errors.length,1);persist();setTimeout(()=>{if(errors.length){idx++;ask();}else renderReview();},650);}};};ask();};
-         let gogoTimer=null,gogoRemaining=90,gogoPairs=0,gogoBusy=false,gogoTarget=24,gogoQueue=[],gogoSelected=[],gogoIntroduced=new Set(),gogoAllPairs=[],gogoRecentMatchedPairs=[],gogoLevel=1,gogoStartedAt=0,gogoElapsedMs=0,gogoResumeAt=0,gogoPaused=false,gogoMathMode='quick',gogoTimingStats=createTimingStats(),gogoLastPairAt=0;
+         let gogoTimer=null,gogoRemaining=90,gogoPairs=0,gogoBusy=false,gogoTarget=24,gogoQueue=[],gogoSelected=[],gogoIntroduced=new Set(),gogoAllPairs=[],gogoLevel=1,gogoStartedAt=0,gogoElapsedMs=0,gogoResumeAt=0,gogoPaused=false,gogoMathMode='quick',gogoTimingStats=createTimingStats(),gogoLastPairAt=0;
          const GOGO_PROGRESS_KEY='mathrush_gogo_progress_v2';
          const GOGO_PAUSE_KEY='mathrush_gogo_paused_v1';
          function readGogoProgress(){try{return JSON.parse(localStorage.getItem(GOGO_PROGRESS_KEY)||'{}');}catch(_){return {};}}
@@ -496,7 +496,7 @@
          function renderGogoLevels(){const unlocked=gogoUnlockedLevel();$('gogoLevelList').innerHTML=Array.from({length:unlocked},(_,i)=>{const level=i+1;const record=Number(localStorage.getItem(`mathrush_gogo_time_${gogoMathMode}_${level}`)||0);return `<button type="button" class="gogo-level${level===gogoLevel?' selected':''}" data-gogo-level="${level}"><b>Niveau ${level}</b><small>${record?`Record : ${formatGogoTime(record)}`:'À découvrir'}</small></button>`;}).join('');$('gogoLevelList').querySelectorAll('[data-gogo-level]').forEach(button=>button.onclick=()=>{gogoLevel=Number(button.dataset.gogoLevel);renderGogoLevels();resetGogo();});}
          function setGogoMode(mode){gogoMathMode=mode;gogoLevel=gogoUnlockedLevel();renderGogoLevels();resetGogo();}
          function resetGogo(){
-            localStorage.removeItem(GOGO_PAUSE_KEY);clearInterval(gogoTimer);gogoTimer=null;gogoRemaining=90;gogoPairs=0;gogoBusy=false;gogoQueue=[];gogoSelected=[];gogoIntroduced=new Set();gogoRecentMatchedPairs=[];gogoPaused=false;gogoElapsedMs=0;gogoResumeAt=0;gogoTimingStats=createTimingStats();gogoLastPairAt=Date.now();
+            localStorage.removeItem(GOGO_PAUSE_KEY);clearInterval(gogoTimer);gogoTimer=null;gogoRemaining=90;gogoPairs=0;gogoBusy=false;gogoQueue=[];gogoSelected=[];gogoIntroduced=new Set();gogoPaused=false;gogoElapsedMs=0;gogoResumeAt=0;gogoTimingStats=createTimingStats();gogoLastPairAt=Date.now();
             const target=24+Math.min(16,(gogoLevel-1)*2),seconds=Math.max(45,90-(gogoLevel-1)*4);gogoRemaining=seconds;gogoTarget=target;$('gogoTime').textContent=String(seconds);$('gogoScore').textContent='0';$('gogoTarget').textContent=String(target);$('gogoDifficulty').textContent=`Niveau ${gogoLevel}`;
             $('gogoProgressFill').style.width='0%';['gogoStar1','gogoStar2','gogoStar3'].forEach(id=>$(id).classList.remove('earned'));
             $('gogoFeedback').className='feedback';$('gogoFeedback').textContent='';$('gogoStart').style.display='block';$('gogoBoard').innerHTML='';$('gogoSetupControls').hidden=false;$('gogoGamePanel').hidden=false;$('gogoResultPanel').hidden=true;$('gogoPausePanel').hidden=true;$('gogoPause').hidden=true;$('duoGogo').classList.remove('gogo-playing');
@@ -507,15 +507,11 @@
             while(pairs.length<count&&attempts<count*30){
                attempts++;
                const exercise=window.MathRushExercises.createSoloExercise(gogoMathMode,rank,rand,shuffle,'gogo');
-               // Duo à gogo doit respecter strictement la catégorie sélectionnée.
-               // Certains modèles legacy peuvent remonter avec un type incompatible :
-               // on les écarte plutôt que d'afficher un énoncé d'une autre matière.
+               // Le Duo à gogo ne doit recevoir que des exercices compatibles avec
+               // la catégorie choisie et transformables en une paire calcul/réponse.
                if(!exercise || (gogoMathMode!=='mixed' && exercise.mode && exercise.mode!==gogoMathMode))continue;
-               // Les tableaux n'ont pas leur représentation complète dans les cartes Duo :
-               // on ne les transforme jamais en simple intitulé trompeur.
-               if(exercise.type==='roundingTable')continue;
-               if(gogoMathMode!=='rounding' && exercise.type==='baseTenRounding')continue;
-               if(String(exercise.prompt||'').includes('undefined'))continue;
+               if(exercise.type==='roundingTable')continue; // Un tableau complet ne tient pas sur une carte.
+               if((exercise.type==='round'||exercise.type==='baseTenRounding')&&gogoMathMode!=='rounding')continue;
                let label=exercise.prompt;
                let resultText=String(exercise.ans);
                if(exercise.type==='factorTree')label=`Décompose ${exercise.total} en facteurs`;
@@ -536,6 +532,7 @@
                if(!label&&exercise.mode==='percentages')label=`${exercise.pct} % de ${exercise.base}`;
                if(!label&&exercise.type==='commonSlider')label=exercise.expression?`Place ${exercise.expression} sur la règle graduée`:`${exercise.label} de ${exercise.a} et ${exercise.b}`;
                if(!label)label=`${exercise.mode} : ${exercise.a??''} ${exercise.op??''} ${exercise.b??''} = ?`;
+               if(typeof label!=='string'||/undefined|null/.test(label)||!String(resultText).trim()||String(resultText)==='undefined')continue;
                const result=resultText,key=`${label}|${result}`;
                if(seen.has(key))continue;
                // La clé de correspondance suit la réponse réellement affichée,
@@ -567,16 +564,14 @@
             const first=gogoQueue.splice(0,4);
             let cards;
             if(gogoLevel<=3){
-               // Aux premiers niveaux : calculs dans la colonne gauche,
-               // réponses dans la colonne droite. Les deux colonnes sont mélangées indépendamment.
-               const calculations=shuffle(first.map(pair=>gogoCardFor(pair,'calc')));
-               const results=shuffle(first.map(pair=>gogoCardFor(pair,'result')));
-               cards=calculations.flatMap((card,index)=>[card,results[index]]);
+               // Premiers niveaux : calculs à gauche, réponses à droite.
+               const left=shuffle(first.map(pair=>gogoCardFor(pair,'calc')));
+               const right=shuffle(first.map(pair=>gogoCardFor(pair,'result')));
+               cards=left.flatMap((card,index)=>[card,right[index]]);
             }else{
                cards=shuffle(first.flatMap(pair=>[gogoCardFor(pair,'calc'),gogoCardFor(pair,'result')]));
             }
             cards.forEach(card=>{gogoIntroduced.add(`${card.pair}:${card.kind}`);board.appendChild(makeGogoSlot(card));});
-            syncGogoQueue();
          }
          function syncGogoQueue(){
             while(gogoQueue.length){
@@ -606,13 +601,18 @@
             return candidates;
          }
          function refillGogoSlots(slots){
+            const board=$('gogoBoard');
             const empty=shuffle(slots.filter(slot=>slot&&slot.isConnected&&!slot.querySelector('.gogo-card')));
             const usedPairs=new Set();
             empty.forEach(slot=>{
                let candidates=gogoReplacementCandidates();
                if(!candidates.length)return;
-               // Si deux cases sont à remplir, privilégie deux duos différents pour ne pas
-               // faire apparaître systématiquement les deux éléments d'une même paire ensemble.
+               if(gogoLevel<=3){
+                  const slotIndex=Array.from(board.children).indexOf(slot);
+                  const wantedKind=slotIndex%2===0?'calc':'result';
+                  const sameColumn=candidates.filter(card=>card.kind===wantedKind&&!usedPairs.has(card.pair));
+                  if(sameColumn.length)candidates=sameColumn;
+               }
                const diversified=candidates.filter(card=>!usedPairs.has(card.pair));
                if(diversified.length)candidates=diversified;
                const card=candidates[Math.floor(Math.random()*candidates.length)];
@@ -643,49 +643,17 @@
                const pairElapsed=Date.now()-(gogoLastPairAt||Date.now());recordTiming(gogoTimingStats,pairElapsed,0);recordTiming(rapidityStats,pairElapsed,0);gogoLastPairAt=Date.now();
                a.classList.add('matched');c.classList.add('matched');
                a.disabled=true;c.disabled=true;
-               // Ne conserver visuellement que les 8 dernières paires trouvées.
-               const matchedPairId=String(a.dataset.pair);
-               gogoRecentMatchedPairs=gogoRecentMatchedPairs.filter(id=>String(id)!==matchedPairId);
-               gogoRecentMatchedPairs.push(matchedPairId);
-               while(gogoRecentMatchedPairs.length>8){
-                  const expiredPair=gogoRecentMatchedPairs.shift();
-                  Array.from($('gogoBoard').children).forEach(slot=>{
-                     const card=slot.querySelector('.gogo-card');
-                     if(card&&card.classList.contains('matched')&&String(card.dataset.pair)===String(expiredPair))slot.remove();
-                  });
-               }
                $('gogoFeedback').className='feedback';$('gogoFeedback').textContent='';
-               // Les paires trouvées restent sur le plateau, grisées et désactivées.
-               // On ajoute deux nouvelles cartes au lieu de recycler les emplacements.
+               // La paire reste grisée plus longtemps, mais ne bloque plus les autres cartes.
+               const emptySlots=[a.parentElement,c.parentElement];
                gogoPairs++;$('gogoScore').textContent=gogoPairs;updateGogoProgress();gogoSelected=[];gogoBusy=false;
                const completedAt=gogoPairs>=gogoTarget?Date.now():0;
                if(completedAt&&gogoTimer){gogoElapsedMs+=Math.max(0,completedAt-gogoResumeAt);clearInterval(gogoTimer);gogoTimer=null;}
                setTimeout(()=>{
+                  emptySlots.forEach(slot=>slot.replaceChildren());
                   if(completedAt){finishGogo(true,completedAt);return;}
-                  if(gogoRemaining>0){
-                     const board=$('gogoBoard');
-                     let newSlots;
-                     if(gogoLevel<=3){
-                        // Une nouvelle carte-calcul à gauche et une carte-réponse à droite.
-                        newSlots=[makeGogoSlot(null),makeGogoSlot(null)];
-                        board.appendChild(newSlots[0]);board.appendChild(newSlots[1]);
-                        const candidates=gogoReplacementCandidates();
-                        const calc=candidates.filter(card=>card.kind==='calc');
-                        const result=candidates.filter(card=>card.kind==='result');
-                        const pickCard=list=>list.length?list[Math.floor(Math.random()*list.length)]:null;
-                        const left=pickCard(calc);
-                        const otherResults=result.filter(card=>!left||card.pair!==left.pair);
-                        const right=pickCard(otherResults.length?otherResults:result);
-                        if(left){gogoIntroduced.add(`${left.pair}:${left.kind}`);newSlots[0].replaceChildren(makeGogoCard(left));}
-                        if(right){gogoIntroduced.add(`${right.pair}:${right.kind}`);newSlots[1].replaceChildren(makeGogoCard(right));}
-                        syncGogoQueue();
-                     }else{
-                        newSlots=[makeGogoSlot(null),makeGogoSlot(null)];
-                        board.appendChild(newSlots[0]);board.appendChild(newSlots[1]);
-                        refillGogoSlots(newSlots);
-                     }
-                  }
-               },650);
+                  if(gogoRemaining>0)refillGogoSlots(emptySlots);
+               },1450);
             }else{
                a.classList.add('answer-wrong');c.classList.add('answer-wrong');$('gogoFeedback').className='feedback';$('gogoFeedback').textContent='';
                setTimeout(()=>{a.classList.remove('selected','answer-wrong');c.classList.remove('selected','answer-wrong');gogoSelected=[];gogoBusy=false;},1100);
@@ -696,12 +664,12 @@
          }
          function savePausedGogo(){
             const board=Array.from($('gogoBoard').children).map(slot=>{const card=slot.querySelector('.gogo-card');return card?{pair:card.dataset.pair,kind:card.dataset.kind,matchValue:card.dataset.matchValue,text:card.textContent,matched:card.classList.contains('matched')}:null;});
-            localStorage.setItem(GOGO_PAUSE_KEY,JSON.stringify({mode:gogoMathMode,level:gogoLevel,remaining:gogoRemaining,pairs:gogoPairs,target:gogoTarget,elapsed:gogoElapsedMs,timing:gogoTimingStats,lastPairAt:gogoLastPairAt,allPairs:gogoAllPairs,queue:gogoQueue,introduced:[...gogoIntroduced],recentMatchedPairs:gogoRecentMatchedPairs,board}));
+            localStorage.setItem(GOGO_PAUSE_KEY,JSON.stringify({mode:gogoMathMode,level:gogoLevel,remaining:gogoRemaining,pairs:gogoPairs,target:gogoTarget,elapsed:gogoElapsedMs,timing:gogoTimingStats,lastPairAt:gogoLastPairAt,allPairs:gogoAllPairs,queue:gogoQueue,introduced:[...gogoIntroduced],board}));
          }
          function restorePausedGogo(){
             let state;try{state=JSON.parse(localStorage.getItem(GOGO_PAUSE_KEY)||'null');}catch(_){state=null;}
             if(!state||!Array.isArray(state.board)||!state.board.length)return false;
-            gogoMathMode=state.mode||'quick';gogoLevel=Number(state.level)||1;gogoRemaining=Number(state.remaining)||1;gogoPairs=Number(state.pairs)||0;gogoTarget=Number(state.target)||24;gogoElapsedMs=Number(state.elapsed)||0;gogoTimingStats=state.timing||createTimingStats();gogoLastPairAt=Date.now();gogoAllPairs=Array.isArray(state.allPairs)?state.allPairs:[];gogoQueue=Array.isArray(state.queue)?state.queue:[];gogoIntroduced=new Set(state.introduced||[]);gogoRecentMatchedPairs=Array.isArray(state.recentMatchedPairs)?state.recentMatchedPairs.slice(-8):[...new Set((state.board||[]).filter(card=>card&&card.matched).map(card=>String(card.pair)))].slice(-8);gogoSelected=[];gogoBusy=false;gogoPaused=true;
+            gogoMathMode=state.mode||'quick';gogoLevel=Number(state.level)||1;gogoRemaining=Number(state.remaining)||1;gogoPairs=Number(state.pairs)||0;gogoTarget=Number(state.target)||24;gogoElapsedMs=Number(state.elapsed)||0;gogoTimingStats=state.timing||createTimingStats();gogoLastPairAt=Date.now();gogoAllPairs=Array.isArray(state.allPairs)?state.allPairs:[];gogoQueue=Array.isArray(state.queue)?state.queue:[];gogoIntroduced=new Set(state.introduced||[]);gogoSelected=[];gogoBusy=false;gogoPaused=true;
             renderSharedMathModeCards('gogoMathModes',gogoMathMode,setGogoMode);renderGogoLevels();$('gogoTime').textContent=String(gogoRemaining);$('gogoScore').textContent=String(gogoPairs);$('gogoTarget').textContent=String(gogoTarget);$('gogoDifficulty').textContent=`Niveau ${gogoLevel}`;$('gogoProgressFill').style.width=`${Math.min(100,gogoPairs/gogoTarget*100)}%`;
             [1,2,3].forEach(n=>$(`gogoStar${n}`).classList.toggle('earned',gogoPairs>=Math.ceil(gogoTarget*n/3)));
             $('gogoBoard').innerHTML='';state.board.forEach(card=>{const slot=document.createElement('div');slot.className='gogo-slot';if(card){const b=makeGogoCard(card);if(card.matched){b.classList.add('matched');b.disabled=true;}slot.appendChild(b);} $('gogoBoard').appendChild(slot);});

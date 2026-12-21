@@ -1360,7 +1360,7 @@
 #duoGogo.gogo-playing #gogoGamePanel>.kicker,#duoGogo.gogo-playing #gogoTitle,#duoGogo.gogo-playing .gogo-tip{display:none}
 #duoGogo.gogo-playing .gogo-head{flex:0 0 auto;margin:2px 0 8px;gap:10px}
 #duoGogo.gogo-playing .duogogo-stats{flex:0 0 auto;padding:8px 10px;font-size:clamp(14px,4vw,18px)}
-#duoGogo.gogo-playing .gogo-board{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(105px,auto);align-content:start;gap:clamp(6px,2vw,10px);margin:10px 0;padding:2px 3px 8px;scrollbar-width:thin}
+#duoGogo.gogo-playing .gogo-board{flex:1 1 0;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(6px,2vw,10px);margin:10px 0}
 #duoGogo.gogo-playing .gogo-slot{min-height:0;height:100%}
 #duoGogo.gogo-playing .gogo-card{height:100%;min-height:0;padding:5px;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4.5vw,27px);border-width:2px;border-radius:16px;box-shadow:0 4px 0 #e5e5e5}
 #duoGogo.gogo-playing .gogo-card.matched{box-shadow:0 3px 0 #d8d8d8}
