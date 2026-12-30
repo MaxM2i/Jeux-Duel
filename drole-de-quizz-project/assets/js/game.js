@@ -2187,7 +2187,7 @@
       render();
    };
    $('startLocal').onclick = () => { if (!selectedTopic) { alert('Choisis une thématique.'); return } if (activeGameMode !== 'challenge') return; startGame() };
-   window.addEventListener('jeux:bot-challenge-request',event=>{const detail=event.detail||{};if(detail.game!=='drole-de-quizz'||!detail.bot)return;dqBot=detail.bot;clearTimeout(dqBotTimer);activeGameMode='challenge';solo=false;selectedTopic=TOPICS[Math.floor(Math.random()*TOPICS.length)].id;$('challengePlayMode').value='local';$('advanceRule').value='allAnswered';$('playerCount').value='2';$('setupModeLabel').textContent='Défi à deux · contre un bot';show('setup');drawNames();const names=[...document.querySelectorAll('#names .pname')];if(names[0])names[0].value=defaultMultiName()||'Toi';if(names[1])names[1].value=dqBot.name;$('startLocal').click();});
+   window.addEventListener('jeux:bot-challenge-request',event=>{const detail=event.detail||{};if(detail.game!=='drole-de-quizz'||!detail.bot)return;dqBot=detail.bot;clearTimeout(dqBotTimer);activeGameMode='challenge';solo=false;selectedTopic=TOPICS[Math.floor(Math.random()*TOPICS.length)].id;$('challengePlayMode').value='local';$('advanceRule').value=detail.option==='premiere-bonne-reponse'?'firstCorrect':detail.option==='plus-rapide'?'fastestBonus':'allAnswered';$('playerCount').value='2';$('setupModeLabel').textContent='Défi à deux · contre un bot';show('setup');drawNames();const names=[...document.querySelectorAll('#names .pname')];if(names[0])names[0].value=defaultMultiName()||'Toi';if(names[1])names[1].value=dqBot.name;$('startLocal').click();});
 
 
    // ===== Multijoueur en ligne synchronisé (hôte autoritaire, jusqu'à 8 joueurs) =====

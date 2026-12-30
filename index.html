@@ -98,6 +98,11 @@
       <article class="stat-game-card"><div class="stat-game-icon answer-icon">💬</div><div><h3>Réponse-Moi !</h3><p>Chargement des statistiques…</p></div></article>
       <article class="stat-game-card"><div class="stat-game-icon math-icon">⚡</div><div><h3>MathRush</h3><p>Chargement des statistiques…</p></div></article>
     </div>
+    <section class="leaderboard-section" aria-labelledby="leaderboardTitle">
+      <div class="section-head"><div><h2 id="leaderboardTitle">Classements Jeux Créamaxx</h2><p>Classements partagés entre les joueurs connectés, bots compris lorsqu’ils sont présents dans le jeu.</p></div></div>
+      <div class="leaderboard-controls"><label class="sr-only" for="leaderboardCategory">Catégorie du classement</label><select id="leaderboardCategory"><option value="general">Général</option><option value="mathrush">MathRush</option><option value="drole-de-quizz">Drôle de Quizz</option><option value="reponse-moi">Réponse-Moi</option><option value="solo">Solo</option><option value="defis">Défis</option><option value="multijoueur">Multijoueur</option></select></div>
+      <div id="portalLeaderboard" class="portal-leaderboard"><p class="platform-muted">Connecte-toi et applique la migration de classements pour afficher le classement partagé.</p></div>
+    </section>
     <p class="dashboard-footnote">Les statistiques locales ne sont visibles que sur ce navigateur. Les statistiques cloud dépendent de la connexion et des tables Supabase activées pour chaque jeu.</p>
   </section>
 

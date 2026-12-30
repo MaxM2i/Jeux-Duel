@@ -123,6 +123,24 @@
     if ($('portalGameStats')) $('portalGameStats').innerHTML = html;
     if ($('portalStatsSync')) $('portalStatsSync').textContent = 'Mis à jour · ' + new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   }
+
+  const LEADERBOARD_LABELS={general:'Classement général',mathrush:'MathRush', 'drole-de-quizz':'Drôle de Quizz','reponse-moi':'Réponse-Moi',solo:'Solo',defis:'Défis',multijoueur:'Multijoueur'};
+  async function loadLeaderboard(){
+    const box=$('portalLeaderboard'),select=$('leaderboardCategory');if(!box)return;
+    const category=select?.value||'general',client=window.JeuxPlatform?.client;
+    if(!client){box.innerHTML='<p class="platform-muted">Connecte-toi pour consulter le classement partagé.</p>';return;}
+    const user=await window.JeuxPlatform.getUser?.();if(!user){box.innerHTML='<p class="platform-muted">Connecte-toi pour consulter le classement partagé.</p>';return;}
+    box.innerHTML='<p class="platform-muted">Chargement du classement…</p>';
+    const {data,error}=await client.rpc('get_jeux_leaderboard',{p_category:category,p_limit:50});
+    if(error){box.innerHTML='<p class="platform-muted">Classement indisponible. Vérifie que la migration <code>20261230_challenges_leaderboards.sql</code> a été exécutée dans Supabase.</p>';return;}
+    const rows=(data||[]).map((r,i)=>({...r,rank:i+1,isBot:false}));
+    const bots=window.JeuxPresence?.bots||[];
+    const botRows=bots.filter(b=>category==='general'||category==='defis'||b.favorite===category).filter(b=>category!=='solo'&&category!=='multijoueur').map(b=>({user_id:b.id,display_name:b.name,avatar:b.avatar,score:category==='general'?Number(b.wins||0)*100+Number(b.streak||0):Number(b.wins||0),games:Number(b.wins||0)+Number(b.losses||0),isBot:true})).filter(b=>b.games>0);
+    rows.push(...botRows);rows.sort((a,b)=>Number(b.score)-Number(a.score)||Number(b.games)-Number(a.games));
+    const visible=rows.slice(0,30);
+    box.innerHTML=visible.length?`<div class="leaderboard-table">${visible.map((r,i)=>`<div class="leaderboard-row"><b class="leaderboard-rank">${i+1}</b><span class="leaderboard-avatar">${r.avatar?`<img src="${safeText(/^https?:|^data:image/i.test(r.avatar)?r.avatar:AVATAR_BASE+encodeURIComponent(String(r.avatar).split('/').pop()))}" alt="">`:'🙂'}</span><span class="leaderboard-player"><strong>${safeText(r.display_name||'Joueur')}${r.isBot?' <small class="bot-tag">BOT</small>':''}</strong><small>${Number(r.games||0)} ${category==='solo'||category==='defis'||category==='multijoueur'?'parties':'activités'}</small></span><b class="leaderboard-score">${Number(r.score||0).toLocaleString('fr-FR')}</b></div>`).join('')}</div>`:'<p class="platform-muted">Aucun résultat enregistré pour cette catégorie.</p>';
+  }
+
   function savePortalProfile(patch){const profile=ensurePortalProfile();Object.assign(profile,patch);profile.name=String(profile.name||'Joueur').trim().slice(0,18)||'Joueur';profile.pseudo=profile.name;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));window.dispatchEvent(new CustomEvent('jeux-profile-updated',{detail:{profile}}));if(window.JeuxPlatform?.syncProfile)window.JeuxPlatform.syncProfile().catch(()=>{});const feedback=$('portalProfileFeedback');if(feedback)feedback.textContent='Profil enregistré et partagé avec les jeux.';refresh();}
   async function encodePortalAvatar(file){if(!file||!file.type.startsWith('image/'))throw new Error('Choisis une image.');if(file.size>15*1024*1024)throw new Error('Image trop volumineuse (15 Mo maximum).');const bitmap=await createImageBitmap(file),scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('Image illisible.')),'image/webp',.82));return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Lecture impossible.'));reader.readAsDataURL(blob);});}
   function bindProfileEditor(){const save=$('portalSaveName'),input=$('portalNameInput'),file=$('portalAvatarFile');if(save&&input)save.onclick=()=>savePortalProfile({name:input.value});if(input)input.addEventListener('keydown',e=>{if(e.key==='Enter')save?.click();});if(file)file.onchange=async()=>{try{const avatar=await encodePortalAvatar(file.files?.[0]);if(avatar)savePortalProfile({avatar:'custom',customAvatar:avatar,custom_avatar:avatar});}catch(error){const feedback=$('portalProfileFeedback');if(feedback)feedback.textContent=error.message;}finally{file.value='';}};}
@@ -136,6 +154,7 @@
   });
   window.addEventListener('focus', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-  document.addEventListener('DOMContentLoaded', ()=>{bindProfileEditor();refresh();});
+  document.addEventListener('DOMContentLoaded', ()=>{bindProfileEditor();refresh();$('leaderboardCategory')?.addEventListener('change',loadLeaderboard);loadLeaderboard();});
+  window.addEventListener('jeux-auth-changed',loadLeaderboard);window.addEventListener('focus',loadLeaderboard);
   refresh();
 })();
