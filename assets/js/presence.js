@@ -5,6 +5,48 @@
 (() => {
   'use strict';
   if (window.JeuxPresence) return;
+  const DEFAULT_AVATARS = [
+      '08d694a0343943d7d0b58c1a9c17b525.jpg',
+      '3d-rendering-cartoon-man-beach.jpg',
+      '3e41eb054e1de1da0adf117bcd0ef515.jpg',
+      '45bdf75eb0c698f62db653228a6c9528.jpg',
+      '5916012f876c456afd9404f2d4d6b4c8.jpg',
+      '825972f6e645e88ef00ca763c6660cc2.jpg',
+      '870714d34d7b5e28d7e754c0c5b0d3e6.jpg',
+      '8c7fbf419e03b81cab48b949cc5fb8b3.jpg',
+      'a8113f148c9636f0ccba6781c7499467.jpg',
+      'Cap_2026-11-07 124510.jpg',
+      'Cap_2026-11-07 124609.jpg',
+      'Cap_2026-11-07 124656.jpg',
+      'Cap_2026-11-07 124723.jpg',
+      'Cap_2026-11-07 124812.jpg',
+      'Cap_2026-11-07 124852.jpg',
+      'Cap_2026-11-07 124928.jpg',
+      'Cap_2026-11-07 124956.jpg',
+      'Cap_2026-11-07 125020.jpg',
+      'Cap_2026-11-07 125053.jpg',
+      'Cap_2026-11-07 125128.jpg',
+      'cartoony-ostrich-studio.jpg',
+      'ef3a9408a7a62b5c687486eba0b11d7c.jpg',
+      'f355af61009f0a0be856871919d9262e.jpg',
+      'Screenshot_20261107-124451.png',
+      'Screenshot_20261107-124502.png',
+      'Screenshot_20261107-124522.png',
+      'Screenshot_20261107-124600.png',
+      'Screenshot_20261107-124609.png',
+      'Screenshot_20261107-124620.png',
+      'Screenshot_20261107-125032.png'
+   ];
+
+  function randomAvatar() {
+      const values = new Uint32Array(1);
+      if (window.crypto && window.crypto.getRandomValues) {
+         window.crypto.getRandomValues(values);
+         return DEFAULT_AVATARS[values[0] % DEFAULT_AVATARS.length];
+      }
+      return DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
+   }
+
   const GAME = (() => { const p = location.pathname.toLowerCase(); return p.includes('mathrush') ? 'mathrush' : p.includes('drole-de-quizz') ? 'drole-de-quizz' : p.includes('reponse-moi') ? 'reponse-moi' : null; })();
   const GAME_LABEL = { 'mathrush':'MathRush', 'drole-de-quizz':'Drôle de Quizz', 'reponse-moi':'Réponse-Moi' };
   const $ = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
@@ -32,7 +74,8 @@
   const state={client:window.JeuxPlatform?.client||null,user:null,profile:null,people:[],status:'available',game:GAME,heartbeat:null,poll:null,offerTimer:null};
   function ensurePanel(){
     if(document.getElementById('jeuxPresencePanel')) return;
-    const panel=$('aside','jp-panel'); panel.id='jeuxPresencePanel'; panel.innerHTML=`<button class="jp-head" type="button" aria-expanded="false"><span><i class="jp-live"></i> Joueurs en ligne <b class="jp-count">${botCount}</b></span><span class="jp-chevron">⌄</span></button><div class="jp-body" hidden><div class="jp-status"><label for="jpStatus">Mon statut</label><select id="jpStatus"><option value="available">🟢 Prêt à jouer sur…</option><option value="add_friends">👋 Ajouter moi en amis</option><option value="waiting">🎮 En attente d'un joueur sur…</option><option value="dnd">🔕 Ne pas déranger !</option></select><select id="jpGame"><option value="mathrush">MathRush</option><option value="drole-de-quizz">Drôle de Quizz</option><option value="reponse-moi">Réponse-Moi</option></select></div><div class="jp-tabs"><button type="button" class="active" data-tab="all">Tous</button><button type="button" data-tab="friends">Amis</button><button type="button" data-tab="bots">Bots</button></div><div class="jp-list" id="jpList"></div><p class="jp-note">Les profils marqués BOT sont des adversaires automatisés.</p></div>`;
+    const panel=$('aside','jp-panel'); panel.id='jeuxPresencePanel'; panel.innerHTML=`<button class="jp-head" type="button" aria-expanded="false"><span><i class="jp-live"></i> Joueurs en ligne <b class="jp-count">${botCount}</b></span><span class="jp-chevron">⌄</span></button><div class="jp-body" hidden><div class="jp-status"><label for="jpStatus">Mon statut</label><select id="jpStatus"><option value="available">🟢 Prêt à jouer sur…</option><option value="add_friends">👋 Ajouter moi en amis</option><option value="waiting">🎮 En attente d'un joueur sur…</option><option value="dnd">🔕 Ne pas déranger !</option></select><select id="jpGame"><option value="mathrush">MathRush</option><option value="drole-de-quizz">Drôle de Quizz</option><option value="reponse-moi">Réponse-Moi</option></select></div><div class="jp-tabs"><button type="button" class="active" data-tab="all">Tous</button><button type="button" data-tab="friends">Amis</button></div><div class="jp-list" id="jpList"></div><p class="jp-note">Les adversaires sont libre d'accepter ou de refuser les défis.</p></div>`;
+    /* <button type="button" data-tab="bots">Bots</button> */
     document.body.append(panel);
     panel.querySelector('.jp-head').addEventListener('click',()=>{const body=panel.querySelector('.jp-body'),open=body.hidden;body.hidden=!open;panel.querySelector('.jp-head').setAttribute('aria-expanded',String(open));});
     panel.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{panel.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.tab);}));
@@ -40,7 +83,7 @@
     panel.querySelector('#jpGame').value=GAME||'mathrush'; panel.querySelector('#jpGame').addEventListener('change',e=>{state.game=e.target.value;savePresence();});
     render('all');
   }
-  function humanRow(p){const friend=p.friend_status==='accepted',online=p.isBot||Date.now()-new Date(p.last_seen_at||0).getTime()<90000;return `<div class="jp-person"><span class="jp-avatar">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:'🙂'}</span><span class="jp-person-main"><strong>${esc(p.display_name||p.name)}</strong><small>${p.isBot?`${esc(p.level)} · ${p.accuracy}% réussite`:(friend?'Ami':'Joueur')} · ${esc(p.presence_status_label||p.statusLabel||'En ligne')}</small></span>${p.isBot?`<button type="button" class="jp-action" data-bot="${esc(p.id)}">Défier</button>`:(!friend?`<button type="button" class="jp-action" data-friend="${esc(p.user_id)}">Ajouter</button>`:'<span class="jp-friend">Ami</span>')}</div>`;}
+  function humanRow(p){const friend=p.friend_status==='accepted',online=p.isBot||Date.now()-new Date(p.last_seen_at||0).getTime()<90000;return `<div class="jp-person"><span class="jp-avatar">${p.avatar?`<img src="../assets/avatar/${esc(p.avatar)}" alt="">`:'<img src="../assets/avatar/'+randomAvatar()+'" alt="">'}</span><span class="jp-person-main"><strong>${esc(p.display_name||p.name)}</strong><small>${p.isBot?`Joueur · ${esc(p.level)} · ${p.accuracy}% réussite`:(friend?'Ami':'Joueur')} · ${esc(p.presence_status_label||p.statusLabel||'En ligne')}</small></span>${p.isBot?`<button type="button" class="jp-action" data-bot="${esc(p.id)}">Défier</button>`:(!friend?`<button type="button" class="jp-action" data-friend="${esc(p.user_id)}">Ajouter</button>`:'<span class="jp-friend">Ami</span>')}</div>`;}
   function render(tab='all'){
     const list=document.getElementById('jpList'); if(!list)return;
     const botsView=bots.map(b=>({...b,isBot:true,display_name:b.name,statusLabel:b.status==='dnd'?'Ne pas déranger':b.status==='waiting'?`Attend sur ${GAME_LABEL[b.game]}`:`Prêt sur ${GAME_LABEL[b.game]}`}));
