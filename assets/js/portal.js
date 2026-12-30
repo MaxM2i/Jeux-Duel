@@ -59,6 +59,9 @@
   }
   function renderIdentity() {
     const profile = ensurePortalProfile();
+    const nameInput=$('portalNameInput'); if(nameInput && document.activeElement!==nameInput) nameInput.value=profile.name;
+    const choices=$('portalAvatarChoices'); if(choices && !choices.dataset.ready){ choices.dataset.ready='1'; AVATAR_CHOICES.forEach(file=>{const b=document.createElement('button');b.type='button';b.className='portal-avatar-choice';b.dataset.avatar=file;b.title='Choisir cet avatar';const img=document.createElement('img');img.src=AVATAR_BASE+encodeURIComponent(file);img.alt='';b.append(img);b.onclick=()=>savePortalProfile({avatar:file});choices.append(b);}); }
+    if(choices) choices.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.avatar===profile.avatar));
     const name = profile.name || profile.pseudo || 'Joueur';
     const avatar = $('portalAvatar');
     if (avatar) {
@@ -101,24 +104,28 @@
         {value:dqGameCount,label:'Parties jouées'},
         {value:Number(dqAnswers.correct||0),label:'Bonnes réponses'},
         {value:Number(dqAnswers.wrong||0),label:'Erreurs'},
-        {value:dqGameCount ? Math.round(Number(dqAnswers.correct||0)*100/Math.max(1,Number(dqAnswers.correct||0)+Number(dqAnswers.wrong||0)))+'%' : '—',label:'Réussite'}
+        {value:dqGameCount ? Math.round(Number(dqAnswers.correct||0)*100/Math.max(1,Number(dqAnswers.correct||0)+Number(dqAnswers.wrong||0)))+'%' : '—',label:'Réussite'},
+        {value:Number(dqGames.challenge||0),label:'Défis'}, {value:Number(dqGames.multi||0),label:'Multijoueur'}, {value:Number(dq.bestStreak||dq.best_streak||localStorage.getItem('drole_quizz_best_streak')||0),label:'Meilleure série'}, {value:dqAnswers.timed?((Number(dqAnswers.totalMs||0)/Number(dqAnswers.timed))/1000).toFixed(1)+' s':'—',label:'Temps moyen'}
       ]),
       statCard('answer-icon','💬','Réponse-Moi !','Tes défis et les points accumulés.',[
         {value:rmGames,label:'Parties terminées'},
         {value:rmRounds,label:'Manches jouées'},
         {value:rmAnswers,label:'Réponses validées'},
-        {value:rmPoints,label:'Points gagnés'}
+        {value:rmPoints,label:'Points gagnés'}, {value:rmGames?Math.round(rmPoints/rmGames):0,label:'Points / partie'}, {value:Number(rm.bestStreak||rm.best_streak||0),label:'Meilleure série'}
       ]),
       statCard('math-icon','⚡','MathRush','Ta progression et tes exercices.',[
         {value:Number(mr.points||0),label:'Points cumulés'},
         {value:mrLessons,label:'Leçons terminées'},
         {value:mrExercises,label:'Exercices joués'},
-        {value:mrCorrect,label:'Réponses exactes'}
+        {value:mrCorrect,label:'Réponses exactes'}, {value:mrExercises?Math.round(mrCorrect*100/mrExercises)+'%':'—',label:'Précision'}, {value:Number(mr.bestStreak||mr.lifetimeBestStreak||0),label:'Meilleure série'}, {value:Number(mr.gogoBest||localStorage.getItem('mathrush_gogo_best')||0),label:'Record Duo à gogo'}
       ])
     ].join('');
     if ($('portalGameStats')) $('portalGameStats').innerHTML = html;
     if ($('portalStatsSync')) $('portalStatsSync').textContent = 'Mis à jour · ' + new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   }
+  function savePortalProfile(patch){const profile=ensurePortalProfile();Object.assign(profile,patch);profile.name=String(profile.name||'Joueur').trim().slice(0,18)||'Joueur';profile.pseudo=profile.name;localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));window.dispatchEvent(new CustomEvent('jeux-profile-updated',{detail:{profile}}));if(window.JeuxPlatform?.syncProfile)window.JeuxPlatform.syncProfile().catch(()=>{});const feedback=$('portalProfileFeedback');if(feedback)feedback.textContent='Profil enregistré et partagé avec les jeux.';refresh();}
+  async function encodePortalAvatar(file){if(!file||!file.type.startsWith('image/'))throw new Error('Choisis une image.');if(file.size>15*1024*1024)throw new Error('Image trop volumineuse (15 Mo maximum).');const bitmap=await createImageBitmap(file),scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('Image illisible.')),'image/webp',.82));return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Lecture impossible.'));reader.readAsDataURL(blob);});}
+  function bindProfileEditor(){const save=$('portalSaveName'),input=$('portalNameInput'),file=$('portalAvatarFile');if(save&&input)save.onclick=()=>savePortalProfile({name:input.value});if(input)input.addEventListener('keydown',e=>{if(e.key==='Enter')save?.click();});if(file)file.onchange=async()=>{try{const avatar=await encodePortalAvatar(file.files?.[0]);if(avatar)savePortalProfile({avatar:'custom',customAvatar:avatar,custom_avatar:avatar});}catch(error){const feedback=$('portalProfileFeedback');if(feedback)feedback.textContent=error.message;}finally{file.value='';}};}
   function refresh() { renderIdentity(); renderStats(); }
   window.addEventListener('storage', refresh);
   window.addEventListener('jeux-profile-updated', refresh);
@@ -129,6 +136,6 @@
   });
   window.addEventListener('focus', refresh);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-  document.addEventListener('DOMContentLoaded', refresh);
+  document.addEventListener('DOMContentLoaded', ()=>{bindProfileEditor();refresh();});
   refresh();
 })();

@@ -480,7 +480,7 @@
          }
          $('goProfile').onclick=()=>{renderProfile();show('profileScreen');};
          $('toggleAvatarChoices').onclick=()=>{const panel=$('avatarChoicesPanel'),open=panel.hidden;panel.hidden=!open;$('toggleAvatarChoices').textContent=open?'Masquer le choix de l’avatar':'Afficher le choix de l’avatar';$('toggleAvatarChoices').setAttribute('aria-expanded',String(open));};
-         $('goQuests').onclick=()=>{renderQuests();show('questsScreen');};$('pathQuests').onclick=()=>{renderQuests();show('questsScreen');};$('openReview').onclick=()=>{renderReview();show('reviewScreen');};$('goDuoGogo').onclick=()=>{show('duoGogo');if(!restorePausedGogo()){gogoLevel=gogoUnlockedLevel();renderSharedMathModeCards('gogoMathModes',gogoMathMode,setGogoMode);renderGogoLevels();resetGogo();}};$('goSolo').onclick = () => { renderPath(); show('pathScreen'); }; $('goDuel').onclick = () => { renderDuelIdentity(); updateDuelSetupMode(); renderSharedMathModeCards('duelMathModes',duelMathMode,id=>{duelMathMode=id;}); show('duelSetup'); }; $('seePath').onclick = () => { renderPath(); show('pathScreen'); };
+         $('goQuests').onclick=()=>{renderQuests();show('questsScreen');};$('pathQuests').onclick=()=>{renderQuests();show('questsScreen');};$('openReview').onclick=()=>{renderReview();show('reviewScreen');};$('goDuoGogo').onclick=()=>{show('duoGogo');if(!restorePausedGogo()){gogoLevel=gogoUnlockedLevel();renderSharedMathModeCards('gogoMathModes',gogoMathMode,setGogoMode);renderGogoLevels();resetGogo();}};$('goSolo').onclick = () => { renderPath(); show('pathScreen'); }; $('goDuel').onclick = () => { localDuelBot=null; renderDuelIdentity(); updateDuelSetupMode(); renderSharedMathModeCards('duelMathModes',duelMathMode,id=>{duelMathMode=id;}); show('duelSetup'); }; $('seePath').onclick = () => { renderPath(); show('pathScreen'); };
          $('soloValidate').onclick = () => locked ? nextSolo() : validateSolo();
          $('soloSkip').onclick = () => { if (!locked) { streak=0;currentGlobalStreak=0;rescuePending=false;rescueActive=false;persist();$('soloStreak').textContent='🔥 0';if (exIndex < GAME_RULES.EXERCISES_PER_SESSION-1) { exIndex++; renderSolo(); } else {locked=true;nextSolo();} } };
          function renderQuests(){const items=[{title:'Termine 3 leçons',n:Math.min(3,soloLessons),goal:3},{title:'Obtiens au moins 90 % dans 3 leçons',n:Math.min(3,highScoreLessons),goal:3},{title:'Trouve 10 paires dans Duo à gogo',n:Math.min(10,Number(localStorage.getItem('mathrush_gogo_best')||0)),goal:10},{title:'Lance une partie avec un ami',n:Math.min(1,friendGames),goal:1}];$('questList').innerHTML=items.map(x=>`<div class="quest-row"><b>${x.title}</b><div class="quest-progress"><i style="width:${x.n/x.goal*100}%"></i></div><small>${x.n}/${x.goal}</small></div>`).join('');$('pathQuestPreview').innerHTML=items.slice(0,2).map(x=>`<div class="quest-preview">${x.title}<b>${x.n}/${x.goal}</b></div>`).join('');}
@@ -880,7 +880,7 @@
          }
 
          let duelMode = 'calc', burgerDeck = [], hostWrong = false, guestWrong = false;
-         let localDuelMode=false,localDuelRound=0,localDuelTurn=0,localDuelPlayers=[],localDuelAnswers=[],localDuelRule='firstCorrect',localDuelHandoff=false,duelTurnSide='host',duelAnsweredSides=[],duelSessionStats=createTimingStats(),localDuelSessionStats=createTimingStats(),duelQuestionStartedAt=0;
+         let localDuelMode=false,localDuelRound=0,localDuelTurn=0,localDuelPlayers=[],localDuelAnswers=[],localDuelRule='firstCorrect',localDuelHandoff=false,localDuelBot=null,localDuelBotTimer=null,duelTurnSide='host',duelAnsweredSides=[],duelSessionStats=createTimingStats(),localDuelSessionStats=createTimingStats(),duelQuestionStartedAt=0;
          function updateDuelSetupMode(){
             const online=$('duelPlayMode').value==='online';
             $('onlineDuelSetup').style.display=online?'block':'none';$('localDuelSetup').style.display=online?'none':'block';
@@ -892,7 +892,7 @@
             localDuelMode=true;localDuelSessionStats=createTimingStats();duelDiff=Number($('difficulty').value);duelMathMode=duelMathMode||'quick';roundTarget=10;duelMy=0;duelOpp=0;localDuelRound=1;localDuelTurn=0;
             localDuelRule=$('duelPlayMode').value==='local'?$('localDuelRule').value:$('duelAdvanceRule').value;localDuelAnswers=[];localDuelHandoff=false;role=null;conn=null;
             const profile=playerProfile.getProfile();
-            localDuelPlayers=[{name:profile.name||'Joueur 1',avatar:profile.avatar,customAvatar:profile.customAvatar||''},{name:$('localDuelOpponent').value.trim()||'Joueur 2',avatar:'3d-rendering-cartoon-man-beach.jpg',customAvatar:''}];
+            localDuelPlayers=[{name:profile.name||'Joueur 1',avatar:profile.avatar,customAvatar:profile.customAvatar||''},{name:localDuelBot?.name||$('localDuelOpponent').value.trim()||'Joueur 2',avatar:localDuelBot?.avatar||'3d-rendering-cartoon-man-beach.jpg',customAvatar:''}];
             renderDuelIdentity(localDuelPlayers[1]);$('duelResult').style.display='none';$('duelActions').style.display='none';renderLocalDuelAttempt();show('duel');
          };
          renderSharedMathModeCards('duelMathModes',duelMathMode,id=>{duelMathMode=id;});
@@ -931,7 +931,7 @@
          }
          function answerLocalDuel(value){
             if(answeredThisRound||roundEnded)return;
-            answeredThisRound=true;const elapsed=Date.now()-duelQuestionStartedAt;recordTiming(localDuelSessionStats,elapsed,0);recordTiming(rapidityStats,elapsed,0);persist();const correct=value===duelQ.answerIndex;
+            answeredThisRound=true;const elapsed=Date.now()-duelQuestionStartedAt;const isBotTurn=Boolean(localDuelBot&&localDuelTurn===1);if(!isBotTurn){recordTiming(localDuelSessionStats,elapsed,0);recordTiming(rapidityStats,elapsed,0);persist();}const correct=value===duelQ.answerIndex;
             localDuelAnswers.push({player:localDuelTurn,correct,at:Date.now()});
             const player=localDuelPlayers[localDuelTurn];
             $('duelOptions').querySelectorAll('button').forEach(button=>button.disabled=true);$('duelQuestion').querySelectorAll('.touch-cell,.touch-bar,.touch-pie').forEach(control=>control.disabled=true);
@@ -949,10 +949,17 @@
             localDuelHandoff=true;$('localDuelNext').textContent='Joueur suivant';$('localDuelNext').style.display='block';
          }
          $('localDuelNext').onclick=()=>{
-            if(localDuelHandoff){localDuelHandoff=false;localDuelTurn=1-localDuelTurn;renderLocalDuelAttempt();return;}
-            if(localDuelRound>=roundTarget){duelSessionStats=localDuelSessionStats;localDuelMode=false;$('localDuelNext').style.display='none';showDuelSummary();$('duelActions').style.display='none';return;}
+            if(localDuelHandoff){localDuelHandoff=false;localDuelTurn=1-localDuelTurn;renderLocalDuelAttempt();if(localDuelBot&&localDuelTurn===1)scheduleLocalBotAnswer();return;}
+            if(localDuelRound>=roundTarget){duelSessionStats=localDuelSessionStats;if(localDuelBot)window.JeuxPresence?.recordBotResult?.(localDuelBot.id,(localDuelPlayers[0].score||0)>(localDuelPlayers[1].score||0)?false:(localDuelPlayers[0].score||0)<(localDuelPlayers[1].score||0)?true:null);localDuelMode=false;$('localDuelNext').style.display='none';showDuelSummary();$('duelActions').style.display='none';return;}
             localDuelRound++;localDuelTurn=0;localDuelAnswers=[];renderLocalDuelAttempt();
          };
+         function scheduleLocalBotAnswer(){
+            clearTimeout(localDuelBotTimer); if(!localDuelBot||!localDuelMode||localDuelTurn!==1||roundEnded)return;
+            const levelDelay=Number(localDuelBot.avgTime||6)*1000;const delay=Math.max(850,Math.min(9000,levelDelay*(.72+Math.random()*.62)));
+            localDuelBotTimer=setTimeout(()=>{if(!localDuelMode||localDuelTurn!==1||roundEnded)return;const accuracy=Math.max(.25,Math.min(.98,Number(localDuelBot.accuracy||60)/100));let index=duelQ?.answerIndex??0;if(Math.random()>accuracy){const wrong=(duelQ?.opts||[]).map((_,i)=>i).filter(i=>i!==index);if(wrong.length)index=wrong[Math.floor(Math.random()*wrong.length)];}const button=$('duelOptions')?.querySelector(`[data-i="${index}"]`);if(duelQ?.touchFill){const allCells=[...$('duelQuestion').querySelectorAll('[data-touch-index]')],target=Math.max(0,Number(duelQ.answerIndex)||0),fillCount=Math.random()<=accuracy?target:Math.max(0,Math.min(allCells.length,target+(Math.random()<.5?-1:1))),cells=allCells.slice(0,fillCount);cells.forEach(cell=>cell.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1})));window.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1}));const submit=$('duelOptions')?.querySelector('button');if(submit&&!submit.disabled)answerDuel(Number(submit.dataset.i),submit);}else if(button&&!button.disabled)answerDuel(index,button);},delay);
+         }
+         window.addEventListener('jeux:bot-challenge-request',event=>{const detail=event.detail||{};if(detail.game!=='mathrush'||!detail.bot)return;localDuelBot=detail.bot;clearTimeout(localDuelBotTimer);duelMathMode='quick';$('duelPlayMode').value='local';updateDuelSetupMode();$('localDuelOpponent').value=localDuelBot.name||'Adversaire';$('startLocalDuel').click();});
+
          function startCountdown() {
             duelSessionStats=createTimingStats();
             show('duel'); $('duelResult').style.display = 'none'; $('duelActions').style.display = 'none'; $('duelOptions').innerHTML = ''; $('duelQuestion').innerHTML = '';

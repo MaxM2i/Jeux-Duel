@@ -117,7 +117,8 @@
       const a = st.answers || { correct: 0, wrong: 0, totalMs: 0, timed: 0 }, themes = Object.entries(st.themes || {});
       const best = [...themes].sort((x,y) => (y[1].correct / Math.max(1,y[1].played)) - (x[1].correct / Math.max(1,x[1].played)))[0];
       const most = [...themes].sort((x,y) => y[1].played - x[1].played)[0];
-      el.innerHTML = `<div class="profile-stats"><div><b>${a.correct || 0}</b><small>Bonnes réponses</small></div><div><b>${a.wrong || 0}</b><small>Mauvaises réponses</small></div><div><b>${a.timed ? (a.totalMs/a.timed/1000).toFixed(1)+' s' : '—'}</b><small>Temps moyen</small></div></div><p class="small">Défis : ${(st.games?.challenge)||0} · Multijoueur : ${(st.games?.multi)||0} · Solo : ${(st.games?.solo)||0}</p><p class="small">Thème le plus joué : ${most ? escapeHtml(most[0])+' ('+most[1].played+')' : '—'}</p><p class="small">Meilleur taux de réussite : ${best ? escapeHtml(best[0])+' ('+Math.round(best[1].correct/Math.max(1,best[1].played)*100)+' %)' : '—'}</p>`;
+      const totalAnswers=Number(a.correct||0)+Number(a.wrong||0),accuracy=totalAnswers?Math.round(Number(a.correct||0)*100/totalAnswers):0;
+      el.innerHTML = `<div class="profile-stats"><div><b>${a.correct || 0}</b><small>Bonnes réponses</small></div><div><b>${a.wrong || 0}</b><small>Mauvaises réponses</small></div><div><b>${a.timed ? (a.totalMs/a.timed/1000).toFixed(1)+' s' : '—'}</b><small>Temps moyen</small></div></div><p class="small">Précision globale : <b>${accuracy}%</b> · Meilleur score solo : <b>${Number(localStorage.getItem('drole_quizz_best_solo')||0)}</b> · Meilleure série : <b>${Number(localStorage.getItem('drole_quizz_best_streak')||0)}</b></p><p class="small">Défis : ${(st.games?.challenge)||0} · Multijoueur : ${(st.games?.multi)||0} · Solo : ${(st.games?.solo)||0}</p><p class="small">Thème le plus joué : ${most ? escapeHtml(most[0])+' ('+most[1].played+')' : '—'}</p><p class="small">Meilleur taux de réussite : ${best ? escapeHtml(best[0])+' ('+Math.round(best[1].correct/Math.max(1,best[1].played)*100)+' %)' : '—'}</p>`;
    }
    loadRemotePlayerStats();
    loadFriendComparisons();
@@ -2060,11 +2061,11 @@
    }
    // ===== Déroulement des parties locales et solo =====
    function startGame() {
-      setupPlayers(); deck = buildDeck(Number($('questionCount').value) || window.QuizConfig.questions, selectedTopic); turn = 0; round = 1; locked = false;
+      setupPlayers(); if(dqBot&&activeGameMode==='challenge'&&players.length>1)players[1]={name:dqBot.name,avatar:dqBot.avatar,customAvatar:'',score:0,team:1,isBot:true}; deck = buildDeck(Number($('questionCount').value) || window.QuizConfig.questions, selectedTopic); turn = 0; round = 1; locked = false;
       advanceRule = $('advanceRule').value; challengeResponses = []; challengeResolved = false; challengeHandoff = false;
       show('game'); render();
    }
-   let advanceRule = 'fastestBonus', teamScoringRule = 'firstCorrect', challengeResponses = [], challengeResolved = false, challengeHandoff = false;
+   let advanceRule = 'fastestBonus', teamScoringRule = 'firstCorrect', challengeResponses = [], challengeResolved = false, challengeHandoff = false, dqBot = null, dqBotTimer = null;
    let soloRound = 1, soloScore = 0, soloStreak = 0, soloLocked = false, soloDeck = [];
    function renderProfile() { playerProfile.render(); $('quizProfileScore').textContent = Number(localStorage.getItem('drole_quizz_best_solo') || 0); $('quizProfileStreak').textContent = Number(localStorage.getItem('drole_quizz_best_streak') || 0); }
    $('goProfile').onclick = () => { renderProfile(); show('profileScreen'); window.dispatchEvent(new Event('dq-profile-open')); };
@@ -2104,6 +2105,11 @@
    $('startSoloGame').onclick = startSolo;
    $('soloNext').onclick = () => { if (soloRound >= soloDeck.length) { finishSolo(); return } soloRound++; renderSolo() };
    $('soloQuit').onclick = () => { show('home') };
+   function scheduleDqBotAnswer(){
+      clearTimeout(dqBotTimer);if(!dqBot||activeGameMode!=='challenge'||turn!==1||challengeResolved)return;
+      const delay=Math.max(700,Math.min(9000,Number(dqBot.avgTime||6)*1000*(.72+Math.random()*.62)));
+      dqBotTimer=setTimeout(()=>{if(!dqBot||turn!==1||challengeResolved||locked)return;const q=deck[round-1];if(!q)return;let choice=q.a;if(Math.random()>Math.max(.25,Math.min(.98,Number(dqBot.accuracy||60)/100))){const wrong=q.opts.map((_,i)=>i).filter(i=>i!==q.a);if(wrong.length)choice=wrong[Math.floor(Math.random()*wrong.length)];}answerChallenge(choice);},delay);
+   }
    function render() {
       const p = players[turn % players.length], q = deck[(round - 1) % deck.length];
       $('roundLabel').textContent = `Question ${round} / ${deck.length}`;
@@ -2115,6 +2121,7 @@
       $('answers').querySelectorAll('button').forEach(b => b.onclick = () => answer(Number(b.dataset.i)));
       // Les réponses restent grisées pendant l'énoncé vocal et ne s'activent qu'au signal.
       if (window.QuizVoice) window.QuizVoice.activate(q.q, [...$('answers').querySelectorAll('button')], '', () => answer(-1));
+      if(dqBot&&turn===1)scheduleDqBotAnswer();
 
    }
    function answerChallenge(i) {
@@ -2165,6 +2172,7 @@
       round++;
       if (round > deck.length) {
          if (activeGameMode === 'challenge') {
+            if(dqBot){window.JeuxPresence?.recordBotResult?.(dqBot.id,(players[0]?.score||0)>(players[1]?.score||0)?false:(players[0]?.score||0)<(players[1]?.score||0)?true:null);dqBot=null;}
             $('question').textContent = 'Défi terminé !'; $('answers').innerHTML = ''; $('feedback').className = 'feedback good';
             $('feedback').innerHTML = podiumHTML(players, 'points');
             launchWinnerConfetti();
@@ -2179,6 +2187,8 @@
       render();
    };
    $('startLocal').onclick = () => { if (!selectedTopic) { alert('Choisis une thématique.'); return } if (activeGameMode !== 'challenge') return; startGame() };
+   window.addEventListener('jeux:bot-challenge-request',event=>{const detail=event.detail||{};if(detail.game!=='drole-de-quizz'||!detail.bot)return;dqBot=detail.bot;clearTimeout(dqBotTimer);activeGameMode='challenge';solo=false;selectedTopic=TOPICS[Math.floor(Math.random()*TOPICS.length)].id;$('challengePlayMode').value='local';$('advanceRule').value='allAnswered';$('playerCount').value='2';$('setupModeLabel').textContent='Défi à deux · contre un bot';show('setup');drawNames();const names=[...document.querySelectorAll('#names .pname')];if(names[0])names[0].value=defaultMultiName()||'Toi';if(names[1])names[1].value=dqBot.name;$('startLocal').click();});
+
 
    // ===== Multijoueur en ligne synchronisé (hôte autoritaire, jusqu'à 8 joueurs) =====
    let onlineGame = false, onlinePlayerId = '', onlineAnswers = {}, onlineQuestionIndex = 0, onlineDeck = [];

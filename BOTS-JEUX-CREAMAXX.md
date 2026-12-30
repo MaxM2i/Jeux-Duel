@@ -1,20 +1,25 @@
-# Joueurs virtuels — Jeux Créamaxx
+# Bots et profils — Jeux Créamaxx
 
-## Ce qui est ajouté
-- Module partagé `assets/js/presence.js`, chargé par la plateforme et les trois jeux.
-- Panneau flottant « Joueurs en ligne » avec filtres Tous / Amis / Bots.
-- Population locale de 10 à 30 profils virtuels avec pseudos variés, niveaux, taux de réussite, temps moyen, victoires/défaites, séries et jeu favori.
-- Statut humain modifiable et heartbeat Supabase toutes les 30 secondes ; lecture des joueurs humains via `get_online_players`.
-- Invitations de bots différées et réponses acceptées/refusées selon un taux lié à leur niveau.
-- Événement d'intégration envoyé lorsqu'un bot accepte : `jeux:bot-challenge-request`.
+## Identité persistante
+Le roster contient 24 bots générés à partir d'une graine fixe : mêmes identités, pseudos et avatars sur tous les navigateurs/appareils. Les résultats des bots sont ensuite conservés localement sous `jeux_creamaxx_bot_roster_v3`, donc leurs statistiques de confrontation évoluent sur le navigateur utilisé. Les avatars ne sont plus tirés à chaque affichage.
 
-## Transparence
-Les profils virtuels sont explicitement marqués « BOT ». Leur population et leurs statistiques sont simulées dans le navigateur : ils ne sont pas des comptes Supabase et leurs statistiques ne sont pas persistées. Les invitations sont simulées également.
+## Jeu réel raccordé
+- **MathRush** : le bot rejoint le vrai duel local, répond aux exercices générés par le moteur, avec un délai lié à son temps moyen et une précision liée à son niveau.
+- **Drôle de Quizz** : le bot rejoint le vrai défi local, répond aux questions de la banque du jeu et participe au score sur chaque manche.
+- **Réponse-Moi** : le bot rejoint une partie réelle en mode défi chronométré, choisit des réponses de la banque du thème, marque les points prévus par le jeu et joue à tour de rôle avec le joueur.
 
-## Intégration gameplay restant à faire
-Pour rendre les bots réellement jouables, chaque moteur doit écouter `jeux:bot-challenge-request` et lancer une vraie session contre le profil reçu. Le module partagé ne peut pas fabriquer à lui seul les questions, réponses et règles spécifiques de MathRush, Drôle de Quizz et Réponse-Moi. L'événement contient `{ bot, game, kind, automatic }`. Il faut ensuite connecter les IA de réponse et les écrans de partie de chaque jeu.
+Les trois adaptateurs utilisent le même événement `jeux:bot-challenge-request` et les vraies mécaniques de partie de chaque jeu.
 
-## Supabase
-Le statut et la présence des joueurs humains utilisent la migration existante :
-`supabase/migrations/20261207_presence_mathrush_history.sql`.
-À exécuter dans Supabase SQL Editor si ce n'est pas déjà fait. La présence humaine nécessite une session connectée. Le panneau des bots reste visible sans connexion.
+## API commune
+`window.JeuxPresence` expose `bots`, `getBot(id)`, `challenge(id)`, `notify()` et `botAnswer(bot, question)`. Les événements sont `jeux:bot-challenge-request` avec `{bot, game, kind, automatic}`.
+
+## Limites à connaître
+Les identités de base sont déterministes et donc identiques entre appareils ; les statistiques de confrontation (victoires/défaites) restent locales au navigateur. Pour partager aussi ces statistiques entre appareils, il faudra les stocker dans une table Supabase `virtual_players`. Les profils sont stockés localement dans le navigateur, tandis que les statistiques des joueurs humains sont synchronisées dans Supabase si la migration est appliquée.
+
+## Profil joueur
+L'espace joueur de la plateforme permet maintenant de modifier le pseudo et de choisir un avatar parmi la galerie commune. Les changements sont enregistrés dans `player_profile_v1`, événement `jeux-profile-updated`, puis synchronisés vers `player_profiles` si le compte Supabase est connecté. Les jeux qui utilisent le profil partagé reprennent cette identité.
+
+## Statistiques des joueurs humains
+La présence synchronise désormais un agrégat des statistiques locales vers `player_public_stats` toutes les 60 secondes lorsque le joueur est connecté. Les autres joueurs connectés voient un résumé des activités et réussites. Les statistiques détaillées restent dans l'espace personnel.
+
+Migration supplémentaire à exécuter : `supabase/migrations/20261230_player_public_stats.sql`.
